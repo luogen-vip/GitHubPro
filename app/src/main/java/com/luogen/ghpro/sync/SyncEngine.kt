@@ -188,6 +188,8 @@ object SyncEngine {
                         }
                     }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) { }
 
         return changes
