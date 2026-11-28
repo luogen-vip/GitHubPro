@@ -21,12 +21,15 @@ import com.luogen.ghpro.data.Run
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 object SyncEngine {
 
     private val lock = Mutex()
+    private val notifLock = Mutex()
 
     data class Change(val title: String, val body: String, val kind: String, val route: String? = null)
 
@@ -74,32 +77,39 @@ object SyncEngine {
     }
 
     /**
-     * 一次真实同步：拉取通知 / 我的仓库 Star 变化 / 关注仓库的工作流状态变化。
-     * @param full true 才顺带检查 Star 变化、自己的仓库、工作流/发行版；
-     *             false 只拉通知，给前台监听做 2 秒级巡检，避免每 2 秒把所有仓库扫一遍。
+     * 一次真实同步：先做通知，再按需做仓库/工作流全量扫描。
+     * 通知和全量扫描使用两把独立的锁，全量扫描再慢也不会堵住 2 秒一次的通知巡检。
      */
-    suspend fun syncOnce(ctx: Context, notify: Boolean = true, full: Boolean = true): List<Change> = lock.withLock {
-        syncOnceLocked(ctx, notify, full)
+    suspend fun syncOnce(ctx: Context, notify: Boolean = true, full: Boolean = true): List<Change> {
+        val notifChanges = notifLock.withLock { syncNotificationsLocked(ctx, notify) }
+        if (!full) return notifChanges
+        val fullChanges = lock.withLock { syncFullLocked(ctx, notify) }
+        return notifChanges + fullChanges
     }
 
-    private suspend fun syncOnceLocked(ctx: Context, notify: Boolean = true, full: Boolean = true): List<Change> {
+    /** 只拉通知，给 WatchService 的 2 秒巡检用；不会被全量扫描锁住。 */
+    suspend fun syncNotifications(ctx: Context, notify: Boolean = true): List<Change> =
+        notifLock.withLock { syncNotificationsLocked(ctx, notify) }
+
+    /** 全量扫描 Star / 仓库 / 工作流 / 发行版；和通知巡检并行，互不阻塞。 */
+    suspend fun syncFull(ctx: Context, notify: Boolean = true): List<Change> =
+        lock.withLock { syncFullLocked(ctx, notify) }
+
+    private suspend fun syncNotificationsLocked(ctx: Context, notify: Boolean = true): List<Change> {
         val token = Cfg.token ?: return emptyList()
         Api.token = token
         val changes = ArrayList<Change>()
         val apiReleaseRoutes = HashSet<String>()
-        val notificationsFirstRun = Cfg.lastSeenNotificationIds.isEmpty()
-        val root = snapRoot()
-        val repoSnap = root.getAsJsonObject("repos") ?: JsonObject().also { root.add("repos", it) }
-        val runSnap = root.getAsJsonObject("runs") ?: JsonObject().also { root.add("runs", it) }
-        val repoChecked = root.getAsJsonObject("repoChecked") ?: JsonObject().also { root.add("repoChecked", it) }
-        val runChecked = root.getAsJsonObject("runChecked") ?: JsonObject().also { root.add("runChecked", it) }
-        val myReposNow = HashSet<String>()
-        // 先取一次服务端真实订阅仓库；通知过滤和后面的发行版/工作流轮询共用，避免重复请求。
-        val serverWatchNames = runCatching { Api.watchedRepos(1).items.map { it.full_name } }.getOrNull()
 
-        // 1. 通知
+        // 1. 通知：通知和订阅仓库并行拉；通知本身不能排在第二个请求后面。
         try {
-            val list = Api.notifications(all = false)
+            val (list, serverWatchNames) = coroutineScope {
+                val watchNames = async {
+                    runCatching { Api.watchedRepos(1).items.map { it.full_name } }.getOrNull()
+                }
+                val notifications = Api.notifications(all = false)
+                notifications to watchNames.await()
+            }
             val seen = Cfg.lastSeenNotificationIds
             val firstRun = seen.isEmpty()
             val fresh = list.filter { n ->
@@ -180,8 +190,25 @@ object SyncEngine {
             }
         } catch (e: Exception) { }
 
+        return changes
+    }
+
+    private suspend fun syncFullLocked(ctx: Context, notify: Boolean = true): List<Change> {
+        val token = Cfg.token ?: return emptyList()
+        Api.token = token
+        val changes = ArrayList<Change>()
+        val apiReleaseRoutes = HashSet<String>()
+        val root = snapRoot()
+        val repoSnap = root.getAsJsonObject("repos") ?: JsonObject().also { root.add("repos", it) }
+        val runSnap = root.getAsJsonObject("runs") ?: JsonObject().also { root.add("runs", it) }
+        val repoChecked = root.getAsJsonObject("repoChecked") ?: JsonObject().also { root.add("repoChecked", it) }
+        val runChecked = root.getAsJsonObject("runChecked") ?: JsonObject().also { root.add("runChecked", it) }
+        val myReposNow = HashSet<String>()
+        // 服务端真实订阅仓库；全量扫描独立请求，不依赖通知流程。
+        val serverWatchNames = runCatching { Api.watchedRepos(1).items.map { it.full_name } }.getOrNull()
+
         // 1.5 已 Star 的仓库被作者删除 / 转私有 / 改名：真实复查，发现就通知，不是靠列表消失猜
-        if (full) try {
+        try {
             val starredNow = ArrayList<String>()
             var sp = 1
             while (sp <= 3) {
@@ -218,7 +245,7 @@ object SyncEngine {
         } catch (e: Exception) { }
 
         // 2. 我的仓库 Star / 更新时间变化
-        if (full) try {
+        try {
             val repos = ArrayList<Repo>()
             var mp = 1
             while (mp <= 3) {
@@ -295,7 +322,7 @@ object SyncEngine {
             runSnap.add(key, o2)
         }
 
-        if (full) try {
+        try {
             // 服务端真实订阅的仓库 + 自己的仓库 + 本机关注的仓库都要看发行版；
             // 自己的仓库即使没手动 Watch，也能收到新发行版，不会出现“仓库里有发行版但 App 不提醒”。
             val ownRepos = runCatching { Api.myRepos(1, 30).items.map { it.full_name } }.getOrDefault(emptyList())
@@ -307,11 +334,11 @@ object SyncEngine {
                 val (o, r) = parts
                 val muted = Cfg.isRepoMuted(full)
                 val now = System.currentTimeMillis()
-                val repoDue = now - (repoChecked.get(full)?.asLong ?: 0L) >= 120_000L
+                val repoDue = now - (repoChecked.get(full)?.asLong ?: 0L) >= 30_000L
                 if (!muted && repoDue) {
                     repoChecked.addProperty(full, now)
                     val repo = runCatching { Api.repo(o, r) }.getOrNull()
-                    val rel = runCatching { Api.releases(o, r).items.firstOrNull { !it.draft } }.getOrNull()
+                    val rel = Api.latestRelease(o, r)?.takeIf { !it.draft }
                     val oldRepo = repoSnap.getAsJsonObject(full)
                     // 升级到带发行版通知的版本后，即使快照里已经记了同一个版本（例如手动同步时静默更新了快照），
                     // 只要 24 小时内发布过且本机没真正发过通知，就补一次，解决“仓库里有新发行版但没收到通知”。
@@ -357,8 +384,9 @@ object SyncEngine {
                             }
                             val body = "$full 发布了新发行版 $newTag$fileLine"
                             val route = rel?.id?.takeIf { it > 0 }?.let { "release/$full/$it" } ?: repoRoute(full)
-                            if (notify && route !in apiReleaseRoutes) {
+                            if (notify && route !in apiReleaseRoutes && route !in Cfg.releaseNotifiedRoutes) {
                                 Notifier.release(ctx, full, newTag, rel?.name, rel?.assets ?: emptyList(), route)
+                                apiReleaseRoutes.add(route)
                                 Cfg.markReleaseNotified(route)
                             }
                             changes.add(Change("新发行版 $newTag · $full", body, "release", route))
@@ -376,10 +404,11 @@ object SyncEngine {
                                     "$full 的发行版 $newTag 新增文件：" + added.take(5).joinToString("、")
                                 }
                                 val route = rel?.id?.takeIf { it > 0 }?.let { "release/$full/$it" } ?: repoRoute(full)
-                                if (notify && route !in apiReleaseRoutes) {
+                                if (notify && route !in apiReleaseRoutes && route !in Cfg.releaseNotifiedRoutes) {
                                     val addedAssets = rel?.assets?.filter { it.name in added } ?: emptyList()
                                     Notifier.release(ctx, full, newTag, rel?.name, rel?.assets ?: emptyList(), route,
                                         isAssetUpdate = true, addedAssets = addedAssets)
+                                    apiReleaseRoutes.add(route)
                                     Cfg.markReleaseNotified(route)
                                 }
                                 val title = if (added.isEmpty()) "发行版 $newTag 文件有变化 · $full"
@@ -405,7 +434,7 @@ object SyncEngine {
             // 每轮最多查 10 个到期仓库，每个仓库 60 秒最多查一次，避免一次打几十个请求把加载拖慢。
             val nowRuns = System.currentTimeMillis()
             val dueRuns = watch.distinct()
-                .filter { nowRuns - (runChecked.get(it)?.asLong ?: 0L) >= 60_000L }
+                .filter { nowRuns - (runChecked.get(it)?.asLong ?: 0L) >= 30_000L }
                 .take(10)
             dueRuns.forEach { full ->
                 runChecked.addProperty(full, nowRuns)
@@ -423,7 +452,7 @@ object SyncEngine {
                 // GitHub notifications 接口已经会展示的事件不再重复记一份，避免通知页出现两条。
                 // 发行版例外：接口没有覆盖时，轮询到的真实发行版也要能在通知页看到；接口已覆盖才跳过。
                 if (c.kind in setOf("notification", "repo_gone", "repo_rename", "pull_state", "pull_merge")) return@forEachIndexed
-                if ((c.kind == "release" || c.kind == "release_asset") && c.route != null && c.route in apiReleaseRoutes) return@forEachIndexed
+                if ((c.kind == "release" || c.kind == "release_asset") && c.route != null && c.route in Cfg.releaseNotifiedRoutes && c.route !in apiReleaseRoutes) return@forEachIndexed
                 Cfg.addLocalNotice(LocalNotice(
                     id = "local:$stamp:$i:${c.kind}",
                     title = c.title,
@@ -434,8 +463,7 @@ object SyncEngine {
                 ))
             }
         }
-        // 不再把“我的仓库 + 已 Star 的仓库”播种成监听；通知必须基于服务端真实订阅。
-        if (full) save(root)
+        save(root)
         if (changes.isNotEmpty()) Bus.poke()
         return changes
     }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 
 /**
  * 前台实时监听服务：即使 App 在后台，也按设定间隔拉取工作流状态与通知，
@@ -30,20 +31,28 @@ class WatchService : Service() {
         running.value = true
         startForeground(1001, Notifier.serviceNotification(this, "正在实时监听工作流与通知"))
         job = scope.launch {
-            var tick = 0
-            while (isActive) {
-                try {
-                    // 每轮只拉通知；每隔约 60 秒才做一次全量仓库/工作流扫描。
-                    // 这样通知能 2 秒巡检，又不会每 2 秒把几十个仓库全请求一遍。
-                    val full = tick % 30 == 0
-                    val changes = SyncEngine.syncOnce(this@WatchService, true, full)
-                    tick++
-                    running.value = true
-                    lastText.value = if (changes.isEmpty()) "刚刚同步 · 无新变化" else "发现 ${changes.size} 条新变化"
-                } catch (e: Exception) {
-                    lastText.value = "同步失败：${e.message}"
+            // 通知巡检和全量扫描彻底分开：全量扫描再慢，也不会把 2 秒一次的通知堵住。
+            launch {
+                while (isActive) {
+                    try {
+                        // 单次通知检查最多等 6 秒；网络卡住也绝不拖到下个周期。
+                        val changes = withTimeout(6_000L) { SyncEngine.syncNotifications(this@WatchService, true) }
+                        running.value = true
+                        lastText.value = if (changes.isEmpty()) "刚刚同步 · 无新变化" else "发现 ${changes.size} 条新变化"
+                    } catch (e: Exception) {
+                        lastText.value = "同步失败：${e.message}"
+                    }
+                    delay((Cfg.pollSeconds.coerceIn(1, 300)) * 1000L)
                 }
-                delay((Cfg.pollSeconds.coerceIn(2, 300)) * 1000L)
+            }
+            launch {
+                while (isActive) {
+                    try {
+                        SyncEngine.syncFull(this@WatchService, true)
+                        running.value = true
+                    } catch (_: Exception) { }
+                    delay(30_000L)
+                }
             }
         }
     }
