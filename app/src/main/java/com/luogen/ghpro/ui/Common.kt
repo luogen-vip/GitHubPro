@@ -141,7 +141,8 @@ fun StatusLine(
     color: Color = GH.blue,
     showCountdown: Boolean = true,
     maxLines: Int = 1,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
     val expiresAt = status?.expiresAt
     var nowMs by remember(expiresAt) { mutableStateOf(System.currentTimeMillis()) }
@@ -155,7 +156,8 @@ fun StatusLine(
         }
     }
     val line = status?.let { statusLine(it, Instant.ofEpochMilli(nowMs)) }
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+    val rowModifier = if (onClick != null) modifier.clickable { onClick() } else modifier
+    Row(modifier = rowModifier, verticalAlignment = Alignment.CenterVertically) {
         if (!prefix.isNullOrBlank()) {
             Text(prefix, fontSize = fontSize, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,

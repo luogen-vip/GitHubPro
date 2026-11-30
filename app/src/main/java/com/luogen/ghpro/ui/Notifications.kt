@@ -83,6 +83,7 @@ fun NotificationsScreen(nav: NavController) {
     var clockMs by remember { mutableStateOf(System.currentTimeMillis()) }
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState(firstSnap?.index ?: 0, firstSnap?.offset ?: 0)
+    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 || listState.firstVisibleItemScrollOffset > 600 } }
     val tick by com.luogen.ghpro.data.Bus.tick.collectAsState()
 
     // “刚刚 / X 分钟前 / 今天 HH:mm”必须随时间自己走；跨过午夜后自动变成“昨天 HH:mm”。
@@ -172,13 +173,8 @@ fun NotificationsScreen(nav: NavController) {
         selected = first?.let { setOf(it.id) } ?: emptySet()
         selecting = true
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        scope.launch {
-            snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(
-                if (first == null) "选择模式已开启：点通知前的方框勾选"
-                else "已选中 1 条：可继续点方框，或点顶部全选"
-            )
-        }
+        // 长按已经进入选择模式，不再用底部提示条挡住列表；勾选框和顶部“已选 N 条”就是反馈。
+        snackbar.currentSnackbarData?.dismiss()
     }
 
     fun toggleSelected(n: Notification) {
@@ -413,6 +409,9 @@ fun NotificationsScreen(nav: NavController) {
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
+        },
+        floatingActionButton = {
+            if (showTop) SmallFab { scope.launch { listState.animateScrollToItem(0) } }
         }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
@@ -423,14 +422,6 @@ fun NotificationsScreen(nav: NavController) {
                 Spacer(Modifier.weight(1f))
                 Text(if (all) "${list.size} 条" else "${list.count { it.unread }} 未读 / ${list.size} 条",
                     fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (selecting) {
-                Text(
-                    "选择模式：点通知前的方框勾选，顶部可全选或清除所选",
-                    fontSize = 10.sp,
-                    color = GH.blue,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
-                )
             }
             when {
                 loading -> LoadingBox()

@@ -84,6 +84,11 @@ fun HomeScreen(nav: NavController) {
     val activityVer by Bus.activityPoke.collectAsState()
     val statusVer by Bus.statusPoke.collectAsState()
     val followVer by Bus.followPoke.collectAsState()
+    var showStatusDetail by remember { mutableStateOf(false) }
+    val myStatus = remember(statusVer) {
+        UserStatus(Cfg.statusEmoji, Cfg.statusMessage, Cfg.statusBusy, Cfg.statusExpiresAt,
+            Cfg.statusOrgId, Cfg.statusOrgLogin, Cfg.statusOrgName)
+    }
     val safeMode = Cfg.safeMode
     val recent = Cfg.recentRepos.filter { Cfg.activityAt(it) > 0 }
 
@@ -292,6 +297,38 @@ fun HomeScreen(nav: NavController) {
     val languages = repos.mapNotNull { it.language }.distinct().sorted()
     val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 || listState.firstVisibleItemScrollOffset > 600 } }
 
+    if (showStatusDetail) {
+        AlertDialog(
+            onDismissRequest = { showStatusDetail = false },
+            title = { Text("当前状态", fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column(
+                    Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (statusLine(myStatus) == null) {
+                        Text("未设置状态", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        StatusLine(
+                            status = myStatus,
+                            fontSize = 16.sp,
+                            maxLines = 12,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        val exp = myStatus.expiresAt
+                        if (!exp.isNullOrBlank()) {
+                            Text("结束时间：${fullTime(exp)}", fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton({ showStatusDetail = false }) { Text("关闭") }
+            }
+        )
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -304,22 +341,19 @@ fun HomeScreen(nav: NavController) {
                         Avatar(me?.avatar_url ?: Cfg.avatar, 34)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            val myStatus = remember(statusVer) {
-                                UserStatus(Cfg.statusEmoji, Cfg.statusMessage, Cfg.statusBusy, Cfg.statusExpiresAt,
-                                    Cfg.statusOrgId, Cfg.statusOrgLogin, Cfg.statusOrgName)
-                            }
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(me?.name ?: me?.login ?: Cfg.userName ?: "GitHub", fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f))
-                                StatusCountdown(myStatus, Modifier.padding(start = 5.dp))
+                                StatusCountdown(myStatus, Modifier.padding(start = 5.dp).clickable { showStatusDetail = true })
                             }
                             StatusLine(
                                 status = myStatus,
                                 prefix = "@" + (me?.login ?: Cfg.login ?: ""),
                                 showCountdown = false,
                                 maxLines = 2,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { showStatusDetail = true }
                             )
                         }
                         IconButton({ nav.navigate("settings") }) { Icon(Icons.Filled.Settings, "设置") }
