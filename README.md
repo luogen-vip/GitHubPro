@@ -78,6 +78,10 @@ export ANDROID_HOME=/path/to/android-sdk
 - 工作流产物与日志必须使用官方 API 原地址和授权信息下载，镜像下载不适用这两类资源。
 - 后台监控依赖系统前台服务与后台运行权限；部分厂商系统可能冻结应用进程，从而延迟通知检查。
 
+## 更新日志
+
+各版本变更说明见 [`CHANGELOG.md`](CHANGELOG.md)。
+
 ## Orion 上架资料
 
 Orion 目录条目参考见 [`docs/orion/submission.json`](docs/orion/submission.json)。图标与截图存放在 `assets/` 目录，使用仓库 `main` 分支上的 Raw 链接。
