@@ -1,1 +1,3 @@
-https://github.com/RookieEnough/Orion-Data/issues/3933
+CLOSED preliminary issue: https://github.com/RookieEnough/Orion-Data/issues/3933
+
+Resubmit through the Orion Store app; paste the new approved-submission issue link here after opening it from the app form.
