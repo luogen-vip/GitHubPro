@@ -1,118 +1,83 @@
-# GitHub Pro（罗根版）
+# GitHub Pro
 
-一个功能完整的原生 Android GitHub 客户端（Kotlin + Jetpack Compose），直接调用 GitHub REST API v3 与 GraphQL API v4，
-覆盖网页端与 GitHub Mobile 的主要开放能力，并额外做了国内网络加速、实时工作流监听与镜像下载。
+GitHub Pro 是一款原生 Android GitHub 客户端，使用 Kotlin 与 Jetpack Compose 构建，通过 GitHub REST API v3 与 GraphQL API v4 访问仓库、代码、议题、Pull Request、Actions 工作流、发行版、讨论、通知与用户信息，并提供文件下载加速、后台监控和本地通知。
 
-作者：**luogen-vip**（罗根）
+- **包名：** `com.luogen.ghpro`
+- **最低系统：** Android 8.0（API 26）
+- **作者：** [luogen-vip](https://github.com/luogen-vip)
 
----
+## 截图
+
+| 首页与仓库概览 | Actions 工作流运行 | 议题详情 |
+|---|---|---|
+| ![首页](https://raw.githubusercontent.com/luogen-vip/GitHubPro/main/assets/screenshots/1-home.png) | ![工作流](https://raw.githubusercontent.com/luogen-vip/GitHubPro/main/assets/screenshots/2-workflow.png) | ![议题](https://raw.githubusercontent.com/luogen-vip/GitHubPro/main/assets/screenshots/3-issue.png) |
+
+## 功能概览
+
+### 仓库与浏览
+- 我的仓库、私有仓库、协作仓库与组织仓库列表，支持分页加载。
+- 仓库、用户、代码与议题搜索，支持语言过滤和更新时间、推送时间、名称、Star 数排序。
+- 仓库详情：描述、Topics、默认分支、许可证、体积、创建与更新时间、主页、归档与复刻标记。
+- 语言占比按仓库真实字节数计算，并以彩色堆叠条展示。
+- Star、Fork、Watch 与复刻操作；Star、Fork、Watch、关注者与贡献者列表可查看。
+- 新建仓库、编辑仓库描述、主页、Topics、可见性、归档和功能开关；支持仓库改名与真实删除（需二次确认）。
+
+### 代码与文件
+- 分支切换、目录浏览、面包屑路径和文件内容查看。
+- 在线编辑文件、新建文件、删除文件并提交到 GitHub。
+- 单个文件下载、源码 ZIP 下载，以及大文件与 Git LFS 场景提示。
+- 文件搜索、语法高亮、代码自动换行与图片/视频/文本预览。
+
+### 议题、Pull Request 与讨论
+- 议题列表、标签、评论、作者、时间；新建、关闭、重开、锁定讨论与发表评论。
+- PR 列表、分支对比、增删行数、改动文件与 diff 片段。
+- PR 合并、关闭、重开、批准与评论。
+- Discussions 列表、分类、回复数、采纳答案、详情与回复。
+
+### Actions、发行版与通知
+- 工作流列表、手动触发、运行状态、事件、分支、发起人与运行编号。
+- 运行详情展示 Job、Step 状态与耗时；支持重跑、取消、删除运行、下载产物和日志 ZIP。
+- 发行版列表、标题、说明、正式版/预发行/草稿标记、下载次数与附件。
+- 新建发行版、上传附件、复制链接、删除附件与发行版。
+- GitHub 通知列表、未读/全部筛选、单条已读、全部已读、长按多选与清理。
+- 前台监控服务按设定间隔检查通知、仓库动态、工作流与发行版变化，并在本地发出通知。
+
+### 下载与辅助
+- 内置下载镜像列表，支持添加、删除和恢复默认镜像。
+- 多线程分片下载、Range 请求探测、镜像回退、断点重试与下载进度通知。
+- APK 可直接调起系统安装器；图片、视频、文本和压缩包可在应用内预览或交给系统打开。
+- 仓库/用户订阅与关注管理、收藏夹、状态设置、API 额度查看、翻译辅助与深浅色主题。
 
 ## 登录方式
 
-1. **访问令牌登录（推荐）**：粘贴 Personal Access Token，需勾选
-   `repo`、`workflow`、`notifications`、`user`、`delete_repo`、`write:discussion`。
-2. **网页授权登录（OAuth Device Flow）**：
-   在 GitHub → Settings → Developer settings → OAuth Apps 新建应用并勾选 *Enable Device Flow*，
-   把 **Client ID** 填进 App（不需要 Client Secret），App 会显示设备码并打开授权页，授权完成后自动登录。
+1. **访问令牌登录（推荐）**：在 GitHub 生成 Personal Access Token，按需勾选 `repo`、`workflow`、`notifications`、`user`、`delete_repo`、`write:discussion` 等权限后粘贴到应用内。
+2. **网页设备授权登录（OAuth Device Flow）**：按页面提示创建 OAuth App 并启用 Device Flow，填入 Client ID，应用显示设备码后完成授权。
 
-令牌只保存在本机应用私有存储，不会上传到任何第三方服务器；加速镜像只用于文件下载，接触不到令牌。
-
-## 已实现的功能
-
-### 仓库
-- 我的全部仓库（含私有、协作、组织），无限滚动分页
-- 实时搜索仓库 / 用户 / 代码 / 议题（输入即搜，400ms 防抖）
-- 按语言过滤（Kotlin、Java、Python、JS、TS、Go、Rust、C/C++、Swift、Dart… 共 20 种 + 全部）
-- 排序：最近更新 / 最近推送 / 名称 / Star 最多
-- 仓库详情：描述、Topics、默认分支、许可证、体积、创建/更新时间、主页、私有/归档/复刻标记
-- **语言占比条**：调用 `GET /repos/{o}/{r}/languages`，按真实字节数计算百分比并彩色堆叠展示
-- Star / Fork / Watch（关注）/ 复刻 Fork 到自己账号
-- Star 列表、复刻列表、关注者列表、贡献者列表（含头像与贡献次数，可点进用户主页）
-- 新建仓库（名称、描述、私有、README 初始化、.gitignore 模板、License 模板、Issues/Wiki/Projects/Discussions 开关）
-- **真实删除仓库**（GitHub 服务器上彻底删除，需输入仓库名二次确认）
-- 编辑仓库：描述、主页、Topics、私有、归档、功能开关、**改名**
-
-### 代码
-- 分支切换、目录浏览、面包屑路径
-- 查看文件内容（带行号）
-- **在线编辑并提交**（PUT contents，可写 Commit message，保存后 GitHub 立即可见）
-- 新建文件、删除文件（真实产生提交）
-- 下载单个文件 / 下载整仓 ZIP
-
-### 议题 Issues
-- 打开中 / 已关闭 列表，标签、评论数、作者、时间
-- 新建议题（标题、正文、标签、指派）
-- 关闭 / 重新打开 / 锁定讨论
-- 评论列表与发表评论
-
-### 拉取请求 Pull Requests
-- 打开 / 关闭 / 全部 列表
-- 详情：分支对比、增删行数、改动文件与 diff 片段
-- 合并（merge）、关闭、重新打开、批准（review approve）
-- 评论列表与发表评论
-
-### Actions 工作流
-- 工作流列表、手动触发（workflow_dispatch）
-- 运行记录：状态（排队/进行中/成功/失败/取消/超时）、事件、分支、发起人、第几次运行
-- **自动轮询**（默认 20 秒，可在 8–120 秒调节），进行中的运行会持续刷新耗时
-- 运行详情：每个 Job、每个 Step 的状态与**各自耗时**，总耗时、已运行时长
-- 重跑 / 取消 / 删除运行
-- **下载产物 Artifacts**（走官方 API 原地址，带令牌，不支持镜像与分片）
-- 下载运行日志 ZIP
-- 删除产物
-
-### 发行版 Releases
-- 全部发行版：标签、标题、说明、正式版/预发行/草稿标记、发布时间、下载次数
-- 每个附件单独下载（**镜像加速 + 多线程分片**）
-- 新建发行版（tag / 标题 / 说明 / 草稿 / 预发行）
-- 上传附件（SAF 选文件 → `uploads.github.com` 真实上传）
-- 删除附件 / 删除发行版
-
-### 讨论 Discussions（GraphQL）
-- 讨论列表（分类 emoji、作者、回复数、是否已有采纳答案）
-- 讨论详情与回复（`addDiscussionComment`）
-
-### 用户与社交
-- 用户主页：头像、简介、公司、位置、博客、加入时间、仓库数、关注者/正在关注
-- 关注 / 取消关注
-- 该用户全部仓库、公开动态（Push / Star / Fork / Release…）
-
-### 通知与实时
-- GitHub 通知列表（未读/全部），单条已读、全部已读
-- 点击通知直接跳到对应议题 / PR / 仓库
-- **前台实时监听服务**：App 在后台也按设定间隔同步，工作流一结束立刻本地通知（成功/失败/取消）
-- **WorkManager 后台同步**（15 分钟一次）：新 Star、仓库新推送、新通知
-- App 内自动刷新（每 20 秒），无需手动下拉，网页端做的改动会自动出现在 App
-
-### 下载与加速
-- 内置镜像：`ghfast.top`、`gh-proxy.com`、`ghproxy.net`、`hub.gitmirror.com`、`github.moeyy.xyz`、`gh.llkk.cc`
-- 可**自行添加 / 删除**镜像，一键恢复默认
-- 多线程分片下载（1–16 线程，Range 请求），自动探测 `Accept-Ranges`
-- 镜像逐个回退，全部失败才报错
-- 下载完成通知，APK 可直接调起安装器
-
-### 其他
-- 深色 / 浅色 / 跟随系统
-- API 剩余额度查看
-- 令牌退出登录（一键清除）
+令牌仅保存在本机应用私有存储，不上传到第三方应用服务器；下载镜像仅用于文件获取，不接收登录令牌。
 
 ## 技术栈
 
 - Kotlin 1.9.24 / AGP 8.5.2 / Gradle 8.7
-- Jetpack Compose (Material 3, BOM 2024.06)
-- OkHttp 4.12 + Gson（REST 与 GraphQL 统一客户端，自动解析 `Link` 分页）
-- Coil（头像）
-- WorkManager（后台同步）+ 前台服务（实时监听）
+- Jetpack Compose Material 3
+- OkHttp 4.12 + Gson
+- Coil 图片加载
+- WorkManager 后台同步
+- Media3 ExoPlayer 视频预览
 
 ## 构建
 
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
-./gradlew assembleRelease   # 或 assembleDebug
+./gradlew assembleRelease
 ```
 
-## 说明
+## 限制说明
 
-- GitHub API 不支持通过 API 修改**用户名**，也不支持**删除议题**（只能关闭/锁定），这两项受官方限制。
-- 单个文件通过 contents API 编辑上限 1MB，超过会提示直接下载。
-- 工作流产物与日志必须使用官方原地址（带令牌）下载，镜像会失败，App 已自动禁用镜像。
+- GitHub API 不支持修改用户名，也不支持删除议题；议题只能关闭或锁定。
+- Contents API 对单文件编辑大小存在官方限制，超大文件需要下载后处理。
+- 工作流产物与日志必须使用官方 API 原地址和授权信息下载，镜像下载不适用这两类资源。
+- 后台监控依赖系统前台服务与后台运行权限；部分厂商系统可能冻结应用进程，从而延迟通知检查。
+
+## Orion 上架资料
+
+Orion 目录条目参考见 [`docs/orion/submission.json`](docs/orion/submission.json)。图标与截图存放在 `assets/` 目录，使用仓库 `main` 分支上的 Raw 链接。

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "github-pro",
+    "name": "GitHub Pro",
+    "description": "Native Android GitHub client for repositories, code, issues, pull requests, Actions workflows, releases, discussions, notifications and accelerated downloads. Built with Kotlin and Jetpack Compose.",
+    "icon": "https://raw.githubusercontent.com/luogen-vip/GitHubPro/main/assets/icons/icon-512.png",
+    "version": "Latest",
+    "latestVersion": "Latest",
+    "downloadUrl": "#",
+    "repoUrl": "https://github.com/luogen-vip/GitHubPro",
+    "githubRepo": "luogen-vip/GitHubPro",
+    "releaseKeyword": "GitHubPro",
+    "packageName": "com.luogen.ghpro",
+    "category": "Development",
+    "platform": "Android",
+    "size": "Varies",
+    "author": "luogen-vip",
+    "screenshots": [
+      "https://raw.githubusercontent.com/luogen-vip/GitHubPro/main/assets/screenshots/1-home.png",
+      "https://raw.githubusercontent.com/luogen-vip/GitHubPro/main/assets/screenshots/2-workflow.png",
+      "https://raw.githubusercontent.com/luogen-vip/GitHubPro/main/assets/screenshots/3-issue.png"
+    ],
+    "gitlabRepo": "",
+    "gitlabDomain": ""
+  }
+]
