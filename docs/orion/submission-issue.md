@@ -1,5 +1,7 @@
 # App Submission [1 App] - GitHub Pro
 
+已提交 Issue：https://github.com/RookieEnough/Orion-Data/issues/3933
+
 ### App Submission Request
 
 I would like to submit the following apps to Orion Store.
