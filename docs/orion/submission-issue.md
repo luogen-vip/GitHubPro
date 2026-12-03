@@ -1,12 +1,12 @@
 # App Submission [1 App] - GitHub Pro
 
-**状态：** 临时 Issue `#3933` 已关闭并标为重复，用于改由 Orion Store App 内表单正式重新提交。
+**状态：** 已通过 Orion Store App 内表单提交，Issue 打开等待审核。
 
-- 已关闭 Issue：https://github.com/RookieEnough/Orion-Data/issues/3933
+- 正式 Issue：https://github.com/RookieEnough/Orion-Data/issues/3936
+- 已关闭临时 Issue：https://github.com/RookieEnough/Orion-Data/issues/3933
 - App 内填写表：`docs/orion/app-fill.md`
-- 正式 Issue 链接：提交后回填到 `docs/orion/submission-issue-url.txt`
 
-### App Submission Request（目标 JSON）
+### App Submission Request（已提交 JSON）
 
 I would like to submit the following apps to Orion Store.
 
