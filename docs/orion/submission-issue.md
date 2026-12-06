@@ -22,7 +22,7 @@ I would like to submit the following apps to Orion Store.
     "gitlabRepo": "",
     "gitlabDomain": "",
     "codebergRepo": "",
-    "releaseKeyword": "GitHubPro",
+    "releaseKeyword": "apk",
     "packageName": "com.luogen.ghpro",
     "category": "Development",
     "author": "luogen-vip",
