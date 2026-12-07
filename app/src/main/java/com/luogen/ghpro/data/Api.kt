@@ -1,5 +1,7 @@
 package com.luogen.ghpro.data
 
+import com.luogen.ghpro.R
+import com.luogen.ghpro.ui.Res
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
@@ -73,7 +75,6 @@ object Api {
     @Volatile var token: String? = null
     @Volatile var base: String = "https://api.github.com"
     @Volatile var lastRateRemaining: Int = -1
-    @Volatile var useCacheOnly: Boolean = false
 
     // 页面快速切换时，多个组件可能同时拉同一个 GET：短缓存负责“秒回”，
     // in-flight 合并负责“同一个请求只打一次网络”。写入操作成功后立刻清空，避免旧数据盖新数据。
@@ -178,9 +179,6 @@ object Api {
             .build()
     }
 
-    /** 轻量搜索失败后短暂停用，避免每次都先等 15 秒再退回 REST。 */
-    @Volatile private var leanSearchDisabledUntil = 0L
-
     fun enc(s: String): String = try {
         URLEncoder.encode(s, "UTF-8").replace("+", "%20")
     } catch (e: Exception) { s }
@@ -270,7 +268,7 @@ object Api {
                 kotlinx.coroutines.delay(250L * (i + 1))
             }
         }
-        throw last ?: java.io.IOException("网络连接失败")
+        throw last ?: java.io.IOException(Res.t(R.string.csv_81d76b746b))
     }
 
     private suspend fun execOnce(
@@ -320,9 +318,9 @@ object Api {
                     o.get("message")?.asString ?: "HTTP ${it.code}"
                 } catch (e: Exception) { "HTTP ${it.code}" }
                 val hint = when (it.code) {
-                    401 -> "令牌无效或已过期"
-                    403 -> if (msg.contains("rate limit", true)) "API 次数用完了，稍后再试（每小时 5000 次）" else msg
-                    404 -> "内容不存在或无权限"
+                    401 -> Res.t(R.string.csv_6170f9eb36)
+                    403 -> if (msg.contains("rate limit", true)) Res.t(R.string.csv_1ee94751d0) else msg
+                    404 -> Res.t(R.string.csv_be8da5c620)
                     422 -> msg
                     else -> msg
                 }
@@ -345,14 +343,6 @@ object Api {
     }
 
     suspend fun raw(
-        path: String,
-        method: String = "GET",
-        body: String? = null,
-        query: Map<String, String?> = emptyMap(),
-        accept: String = "application/vnd.github+json"
-    ): String = exec(path, method, body, query, accept).body
-
-    suspend fun rawAuth(
         path: String,
         method: String = "GET",
         body: String? = null,
@@ -403,7 +393,7 @@ object Api {
         }
         val o = JsonParser.parseString(text).asJsonObject
         if (o.has("errors") && !o.has("data")) {
-            throw ApiException(400, o.getAsJsonArray("errors").firstOrNull()?.asJsonObject?.get("message")?.asString ?: "GraphQL 错误")
+            throw ApiException(400, o.getAsJsonArray("errors").firstOrNull()?.asJsonObject?.get("message")?.asString ?: Res.t(R.string.csv_07a508023c))
         }
         return o.getAsJsonObject("data") ?: JsonObject()
     }
@@ -447,6 +437,7 @@ object Api {
         if (on) exec("/user/following/$login", "PUT") else exec("/user/following/$login", "DELETE")
     }
     suspend fun userEvents(login: String): List<GhEvent> = callList<GhEvent>("/users/$login/events/public", mapOf("per_page" to "30")).items
+    suspend fun receivedEvents(login: String): List<GhEvent> = callList<GhEvent>("/users/$login/received_events", mapOf("per_page" to "30")).items
 
     // ---------------- 仓库 ----------------
     suspend fun repo(o: String, r: String): Repo = callObj("/repos/$o/$r", Repo::class.java)
@@ -497,7 +488,7 @@ object Api {
                 .build()
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
-                resp.body?.bytes() ?: throw IOException("文件为空")
+                resp.body?.bytes() ?: throw IOException(Res.t(R.string.csv_e170d1e0fd))
             }
         }
 
@@ -526,10 +517,6 @@ object Api {
         return out
     }
 
-    /** 真实删除文件或整个文件夹：一次 Git Tree 提交，目录下所有文件一起删掉。 */
-    suspend fun deletePath(o: String, r: String, path: String, branch: String?): Int =
-        deletePaths(o, r, listOf(path), branch)
-
     /**
      * 多选删除单独走 Contents API：单文件删除已经被真实仓库验证可用，
      * 多选时不再先试整树提交。整树提交在部分仓库/分支会被 404/422 拒绝，
@@ -546,7 +533,7 @@ object Api {
                 val head = contents(o, r, p, branchName)
                 if (head.isFile) {
                     val sha = head.file?.sha
-                    if (sha.isNullOrBlank()) throw IOException("拿不到文件标识：$p")
+                    if (sha.isNullOrBlank()) throw IOException(Res.t(R.string.file_id_missing, p))
                     deleteFile(o, r, p, "delete $p", sha, branchName)
                     deleted++
                     sawAny = true
@@ -704,9 +691,6 @@ object Api {
 
     suspend fun deleteRepo(o: String, r: String) { exec("/repos/$o/$r", "DELETE") }
 
-    suspend fun renameRepo(o: String, r: String, newName: String): Repo =
-        patchRepo(o, r, mapOf("name" to newName))
-
     suspend fun setTopics(o: String, r: String, topics: List<String>): JsonObject {
         val body = JsonObject().apply { add("names", JsonArray().apply { topics.forEach { add(it) } }) }
         return JsonParser.parseString(exec("/repos/$o/$r/topics", "PUT", body.toString(), accept = "application/vnd.github+json").body).asJsonObject
@@ -714,7 +698,6 @@ object Api {
 
     suspend fun isStarred(o: String, r: String): Boolean = try { exec("/user/starred/$o/$r").code == 204 } catch (e: ApiException) { e.code == 204 }
     suspend fun star(o: String, r: String, on: Boolean) {
-        val body = JsonObject().apply { addProperty("starred", on) }.toString()
         if (on) exec("/user/starred/$o/$r", "PUT") else exec("/user/starred/$o/$r", "DELETE")
     }
     suspend fun stargazers(o: String, r: String, page: Int = 1, perPage: Int = 100): Page<User> =
@@ -920,13 +903,6 @@ object Api {
                 arr<Artifact>(it)
             } ?: emptyList()
         }.getOrDefault(emptyList())
-    suspend fun repoArtifacts(o: String, r: String): List<Artifact> =
-        runCatching {
-            val text = raw("/repos/$o/$r/actions/artifacts", query = mapOf("per_page" to "50"))
-            JsonParser.parseString(text).asJsonObject.getAsJsonArray("artifacts")?.let {
-                arr<Artifact>(it)
-            } ?: emptyList()
-        }.getOrDefault(emptyList())
     suspend fun rerun(o: String, r: String, runId: Long) { exec("/repos/$o/$r/actions/runs/$runId/rerun", "POST", "{}") }
     suspend fun cancelRun(o: String, r: String, runId: Long) { exec("/repos/$o/$r/actions/runs/$runId/cancel", "POST", "{}") }
     suspend fun deleteRun(o: String, r: String, runId: Long) { exec("/repos/$o/$r/actions/runs/$runId", "DELETE") }
@@ -938,8 +914,6 @@ object Api {
         }
         exec("/repos/$o/$r/actions/workflows/$workflowId/dispatches", "POST", jo.toString())
     }
-    suspend fun jobLogs(o: String, r: String, jobId: Long): String = raw("/repos/$o/$r/actions/jobs/$jobId/logs")
-
     /** 取某个任务日志 zip 中对应步骤的纯文本；匹配不到时回退整份日志，绝不直接失败。 */
     private fun sliceLogByTime(text: String, startedAt: String?, completedAt: String?): String {
         if (startedAt.isNullOrBlank()) return ""
@@ -981,13 +955,13 @@ object Api {
                 if (!resp.isSuccessful) {
                     // Actions 日志默认只保留 90 天；过期后 GitHub 会回 410，不是 App 网络错误
                     when (resp.code) {
-                        410 -> throw IOException("这次运行的日志已被 GitHub 自动清理（Actions 日志默认只保留 90 天），不是 App 出错")
-                        404 -> throw IOException("日志还没生成，或已经被清理掉了")
-                        403 -> throw IOException("当前登录账号没有读取这个仓库日志的权限")
+                        410 -> throw IOException(Res.t(R.string.csv_399fdcd342))
+                        404 -> throw IOException(Res.t(R.string.csv_867383aa07))
+                        403 -> throw IOException(Res.t(R.string.csv_0c2fe83664))
                         else -> throw IOException("HTTP ${resp.code}")
                     }
                 }
-                val bytes = resp.body?.bytes() ?: throw IOException("日志为空")
+                val bytes = resp.body?.bytes() ?: throw IOException(Res.t(R.string.csv_8cab5dde6c))
                 val all = StringBuilder()
                 var matched: String? = null
                 var sawZip = false
@@ -1015,8 +989,8 @@ object Api {
                 } catch (_: Exception) { }
                 matched?.let { return@withContext it }
                 if (sawZip) {
-                    if (all.isNotBlank()) return@withContext "（没有精确匹配到第 $stepNumber 步，下面是整个任务的日志）\n" + all.take(30000)
-                    throw IOException("日志为空")
+                    if (all.isNotBlank()) return@withContext Res.t(R.string.log_step_not_matched, stepNumber) + all.take(30000)
+                    throw IOException(Res.t(R.string.csv_8cab5dde6c))
                 }
                 val plain = bytes.toString(Charsets.UTF_8)
                 if (plain.isNotBlank() && !plain.startsWith("PK")) {
@@ -1024,9 +998,9 @@ object Api {
                     if (byTime.isNotBlank()) return@withContext byTime.take(30000)
                     val byName = sliceLogByName(plain, stepName)
                     if (byName.isNotBlank()) return@withContext byName.take(30000)
-                    return@withContext "（没有精确定位到第 $stepNumber 步，下面是整个任务日志）\n" + plain.take(30000)
+                    return@withContext Res.t(R.string.log_step_not_located, stepNumber) + plain.take(30000)
                 }
-                throw IOException("日志格式无法识别")
+                throw IOException(Res.t(R.string.csv_2ca6d19b83))
             }
         }
 
@@ -1071,15 +1045,15 @@ object Api {
             .build()
         http.newCall(req).execute().use { resp ->
             val txt = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) throw IOException("LFS 拒绝（HTTP ${resp.code}）：${txt.take(300)}")
+            if (!resp.isSuccessful) throw IOException(Res.t(R.string.lfs_rejected_http, resp.code, txt.take(300)))
             val root = JsonParser.parseString(txt).asJsonObject
             val obj = root.getAsJsonArray("objects")?.firstOrNull()?.asJsonObject
-                ?: throw IOException("LFS 返回为空")
-            obj.getAsJsonObject("error")?.let { throw IOException(it.get("message")?.asString ?: "LFS 上传失败") }
+                ?: throw IOException(Res.t(R.string.csv_ee59ff8826))
+            obj.getAsJsonObject("error")?.let { throw IOException(it.get("message")?.asString ?: Res.t(R.string.csv_86f26882c4)) }
             val actions = obj.getAsJsonObject("actions")
             val upload = actions?.getAsJsonObject("upload")
             if (upload == null) return@withContext oid // 服务器已有这个对象
-            val href = upload.get("href")?.asString ?: throw IOException("LFS 上传地址为空")
+            val href = upload.get("href")?.asString ?: throw IOException(Res.t(R.string.csv_31d7643ec4))
             val headers = HashMap<String, String>()
             upload.getAsJsonObject("header")?.entrySet()?.forEach { (k, v) -> headers[k] = v.asString }
             val pb = Request.Builder().url(href)
@@ -1087,7 +1061,7 @@ object Api {
             val raw = file.asRequestBody("application/octet-stream".toMediaType())
             val put = pb.put(if (onProgress != null) ProgressRequestBody(raw, onProgress) else raw).build()
             uploadHttp.newCall(put).execute().use { up ->
-                if (!up.isSuccessful) throw IOException("LFS 文件上传失败（HTTP ${up.code}）")
+                if (!up.isSuccessful) throw IOException(Res.t(R.string.lfs_upload_file_failed, up.code))
             }
             oid
         }
@@ -1113,12 +1087,12 @@ object Api {
             .build()
         http.newCall(req).execute().use { resp ->
             val txt = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) throw IOException("LFS 下载地址失败（HTTP ${resp.code}）：${txt.take(300)}")
+            if (!resp.isSuccessful) throw IOException(Res.t(R.string.lfs_download_href_failed, resp.code, txt.take(300)))
             val obj = JsonParser.parseString(txt).asJsonObject.getAsJsonArray("objects")?.firstOrNull()?.asJsonObject
-                ?: throw IOException("LFS 下载返回为空")
-            obj.getAsJsonObject("error")?.let { throw IOException(it.get("message")?.asString ?: "LFS 下载失败") }
+                ?: throw IOException(Res.t(R.string.csv_049baf5bc6))
+            obj.getAsJsonObject("error")?.let { throw IOException(it.get("message")?.asString ?: Res.t(R.string.csv_35922c8d38)) }
             obj.getAsJsonObject("actions")?.getAsJsonObject("download")?.get("href")?.asString
-                ?: throw IOException("LFS 没有返回下载地址")
+                ?: throw IOException(Res.t(R.string.csv_6028e328b3))
         }
     }
 
@@ -1230,7 +1204,7 @@ object Api {
                 .post(body).build()
             val txt = uploadHttp.newCall(req).execute().use { resp ->
                 val t = resp.body?.string() ?: ""
-                if (!resp.isSuccessful) throw ApiException(resp.code, if (resp.code == 422) "同名附件已存在或文件名不合法" else "上传失败 HTTP ${resp.code}", t)
+                if (!resp.isSuccessful) throw ApiException(resp.code, if (resp.code == 422) Res.t(R.string.upload_exists_or_invalid) else Res.t(R.string.upload_failed_http, resp.code), t)
                 t
             }
             JsonParser.parseString(txt).asJsonObject
@@ -1357,7 +1331,7 @@ object Api {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            throw IOException("搜索请求失败：${e.message ?: "网络中断"}，点重试")
+            throw IOException(Res.t(R.string.search_failed_retry, e.message ?: Res.t(R.string.net_no_network)))
         }
         return parse(r.body, SearchRepos::class.java)
     }
@@ -1605,10 +1579,6 @@ object Api {
     }
 
     suspend fun pollDeviceFlow(clientId: String, deviceCode: String): JsonObject {
-        val body = com.google.gson.JsonObject().apply {
-            addProperty("client_id", clientId); addProperty("device_code", deviceCode)
-            addProperty("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
-        }
         val form = okhttp3.FormBody.Builder()
             .add("client_id", clientId)
             .add("device_code", deviceCode)
@@ -1628,7 +1598,7 @@ object Api {
         val txt = withContext(Dispatchers.IO) {
             http.newCall(req).execute().use { r ->
                 val b = r.body?.string() ?: ""
-                if (r.code !in 200..299) throw ApiException(r.code, "令牌无效或无权限（HTTP ${r.code}）", b)
+                if (r.code !in 200..299) throw ApiException(r.code, Res.t(R.string.token_no_permission, r.code), b)
                 b
             }
         }

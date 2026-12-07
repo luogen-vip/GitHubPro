@@ -13,6 +13,8 @@ import com.luogen.ghpro.MainActivity
 import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Asset
 import com.luogen.ghpro.data.Cfg
+import com.luogen.ghpro.ui.Res
+import com.luogen.ghpro.ui.downloadStatusText
 
 object Notifier {
     private val canceledIds = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
@@ -26,24 +28,24 @@ object Notifier {
     fun createChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_ACTION, "工作流状态", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "工作流成功/失败/取消实时提醒"
+        nm.createNotificationChannel(NotificationChannel(CH_ACTION, Res.t(R.string.csv_6c811f39be), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = Res.t(R.string.ch_action_desc)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_NOTIF, "仓库动态", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Star、议题、PR、讨论、通知"
+        nm.createNotificationChannel(NotificationChannel(CH_NOTIF, Res.t(R.string.csv_ee4f55ab59), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = Res.t(R.string.ch_notif_desc)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_RELEASE, "发行版更新", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "仓库发布新版本或上传新附件，显示版本号与文件名"
+        nm.createNotificationChannel(NotificationChannel(CH_RELEASE, Res.t(R.string.csv_212510fb1a), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = Res.t(R.string.ch_release_desc)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_DOWNLOAD, "下载", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "发行版/源码/产物下载进度"
+        nm.createNotificationChannel(NotificationChannel(CH_DOWNLOAD, Res.t(R.string.csv_fc227d289b), NotificationManager.IMPORTANCE_LOW).apply {
+            description = Res.t(R.string.ch_download_desc)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_DOWNLOAD_DONE, "下载完成", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "下载成功或失败，带提示音"
+        nm.createNotificationChannel(NotificationChannel(CH_DOWNLOAD_DONE, Res.t(R.string.csv_fc227d289b), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = Res.t(R.string.ch_download_done_desc)
             enableVibration(true)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_SERVICE, "后台监听", NotificationManager.IMPORTANCE_MIN).apply {
-            description = "实时同步服务常驻通知"
+        nm.createNotificationChannel(NotificationChannel(CH_SERVICE, Res.t(R.string.csv_ae38f4eda5), NotificationManager.IMPORTANCE_MIN).apply {
+            description = Res.t(R.string.ch_service_desc)
         })
     }
 
@@ -109,7 +111,7 @@ object Notifier {
         addedAssets: List<Asset> = emptyList()
     ) {
         if (!Cfg.notifyEnabled) return
-        val version = tag.ifBlank { releaseName?.takeIf { it.isNotBlank() } ?: "未命名版本" }
+        val version = tag.ifBlank { releaseName?.takeIf { it.isNotBlank() } ?: Res.t(R.string.csv_d89a0b161b) }
         val allNames = assets.mapNotNull { it.name?.takeIf { n -> n.isNotBlank() } }
         val changed = (if (isAssetUpdate) addedAssets else assets)
             .mapNotNull { it.name?.takeIf { n -> n.isNotBlank() } }
@@ -117,28 +119,28 @@ object Notifier {
             val size = if (a.size > 0) "（${fmtBytes(ctx, a.size)}）" else ""
             "· ${a.name}$size"
         }
-        val more = if (assets.size > 8) "\n… 另有 ${assets.size - 8} 个文件" else ""
+        val more = if (assets.size > 8) "\n${Res.t(R.string.release_more, assets.size - 8)}" else ""
         val header = if (isAssetUpdate) {
-            if (changed.isEmpty()) "$repo 的发行版 $version 附件有变化"
-            else "$repo 的发行版 $version 新增文件：${changed.take(5).joinToString("、")}"
+            if (changed.isEmpty()) Res.t(R.string.release_asset_changed, repo, version)
+            else Res.t(R.string.release_asset_added, repo, version, changed.take(5).joinToString("、"))
         } else {
-            "$repo 发布了新发行版 $version"
+            Res.t(R.string.release_published, repo, version)
         }
         val body = buildString {
             append(header)
-            releaseName?.takeIf { it.isNotBlank() && it != version }?.let { append("\n名称：$it") }
+            releaseName?.takeIf { it.isNotBlank() && it != version }?.let { append("\n${Res.t(R.string.release_name_line, it)}") }
             append("\n")
-            if (allNames.isEmpty()) append("暂无附件")
-            else append("文件（${allNames.size}）：\n$fileLines$more")
-            append("\n\n点按打开这个发行版")
+            if (allNames.isEmpty()) append(Res.t(R.string.csv_76f9f3b3df))
+            else append("${Res.t(R.string.release_files, allNames.size)}\n$fileLines$more")
+            append("\n\n${Res.t(R.string.release_open)}")
         }
-        val title = if (isAssetUpdate) "发行版文件有变化 · $repo"
-        else "新发行版 $version · $repo"
+        val title = if (isAssetUpdate) Res.t(R.string.release_asset_title, repo)
+        else Res.t(R.string.release_new_title, version, repo)
         val content = when {
-            assets.isEmpty() -> "$repo · $version · 暂无附件"
-            allNames.isEmpty() -> "$repo · $version · ${assets.size} 个文件"
-            assets.size == 1 -> "$version · ${allNames.first()} · ${fmtBytes(ctx, assets.first().size)}"
-            else -> "$version · ${assets.size} 个文件 · 首个 ${allNames.first()}"
+            assets.isEmpty() -> Res.t(R.string.release_no_asset, repo, version)
+            allNames.isEmpty() -> Res.t(R.string.release_count, repo, version, assets.size)
+            assets.size == 1 -> Res.t(R.string.release_one, version, repo, "${allNames.first()} · ${fmtBytes(ctx, assets.first().size)}")
+            else -> Res.t(R.string.release_many, version, assets.size, allNames.first())
         }
         val id = ("release:$repo:$version").hashCode()
         val pi = contentIntent(ctx, route, id)
@@ -151,7 +153,7 @@ object Notifier {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pi)
-            .addAction(R.drawable.ic_small, "查看发行版", pi)
+            .addAction(R.drawable.ic_small, Res.t(R.string.csv_d9df588c3a), pi)
 
         val apk = assets.firstOrNull {
             it.name.endsWith(".apk", true) && !it.browser_download_url.isNullOrBlank()
@@ -168,7 +170,7 @@ object Notifier {
                 ctx, ("release-dl:$repo:${apk.name}").hashCode(), dl,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
-            builder.addAction(R.drawable.ic_small, "下载 APK", dlPi)
+            builder.addAction(R.drawable.ic_small, Res.t(R.string.csv_81d8d65d93), dlPi)
         }
         safeNotify(ctx, builder.build(), id)
     }
@@ -179,8 +181,8 @@ object Notifier {
         if (name.hashCode() in canceledIds) return
         val n = NotificationCompat.Builder(ctx, CH_DOWNLOAD)
             .setSmallIcon(R.drawable.ic_small)
-            .setContentTitle("正在下载 $name")
-            .setContentText(status)
+            .setContentTitle(Res.t(R.string.dyn_be5bcb07ca, name))
+            .setContentText(downloadStatusText(status))
             .setProgress(0, 0, true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -196,15 +198,15 @@ object Notifier {
         val doneText = fmtBytes(ctx, done)
         val sizeLine = if (total > 0) {
             val left = (total - done).coerceAtLeast(0L)
-            "$doneText / ${fmtBytes(ctx, total)} · 还剩 ${fmtBytes(ctx, left)}"
+            Res.t(R.string.download_left, doneText, fmtBytes(ctx, total), fmtBytes(ctx, left))
         } else {
-            "已下载 $doneText · 服务器未返回总大小"
+            Res.t(R.string.dyn_9703228c41, doneText)
         }
         val n = NotificationCompat.Builder(ctx, CH_DOWNLOAD)
             .setSmallIcon(R.drawable.ic_small)
-            .setContentTitle("正在下载 $name")
-            .setContentText(if (total > 0) "$progress% · $doneText / ${fmtBytes(ctx, total)}" else "已下载 $doneText")
-            .setStyle(NotificationCompat.BigTextStyle().bigText(if (total > 0) "$status · $progress%\n$sizeLine" else "$status\n$sizeLine"))
+            .setContentTitle(Res.t(R.string.dyn_be5bcb07ca, name))
+            .setContentText(if (total > 0) Res.t(R.string.download_progress_line, progress, doneText, fmtBytes(ctx, total)) else Res.t(R.string.download_done_line, doneText))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(if (total > 0) "${downloadStatusText(status)} · ${Res.t(R.string.download_progress_line, progress, doneText, fmtBytes(ctx, total))}\n$sizeLine" else "${downloadStatusText(status)}\n$sizeLine"))
             .setProgress(100, progress, total <= 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -231,20 +233,20 @@ object Notifier {
         val openPi = PendingIntent.getActivity(ctx, name.hashCode(), open,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val action = when {
-            isApk -> "立即安装"
-            isMedia -> "打开"
-            else -> "打开/分享"
+            isApk -> Res.t(R.string.action_install)
+            isMedia -> Res.t(R.string.action_open)
+            else -> Res.t(R.string.csv_bac89b1f43)
         }
         val tip = when {
-            isApk -> "点按通知立即安装 · $name"
-            isMedia -> "点按通知用 GitHub Pro 打开 · $name"
-            else -> "点按通知打开或分享 · $name"
+            isApk -> Res.t(R.string.tap_install, name)
+            isMedia -> Res.t(R.string.tap_open, name)
+            else -> Res.t(R.string.tap_open_share, name)
         }
         val n = NotificationCompat.Builder(ctx, CH_DOWNLOAD_DONE)
             .setSmallIcon(R.drawable.ic_small)
-            .setContentTitle(if (isApk) "下载完成 · APK 安装包" else "下载完成 · 100%")
+            .setContentTitle(if (isApk) Res.t(R.string.csv_d42960ffa4) else Res.t(R.string.csv_1e38f6d1b4))
             .setContentText(tip)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$name\n已保存到 ${publicPath ?: path}\n$tip"))
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$name\n${Res.t(R.string.saved_to, publicPath ?: path)}\n$tip"))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setDefaults(NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_VIBRATE)
@@ -261,15 +263,12 @@ object Notifier {
         runCatching { NotificationManagerCompat.from(ctx).cancel(id) }
     }
 
-    fun clearDownloads(ctx: Context, names: Collection<String>) {
-        names.forEach { clearDownload(ctx, it) }
-    }
 
     fun downloadFailed(ctx: Context, name: String, reason: String) {
         canceledIds.remove(name.hashCode())
         val n = NotificationCompat.Builder(ctx, CH_DOWNLOAD_DONE)
             .setSmallIcon(R.drawable.ic_small)
-            .setContentTitle("下载失败")
+            .setContentTitle(Res.t(R.string.csv_65e200d30c))
             .setContentText(name)
             .setStyle(NotificationCompat.BigTextStyle().bigText("$name\n$reason"))
             .setAutoCancel(true)
@@ -286,9 +285,9 @@ object Notifier {
         // 这样用户从下载管理取消后，通知栏不会继续显示一个永远不会完成的任务。
         val n = NotificationCompat.Builder(ctx, CH_DOWNLOAD_DONE)
             .setSmallIcon(R.drawable.ic_small)
-            .setContentTitle("已取消下载")
+            .setContentTitle(Res.t(R.string.csv_8b228e0ba9))
             .setContentText(name)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("$name\n下载已取消，后台下载任务已停止"))
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$name\n${Res.t(R.string.download_canceled_body)}"))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(contentIntent(ctx, "downloads", name.hashCode()))
@@ -301,13 +300,18 @@ object Notifier {
     fun serviceNotification(ctx: Context, text: String): Notification =
         NotificationCompat.Builder(ctx, CH_SERVICE)
             .setSmallIcon(R.drawable.ic_small)
-            .setContentTitle("GitHub Pro 实时监听中")
+            .setContentTitle(Res.t(R.string.csv_9d775b42e0))
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(contentIntent(ctx))
             .build()
+
+    /** 语言切换后立即刷新常驻监听通知；旧通知不会等下一次后台同步才变语言。 */
+    fun refreshServiceNotification(ctx: Context) {
+        safeNotify(ctx, serviceNotification(ctx, Res.t(R.string.watch_listening)), 1001)
+    }
 
     private fun safeNotify(ctx: Context, n: Notification, id: Int) {
         try {

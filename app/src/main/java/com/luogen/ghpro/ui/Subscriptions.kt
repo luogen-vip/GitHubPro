@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -78,28 +80,28 @@ private data class UserSub(val user: User, val at: Long?)
 private val timeFmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
 
 private fun whenText(ms: Long?): String =
-    if (ms == null || ms <= 0L) "订阅时间未记录" else "订阅于 " + timeFmt.format(Date(ms))
+    if (ms == null || ms <= 0L) Res.t(R.string.csv_e70a826be3) else Res.t(R.string.csv_3e9884527d) + timeFmt.format(Date(ms))
 
 private fun updatedText(iso: String?): String =
-    if (iso.isNullOrBlank()) "更新时间未知" else iso.replace("T", " ").take(16)
+    if (iso.isNullOrBlank()) Res.t(R.string.csv_3981305db7) else iso.replace("T", " ").take(16)
 
 private fun repoKey(r: Repo): String = r.full_name
 
 private fun sortLabel(kind: Int, sort: String): String = when (sort) {
-    "time_desc" -> "最新订阅"
-    "time_asc" -> "最早订阅"
-    "name" -> "名称 A-Z"
-    "updated" -> "最近更新"
-    "stars" -> if (kind == 0) "Star 最多" else "关注者最多"
-    else -> "最新订阅"
+    "time_desc" -> Res.t(R.string.csv_0f4787a70d)
+    "time_asc" -> Res.t(R.string.csv_2f08414340)
+    "name" -> Res.t(R.string.csv_411df00bd2)
+    "updated" -> Res.t(R.string.csv_06dc9b387c)
+    "stars" -> if (kind == 0) Res.t(R.string.csv_a3d006da1c) else Res.t(R.string.csv_177d43e597)
+    else -> Res.t(R.string.csv_0f4787a70d)
 }
 
 private fun sortOptions(kind: Int): List<Pair<String, String>> = listOf(
-    "time_desc" to "最新订阅",
-    "time_asc" to "最早订阅",
-    "name" to "名称 A-Z",
-    "updated" to "最近更新",
-    "stars" to if (kind == 0) "Star 最多" else "关注者最多"
+    "time_desc" to Res.t(R.string.csv_0f4787a70d),
+    "time_asc" to Res.t(R.string.csv_2f08414340),
+    "name" to Res.t(R.string.csv_411df00bd2),
+    "updated" to Res.t(R.string.csv_06dc9b387c),
+    "stars" to if (kind == 0) Res.t(R.string.csv_a3d006da1c) else Res.t(R.string.csv_177d43e597)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -196,7 +198,7 @@ fun SubscriptionsScreen(nav: NavController) {
 
     suspend fun loadUsers() {
         val me = Cfg.login.orEmpty()
-        if (me.isBlank()) throw IllegalStateException("还没有登录账号")
+        if (me.isBlank()) throw IllegalStateException(Res.t(R.string.csv_14837871f8))
         val all = ArrayList<User>()
         // 和仓库订阅一样：第一页立即显示，后续页继续追加。
         var page = 1
@@ -217,7 +219,7 @@ fun SubscriptionsScreen(nav: NavController) {
         loading = true
         error = null
         runCatching { if (tab == 0) loadRepos() else loadUsers() }
-            .onFailure { error = it.message ?: "加载失败" }
+            .onFailure { error = it.message ?: Res.t(R.string.csv_866b795eae) }
         loading = false
         localRev++
     }
@@ -280,13 +282,13 @@ fun SubscriptionsScreen(nav: NavController) {
                     failed.forEach { UiCache.setRepoWatch(it.repo.full_name, true); UiCache.repoWatchSnap[it.repo.full_name] = it.repo }
                     repos = (repos + failed.map { it.repo }).distinctBy { it.id }
                     localRev++
-                    Toast.makeText(ctx, "部分取消失败：${failed.firstOrNull()?.repo?.full_name}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, Res.t(R.string.dyn_a3e423d006, failed.firstOrNull()?.repo?.full_name), Toast.LENGTH_SHORT).show()
                 }
                 Bus.watchChanged()
             }
             cancelJob = job
             snackJob = scope.launch {
-                val r = snackbar.showSnackbar("已取消订阅 ${snap.size} 个仓库", actionLabel = "撤销", duration = SnackbarDuration.Short)
+                val r = snackbar.showSnackbar(Res.t(R.string.dyn_a8f771cc7f, snap.size), actionLabel = Res.t(R.string.csv_bd9fcf46b4), duration = SnackbarDuration.Short)
                 if (r == SnackbarResult.ActionPerformed) {
                     val restored = snap.map { it.repo.full_name }.toSet()
                     repos = (snap.map { it.repo } + repos).distinctBy { it.id }
@@ -312,7 +314,7 @@ fun SubscriptionsScreen(nav: NavController) {
                                 UiCache.repoWatchSnap.remove(s.repo.full_name)
                                 repos = repos.filter { it.full_name != s.repo.full_name }
                                 localRev++
-                                Toast.makeText(ctx, "撤销失败：${s.repo.full_name}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, Res.t(R.string.dyn_12bfc3eb6f, s.repo.full_name), Toast.LENGTH_SHORT).show()
                             }
                         }
                         Bus.watchChanged()
@@ -339,13 +341,13 @@ fun SubscriptionsScreen(nav: NavController) {
                     failed.forEach { UiCache.setFollow(it.user.login, true); UiCache.userFollowSnap[it.user.login] = it.user }
                     users = (users + failed.map { it.user }).distinctBy { it.id }
                     localRev++
-                    Toast.makeText(ctx, "部分取消失败：${failed.firstOrNull()?.user?.login}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, Res.t(R.string.dyn_7a0e0146f0, failed.firstOrNull()?.user?.login), Toast.LENGTH_SHORT).show()
                 }
                 Bus.followChanged()
             }
             cancelJob = job
             snackJob = scope.launch {
-                val r = snackbar.showSnackbar("已取消关注 ${snap.size} 个用户", actionLabel = "撤销", duration = SnackbarDuration.Short)
+                val r = snackbar.showSnackbar(Res.t(R.string.dyn_f0b38f784a, snap.size), actionLabel = Res.t(R.string.csv_bd9fcf46b4), duration = SnackbarDuration.Short)
                 if (r == SnackbarResult.ActionPerformed) {
                     val restored = snap.map { it.user.login }.toSet()
                     users = (snap.map { it.user } + users).distinctBy { it.id }
@@ -371,7 +373,7 @@ fun SubscriptionsScreen(nav: NavController) {
                                 UiCache.userFollowSnap.remove(s.user.login)
                                 users = users.filter { it.login != s.user.login }
                                 localRev++
-                                Toast.makeText(ctx, "撤销失败：${s.user.login}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, Res.t(R.string.dyn_2c4085331b, s.user.login), Toast.LENGTH_SHORT).show()
                             }
                         }
                         Bus.followChanged()
@@ -388,13 +390,13 @@ fun SubscriptionsScreen(nav: NavController) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("订阅管理", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("仓库和用户分开管理 · 取消可撤销", fontSize = 10.sp,
+                        Text(Res.t(R.string.csv_2d1c66bdf3), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Res.t(R.string.csv_ebbbe511ef), fontSize = 10.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
                 navigationIcon = { androidx.compose.material3.IconButton({ nav.popBackStack() }) {
-                    Icon(Icons.Filled.ArrowBack, "返回")
+                    Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca))
                 } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
@@ -408,14 +410,14 @@ fun SubscriptionsScreen(nav: NavController) {
         Column(Modifier.fillMaxSize().padding(pad)) {
             TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface) {
                 Tab(tab == 0, { tab = 0; scope.launch { listState.scrollToItem(0) } },
-                    text = { Text("仓库订阅 ${repos.size}", fontSize = 12.sp) })
+                    text = { Text(Res.t(R.string.dyn_98e7f70701, repos.size), fontSize = 12.sp) })
                 Tab(tab == 1, { tab = 1; scope.launch { listState.scrollToItem(0) } },
-                    text = { Text("用户关注 ${users.size}", fontSize = 12.sp) })
+                    text = { Text(Res.t(R.string.dyn_60377f4cec, users.size), fontSize = 12.sp) })
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box {
-                    Text("排序：${sortLabel(tab, sort)} ▾", fontSize = 11.sp, color = GH.blue,
+                    Text(Res.t(R.string.dyn_e003601198, sortLabel(tab, sort)), fontSize = 11.sp, color = GH.blue,
                         maxLines = 1, modifier = Modifier.clickable { sortMenu = true }.padding(vertical = 3.dp))
                     DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                         sortOptions(tab).forEach { (k, label) ->
@@ -424,11 +426,11 @@ fun SubscriptionsScreen(nav: NavController) {
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("${visibleKeys.size} 个", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(Res.t(R.string.dyn_8f25ef10c0, visibleKeys.size), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if ((if (tab == 0) repoRows.any { it.at == null } else userRows.any { it.at == null }) &&
                 (if (tab == 0) repoRows.isNotEmpty() else userRows.isNotEmpty())) {
-                Text("旧订阅时间 GitHub 不返回；只有在本机操作过的订阅才记录具体时间",
+                Text(Res.t(R.string.csv_6775c07ad9),
                     fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 1.dp))
             }
@@ -438,13 +440,13 @@ fun SubscriptionsScreen(nav: NavController) {
                     Checkbox(checked = allSelected, onCheckedChange = {
                         selected = if (allSelected) emptySet() else visibleKeys.toSet()
                     })
-                    Text("全选", fontSize = 11.sp)
+                    Text(Res.t(R.string.csv_66eeacd93a), fontSize = 11.sp)
                     Spacer(Modifier.width(6.dp))
-                    Text("已选 ${selected.size}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Res.t(R.string.dyn_c7dd7352c1, selected.size), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.weight(1f))
                     TextButton(enabled = selected.isNotEmpty(), onClick = { cancelSelected() },
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 1.dp)) {
-                        Text("取消${if (tab == 0) "订阅" else "关注"}", fontSize = 11.sp, color = GH.red)
+                        Text(Res.t(R.string.sub_cancel, if (tab == 0) Res.t(R.string.nav_subscriptions) else Res.t(R.string.csv_4c0a3ab48e)), fontSize = 11.sp, color = GH.red)
                     }
                 }
                 Divider()
@@ -452,7 +454,7 @@ fun SubscriptionsScreen(nav: NavController) {
             when {
                 loading && visibleKeys.isEmpty() -> LoadingBox()
                 error != null && visibleKeys.isEmpty() -> ErrorBox(error) { refresh++ }
-                visibleKeys.isEmpty() -> EmptyBox(if (tab == 0) "还没有订阅任何仓库" else "还没有关注任何用户")
+                visibleKeys.isEmpty() -> EmptyBox(if (tab == 0) Res.t(R.string.csv_d4c4dd72cf) else Res.t(R.string.csv_061d2a6392))
                 else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     if (tab == 0) {
                         items(repoRows, key = { it.repo.id }) { s ->
@@ -469,13 +471,13 @@ fun SubscriptionsScreen(nav: NavController) {
                                 Column(Modifier.weight(1f)) {
                                     Text(s.repo.full_name, fontSize = 12.sp, fontWeight = FontWeight.Medium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(s.repo.description ?: "没有填写描述", fontSize = 10.sp,
+                                    Text(s.repo.description ?: Res.t(R.string.csv_b3f3eef5e9), fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Row {
                                         Text("★ ${s.repo.stargazers_count}", fontSize = 9.sp, color = GH.yellow)
                                         Spacer(Modifier.width(7.dp))
-                                        Text("更新 ${updatedText(s.repo.updated_at)}", fontSize = 9.sp,
+                                        Text(Res.t(R.string.dyn_5e9ad191cf, updatedText(s.repo.updated_at)), fontSize = 9.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Text(whenText(s.at), fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -496,10 +498,10 @@ fun SubscriptionsScreen(nav: NavController) {
                                 Column(Modifier.weight(1f)) {
                                     Text(s.user.login, fontSize = 12.sp, fontWeight = FontWeight.Medium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(s.user.name ?: "没有填写昵称", fontSize = 10.sp,
+                                    Text(s.user.name ?: Res.t(R.string.csv_db4e6d82e4), fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("${s.user.followers} 关注者 · 更新 ${updatedText(s.user.updated_at)}",
+                                    Text(Res.t(R.string.dyn_ada5505a9d, s.user.followers, updatedText(s.user.updated_at)),
                                         fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(whenText(s.at), fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }

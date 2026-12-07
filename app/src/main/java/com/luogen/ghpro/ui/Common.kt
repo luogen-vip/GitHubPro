@@ -22,17 +22,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import coil.compose.AsyncImagePainter
-import coil.compose.SubcomposeAsyncImage
-import coil.compose.SubcomposeAsyncImageContent
 import coil.request.ImageRequest
+import androidx.compose.ui.res.stringResource
+import com.luogen.ghpro.R
+import com.luogen.ghpro.AppCtx
+import com.luogen.ghpro.data.AppLocales
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Label
 import com.luogen.ghpro.data.UserStatus
@@ -55,16 +55,16 @@ fun timeAgo(iso: String?): String {
 }
 
 private val NOTIF_HM = DateTimeFormatter.ofPattern("HH:mm", Locale.CHINA)
-private val NOTIF_MD = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA)
-private val NOTIF_YMD = DateTimeFormatter.ofPattern("yyyy年M月d日", Locale.CHINA)
+private val NOTIF_MD = DateTimeFormatter.ofPattern(Res.t(R.string.csv_421991af6c), Locale.CHINA)
+private val NOTIF_YMD = DateTimeFormatter.ofPattern(Res.t(R.string.csv_aa12d6cb8c), Locale.CHINA)
 
 /**
  * 通知时间：今天显示“刚刚 / X 分钟前 / 今天 HH:mm”，跨天一律带日期。
  * 不能只显示 HH:mm：昨天的通知会被误看成今天；到第二天也必须自动从“今天”变成“昨天”。
  */
 fun notifTime(iso: String?, nowMs: Long = System.currentTimeMillis()): String {
-    val t = parseTime(iso) ?: return "时间未知"
-    if (t.toEpochMilli() <= 0L) return "时间未知"
+    val t = parseTime(iso) ?: return Res.t(R.string.csv_de0e13f708)
+    if (t.toEpochMilli() <= 0L) return Res.t(R.string.csv_de0e13f708)
     val zone = ZoneId.systemDefault()
     val now = Instant.ofEpochMilli(nowMs)
     val at = t.atZone(zone)
@@ -72,18 +72,18 @@ fun notifTime(iso: String?, nowMs: Long = System.currentTimeMillis()): String {
     val sec = Duration.between(t, now).seconds
 
     // GitHub/本机时间偶尔有几秒时钟偏差，极小未来时间仍按“刚刚”，不显示负数。
-    if (sec in -60L..59L) return "刚刚"
+    if (sec in -60L..59L) return Res.t(R.string.csv_4181f7fe2a)
 
     if (at.toLocalDate() == nowAt.toLocalDate()) {
-        if (sec in 60L..3599L) return "${sec / 60} 分钟前"
-        return "今天 ${at.format(NOTIF_HM)}"
+        if (sec in 60L..3599L) return Res.t(R.string.dyn_6eef1c57a8, sec / 60)
+        return Res.t(R.string.dyn_3dc4b96f87, at.format(NOTIF_HM))
     }
 
     val date = at.toLocalDate()
     val today = nowAt.toLocalDate()
     return when {
-        date == today.minusDays(1) -> "昨天 ${at.format(NOTIF_HM)}"
-        date == today.minusDays(2) -> "前天 ${at.format(NOTIF_HM)}"
+        date == today.minusDays(1) -> Res.t(R.string.dyn_4dea22dc6e, at.format(NOTIF_HM))
+        date == today.minusDays(2) -> Res.t(R.string.dyn_adc1a88b23, at.format(NOTIF_HM))
         date.year == today.year -> "${date.format(NOTIF_MD)} ${at.format(NOTIF_HM)}"
         else -> "${date.format(NOTIF_YMD)} ${at.format(NOTIF_HM)}"
     }
@@ -116,9 +116,9 @@ fun statusLine(s: UserStatus?, now: Instant = Instant.now()): String? {
     return buildString {
         if (emoji.isNotBlank()) append(emoji)
         if (msg.isNotBlank()) { if (isNotEmpty()) append(" "); append(msg) }
-        if (s.limitedAvailability) { if (isNotEmpty()) append(" · "); append("忙碌") }
+        if (s.limitedAvailability) { if (isNotEmpty()) append(" · "); append(Res.t(R.string.csv_0f187d38e5)) }
         val org = s.organizationLogin?.takeIf { it.isNotBlank() }
-        if (org != null) { if (isNotEmpty()) append(" · "); append("仅 $org 可见") }
+        if (org != null) { if (isNotEmpty()) append(" · "); append(Res.t(R.string.dyn_d93561b953, org)) }
     }
 }
 
@@ -208,7 +208,7 @@ fun StatusCountdown(status: UserStatus?, modifier: Modifier = Modifier) {
 
 /** 永久返回“永久”；有结束时间返回精确到秒的剩余时间。 */
 fun statusRemainingText(expiresAt: String?, nowMs: Long = System.currentTimeMillis()): String? {
-    if (expiresAt.isNullOrBlank()) return "永久"
+    if (expiresAt.isNullOrBlank()) return Res.t(R.string.csv_0ae2c2251a)
     val end = runCatching { Instant.parse(expiresAt).toEpochMilli() }.getOrNull() ?: return null
     val left = end - nowMs
     if (left <= 0) return null
@@ -217,11 +217,8 @@ fun statusRemainingText(expiresAt: String?, nowMs: Long = System.currentTimeMill
     val hours = (total % 86400L) / 3600L
     val minutes = (total % 3600L) / 60L
     val seconds = total % 60L
-    return if (days > 0) {
-        "剩 ${days}天 ${"%02d".format(hours)}:${"%02d".format(minutes)}:${"%02d".format(seconds)}"
-    } else {
-        "剩 ${"%02d".format(hours)}:${"%02d".format(minutes)}:${"%02d".format(seconds)}"
-    }
+    val clock = "%02d:%02d:%02d".format(hours, minutes, seconds)
+    return if (days > 0) Res.t(R.string.remain_days, days, clock) else Res.t(R.string.remain_clock, clock)
 }
 
 fun fullTime(iso: String?): String {
@@ -239,7 +236,7 @@ fun fullTimeCn(iso: String?): String {
 
 fun clockCn(): String = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(CN_ZONE).format(Instant.now())
 
-fun durationText(startIso: String?, endIso: String?, nowMs: Long = System.currentTimeMillis()): String {
+fun durationText(startIso: String?, endIso: String?, nowMs: Long = System.currentTimeMillis()): String = runCatching {
     val s = parseTime(startIso) ?: return ""
     val e = parseTime(endIso) ?: Instant.ofEpochMilli(nowMs)
     val d = Duration.between(s, e)
@@ -249,18 +246,18 @@ fun durationText(startIso: String?, endIso: String?, nowMs: Long = System.curren
     val m = d.toMinutes() % 60
     val sec = d.seconds % 60
     // GitHub 时间戳只精确到秒；同一个秒内完成的步骤以前会显示“0秒”，现在显示真实的小数秒
-    val secText = if (d.seconds < 1) "不到1秒" else String.format("%.1f秒", d.toMillis() / 1000.0)
-    return buildString {
-        if (days > 0) append("${days}天")
-        if (h > 0) append("${h}小时")
-        if (m > 0) append("${m}分")
+    val secText = if (d.seconds < 1) Res.t(R.string.csv_28c644cd52) else String.format(Res.t(R.string.csv_1da7adbbd9), d.toMillis() / 1000.0)
+    buildString {
+        if (days > 0) append(Res.t(R.string.dyn_510381cce1, days))
+        if (h > 0) append(Res.t(R.string.dyn_326e824027, h))
+        if (m > 0) append(Res.t(R.string.dyn_45c7e1a38d, m))
         if (days > 0 || h > 0 || m > 0) {
-            if (sec > 0) append("${sec}秒")
+            if (sec > 0) append(Res.t(R.string.dyn_9c205b5f9f, sec))
         } else {
             append(secText)
         }
     }.ifEmpty { secText }
-}
+}.getOrDefault("")
 
 /** 每秒对齐刷新一次当前时间；只在 active 时启动计时器。 */
 @Composable
@@ -312,10 +309,10 @@ fun KeyValueLiveDuration(
     }
 }
 
-fun copyText(ctx: android.content.Context, text: String, tip: String = "已复制") {
+fun copyText(ctx: android.content.Context, text: String, tip: String = Res.t(R.string.csv_52e6abbe5c)) {
     try {
         val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-        cm?.setPrimaryClip(android.content.ClipData.newPlainText("文本", text))
+        cm?.setPrimaryClip(android.content.ClipData.newPlainText(Res.t(R.string.csv_97d0761438), text))
     } catch (e: Exception) { }
     android.widget.Toast.makeText(ctx, tip, android.widget.Toast.LENGTH_SHORT).show()
 }
@@ -326,9 +323,9 @@ fun downloadAmountText(d: DownloadState): String {
     if (d.total > 0) {
         val left = (d.total - d.done).coerceAtLeast(0L)
         return if (d.done >= d.total) "$done / ${humanSize(d.total)}"
-        else "$done / ${humanSize(d.total)} · 还剩 ${humanSize(left)}"
+        else Res.t(R.string.dyn_d0f8a29186, done, humanSize(d.total), humanSize(left))
     }
-    return "已下载 $done · 总大小未知"
+    return Res.t(R.string.dyn_9703228c41, done)
 }
 
 fun humanSize(bytes: Long): String = when {
@@ -339,30 +336,30 @@ fun humanSize(bytes: Long): String = when {
 }
 
 fun reasonCn(r: String?): String = when (r) {
-    "assign" -> "指派给你"
-    "mention" -> "提到了你"
-    "team_mention" -> "提到了你所在的团队"
-    "review_requested" -> "请你审核"
-    "author" -> "你创建的"
-    "comment" -> "你参与过"
-    "state_change" -> "状态变化"
-    "subscribed" -> "仓库动态"
-    "manual" -> "手动关注"
-    "security_alert" -> "安全提醒"
-    "ci_activity" -> "工作流动态"
-    "push" -> "代码提交"
-    "star" -> "新增 Star"
-    "run" -> "工作流动态"
-    "run_start" -> "工作流开始"
-    "release" -> "新发行版"
-    "release_asset" -> "发行版附件更新"
+    "assign" -> Res.t(R.string.csv_0705f71c49)
+    "mention" -> Res.t(R.string.csv_14f79eb5d7)
+    "team_mention" -> Res.t(R.string.csv_ff42355b04)
+    "review_requested" -> Res.t(R.string.csv_31b180e2cc)
+    "author" -> Res.t(R.string.csv_2b2e790fc7)
+    "comment" -> Res.t(R.string.csv_78c388ddfa)
+    "state_change" -> Res.t(R.string.csv_74949e8790)
+    "subscribed" -> Res.t(R.string.csv_ee4f55ab59)
+    "manual" -> Res.t(R.string.csv_98ba29824c)
+    "security_alert" -> Res.t(R.string.csv_84777ebf8b)
+    "ci_activity" -> Res.t(R.string.csv_fe17d00fc6)
+    "push" -> Res.t(R.string.csv_d16ebf3381)
+    "star" -> Res.t(R.string.csv_b61410f5e1)
+    "run" -> Res.t(R.string.csv_fe17d00fc6)
+    "run_start" -> Res.t(R.string.csv_52429887b9)
+    "release" -> Res.t(R.string.csv_f142dbd801)
+    "release_asset" -> Res.t(R.string.csv_817f2ab97d)
     else -> r ?: ""
 }
 
 fun compactNum(n: Int?): String {
     val v = n ?: 0
     return when {
-        v >= 10000 -> String.format("%.1f万", v / 10000.0)
+        v >= 10000 -> String.format(Res.t(R.string.csv_80b156af8b), v / 10000.0)
         else -> v.toString()
     }
 }
@@ -434,17 +431,17 @@ fun TinyTag(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVari
 fun StateChip(state: String?, status: String? = null, conclusion: String? = null) {
     val c = GH.statusColor(status, conclusion)
     val label = when {
-        status == "in_progress" -> "进行中"
-        status == "queued" -> "排队中"
-        conclusion == "success" -> "成功"
-        conclusion == "failure" -> "失败"
-        conclusion == "cancelled" -> "已取消"
-        conclusion == "skipped" -> "跳过"
-        conclusion == "timed_out" -> "超时"
-        conclusion == "startup_failure" -> "启动失败"
-        state == "open" -> "打开"
-        state == "closed" -> "已关闭"
-        state == "merged" -> "已合并"
+        status == "in_progress" -> stringResource(R.string.in_progress)
+        status == "queued" -> stringResource(R.string.queued)
+        conclusion == "success" -> stringResource(R.string.success)
+        conclusion == "failure" -> stringResource(R.string.failure)
+        conclusion == "cancelled" -> stringResource(R.string.cancelled)
+        conclusion == "skipped" -> stringResource(R.string.skipped)
+        conclusion == "timed_out" -> stringResource(R.string.timed_out)
+        conclusion == "startup_failure" -> stringResource(R.string.startup_failure)
+        state == "open" -> stringResource(R.string.open)
+        state == "closed" -> stringResource(R.string.closed)
+        state == "merged" -> stringResource(R.string.merged)
         else -> status ?: conclusion ?: state ?: ""
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -455,12 +452,12 @@ fun StateChip(state: String?, status: String? = null, conclusion: String? = null
 }
 
 @Composable
-fun LoadingBox(text: String = "加载中…") {
+fun LoadingBox(text: String? = null) {
     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = GH.blue)
             Spacer(Modifier.width(10.dp))
-            Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Text(text ?: stringResource(R.string.loading), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         }
     }
 }
@@ -474,15 +471,15 @@ fun EmptyBox(text: String) {
 
 @Composable
 fun ErrorBox(msg: String?, onRetry: (() -> Unit)? = null) {
-    if (messageOf(msg) == CANCEL_MESSAGE) { LoadingBox("正在同步最新内容…"); return }
+    if (isCancellationMessage(msg)) { LoadingBox(cancelMessage()); return }
     Column(
         Modifier.fillMaxWidth().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("出错了：${messageOf(msg)}", color = GH.red, fontSize = 13.sp)
+        Text("${stringResource(R.string.error_unknown)}：${messageOf(msg)}", color = GH.red, fontSize = 13.sp)
         if (onRetry != null) {
             Spacer(Modifier.height(10.dp))
-            OutlinedButton(onClick = onRetry) { Text("重试") }
+            OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
         }
     }
 }
@@ -519,7 +516,7 @@ fun SmallFab(modifier: Modifier = Modifier, onClick: () -> Unit) {
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurface
-    ) { androidx.compose.material3.Icon(Icons.Filled.ArrowUpward, "回到顶部") }
+    ) { androidx.compose.material3.Icon(Icons.Filled.ArrowUpward, Res.t(R.string.csv_c241c3646a)) }
 }
 
 @Composable
@@ -527,16 +524,40 @@ fun Divider1() {
     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), thickness = 1.dp)
 }
 
-@Composable
-fun MonoText(text: String, maxLines: Int = Int.MAX_VALUE) {
-    Text(
-        text,
-        fontFamily = FontFamily.Monospace,
-        fontSize = 12.sp,
-        lineHeight = 17.sp,
-        maxLines = maxLines,
-        color = MaterialTheme.colorScheme.onSurface
-    )
+/** 内部下载状态键保持中文用于判断；这里只负责把显示文案翻译成当前语言。 */
+fun downloadStatusText(status: String?): String = when (status) {
+    "准备中" -> Res.t(R.string.csv_f76540a92e)
+    "下载中" -> Res.t(R.string.csv_2d455ce5cd)
+    "多线程下载" -> Res.t(R.string.csv_7b72bfdb3e)
+    "已下载" -> Res.t(R.string.csv_9719fec8fe)
+    "切换下载线路" -> Res.t(R.string.csv_2c20009c76)
+    "多线程失败" -> Res.t(R.string.csv_1f15fa9621)
+    "连接中" -> Res.t(R.string.csv_00135f0840)
+    "重试中" -> Res.t(R.string.csv_d7a2a2936b)
+    "合并中" -> Res.t(R.string.csv_7836c4e1f8)
+    "等待网络" -> Res.t(R.string.csv_bb832bbb98)
+    "等待 WiFi" -> Res.t(R.string.csv_1c9dc09ac2)
+    "检测到移动数据" -> Res.t(R.string.csv_8e3c38f391)
+    "等待确认流量" -> Res.t(R.string.csv_a40c3ce608)
+    "已取消" -> Res.t(R.string.cancelled)
+    "下载失败", "失败" -> Res.t(R.string.csv_65e200d30c)
+    "已完成" -> Res.t(R.string.csv_fad5222ca0)
+    "已中断（可重新下载）" -> Res.t(R.string.csv_9cc8a82c45)
+    else -> when {
+        status?.startsWith("下载中") == true -> Res.t(R.string.csv_2d455ce5cd)
+        status?.startsWith("多线程下载") == true -> Res.t(R.string.csv_7b72bfdb3e)
+        status?.startsWith("已下载") == true -> Res.t(R.string.csv_9719fec8fe)
+        status?.startsWith("切换下载线路") == true -> Res.t(R.string.csv_2c20009c76)
+        status?.startsWith("多线程失败") == true || status?.startsWith("多线程均失败") == true -> Res.t(R.string.csv_1f15fa9621)
+        else -> status ?: ""
+    }
+}
+
+object Res {
+    fun t(id: Int, vararg args: Any?): String {
+        val ctx = LocaleCompat.wrap(AppCtx.get(), AppLocales.resolvedCode(AppCtx.get()))
+        return ctx.getString(id, *args)
+    }
 }
 
 fun openUrl(context: android.content.Context, url: String?) {
@@ -547,15 +568,19 @@ fun openUrl(context: android.content.Context, url: String?) {
 }
 
 /** 把内部异常翻译成人话；被组合取消的请求不当作错误吓用户。 */
-private const val CANCEL_MESSAGE = "正在同步最新内容…"
+private fun cancelMessage(): String = Res.t(R.string.csv_5dc731b518)
 
-fun messageOf(msg: String?): String {
-    if (msg.isNullOrBlank()) return "出错了"
-    if (msg.contains("coroutine scope left the composition") ||
+private fun isCancellationMessage(msg: String?): Boolean {
+    if (msg.isNullOrBlank()) return false
+    return msg.contains("coroutine scope left the composition") ||
         msg.contains("Job was cancelled") || msg.contains("StandaloneCoroutine was cancelled") ||
         msg.contains("Parent job is Cancelling") || msg.contains("CancellationException") ||
-        msg.lowercase().contains("cancel"))
-        return CANCEL_MESSAGE
-    if (msg.contains("Software caused connection abort") || msg.contains("Connection reset")) return "网络中断了一下，已自动重试，还失败就再点一次"
+        msg.lowercase().contains("cancel")
+}
+
+fun messageOf(msg: String?): String {
+    if (msg.isNullOrBlank()) return Res.t(R.string.csv_d754781077)
+    if (isCancellationMessage(msg)) return cancelMessage()
+    if (msg.contains("Software caused connection abort") || msg.contains("Connection reset")) return Res.t(R.string.csv_50ff2c7cf9)
     return msg
 }

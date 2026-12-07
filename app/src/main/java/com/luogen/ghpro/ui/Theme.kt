@@ -19,9 +19,7 @@ object GH {
     val red = Color(0xFFF85149)
     val yellow = Color(0xFFD29922)
     val purple = Color(0xFFA371F7)
-    val pink = Color(0xFFDB61A2)
     val orange = Color(0xFFF0883E)
-    val cyan = Color(0xFF39C5CF)
 
     fun langColor(lang: String?): Color = when (lang?.lowercase()) {
         "kotlin" -> Color(0xFFA97BFF)

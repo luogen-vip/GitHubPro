@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -178,7 +180,7 @@ private fun buildInline(src: String, bold: Boolean, codeBg: Color): AnnotatedStr
             imgUrl != null -> {
                 pushStringAnnotation("URL", imgUrl)
                 withStyle(SpanStyle(color = GH.blue, textDecoration = TextDecoration.Underline)) {
-                    append("[图片] ${imgAlt.orEmpty()}".trim())
+                    append(Res.t(R.string.dyn_00b191a243, imgAlt.orEmpty()).trim())
                 }
                 pop()
             }

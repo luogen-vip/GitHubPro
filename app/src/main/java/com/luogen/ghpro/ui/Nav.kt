@@ -18,7 +18,7 @@ private fun navArgDecode(raw: String): String = try {
 } catch (e: Exception) { raw }
 
 @Composable
-fun NavRoot(onThemeChange: () -> Unit) {
+fun NavRoot(onThemeChange: () -> Unit, onLanguageChange: (String) -> Unit) {
     val nav = rememberNavController()
     val pendingRoute by DeepLinkBus.target.collectAsState()
     LaunchedEffect(pendingRoute) {
@@ -29,10 +29,10 @@ fun NavRoot(onThemeChange: () -> Unit) {
     }
     NavHost(nav, startDestination = if (Cfg.token.isNullOrBlank()) "login" else "home") {
         composable("login") {
-            LoginScreen { nav.navigate("home") { popUpTo("login") { inclusive = true } } }
+            LoginScreen(onLoggedIn = { nav.navigate("home") { popUpTo("login") { inclusive = true } } }, onLanguageChange = onLanguageChange)
         }
         composable("home") { HomeScreen(nav) }
-        composable("settings") { SettingsScreen(nav, onThemeChange) }
+        composable("settings") { SettingsScreen(nav, onThemeChange, onLanguageChange) }
         composable("search") { SearchScreen(nav) }
         composable("featured") { FeaturedScreen(nav) }
         composable("downloads") { DownloadsScreen(nav) }

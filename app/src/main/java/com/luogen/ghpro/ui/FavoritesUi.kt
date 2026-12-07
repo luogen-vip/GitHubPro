@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -66,24 +68,24 @@ fun FavoritesScreen(nav: NavController) {
             TopAppBar(
                 title = {
                     Column {
-                        Text(selected?.name ?: "收藏夹", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(selected?.name ?: Res.t(R.string.csv_53d026274e), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         if (selected != null) {
-                            Text("${selected.entries.size} 个仓库", fontSize = 11.sp,
+                            Text(Res.t(R.string.dyn_88a024a5a2, selected.entries.size), fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 },
                 navigationIcon = {
                     IconButton({ if (selected != null) selectedId = null else nav.popBackStack() }) {
-                        Icon(Icons.Filled.ArrowBack, "返回")
+                        Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca))
                     }
                 },
                 actions = {
                     if (selected == null) {
-                        IconButton({ showCreate = true }) { Icon(Icons.Filled.Add, "新建收藏夹") }
+                        IconButton({ showCreate = true }) { Icon(Icons.Filled.Add, Res.t(R.string.csv_c6d48723bf)) }
                     } else {
-                        IconButton({ showEdit = true }) { Icon(Icons.Filled.Edit, "编辑收藏夹") }
-                        IconButton({ showDelete = true }) { Icon(Icons.Filled.Delete, "删除收藏夹") }
+                        IconButton({ showEdit = true }) { Icon(Icons.Filled.Edit, Res.t(R.string.csv_1b9e28d684)) }
+                        IconButton({ showDelete = true }) { Icon(Icons.Filled.Delete, Res.t(R.string.csv_c59d443fff)) }
                     }
                 }
             )
@@ -96,12 +98,12 @@ fun FavoritesScreen(nav: NavController) {
                         Icon(Icons.Filled.Folder, null, Modifier.size(46.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(10.dp))
-                        Text("还没有收藏夹", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(Res.t(R.string.csv_ddde6c8b65), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(6.dp))
-                        Text("点右上角 + 建一个，再把喜欢的仓库放进来", fontSize = 12.sp,
+                        Text(Res.t(R.string.csv_0ea7365b10), fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(14.dp))
-                        Button({ showCreate = true }) { Text("新建收藏夹") }
+                        Button({ showCreate = true }) { Text(Res.t(R.string.csv_c6d48723bf)) }
                     }
                 }
             } else {
@@ -124,11 +126,11 @@ fun FavoritesScreen(nav: NavController) {
                                         Text(f.note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
-                                    Text("${f.entries.size} 个仓库", fontSize = 11.sp,
+                                    Text(Res.t(R.string.dyn_c5d461f1e6, f.entries.size), fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 IconButton({ Favorites.deleteFolder(f.id); refresh() }) {
-                                    Icon(Icons.Filled.Delete, "删除收藏夹", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Icon(Icons.Filled.Delete, Res.t(R.string.csv_c59d443fff), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -147,7 +149,7 @@ fun FavoritesScreen(nav: NavController) {
                 if (s.entries.isEmpty()) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(vertical = 80.dp), contentAlignment = Alignment.Center) {
-                            Text("这个收藏夹还是空的，去仓库页点书签收藏进来", fontSize = 13.sp,
+                            Text(Res.t(R.string.csv_69da8b236e), fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -175,14 +177,14 @@ fun FavoritesScreen(nav: NavController) {
                                 }
                                 val day = if (e.addedAt > 0) SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(Date(e.addedAt))
                                 else ""
-                                Text("加入于 $day", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(Res.t(R.string.dyn_aa56ad2f47, day), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             IconButton({ noteTarget = e.fullName }) {
-                                Icon(Icons.Filled.Edit, "改备注", tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                Icon(Icons.Filled.Edit, Res.t(R.string.csv_3ff5deea69), tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(19.dp))
                             }
                             IconButton({ Favorites.removeFrom(s.id, e.fullName); refresh() }) {
-                                Icon(Icons.Filled.Delete, "从收藏夹移除", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(Icons.Filled.Delete, Res.t(R.string.csv_c6b1dc03c7), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -193,7 +195,7 @@ fun FavoritesScreen(nav: NavController) {
 
     if (showCreate) {
         FavFolderEditDialog(
-            title = "新建收藏夹",
+            title = Res.t(R.string.csv_c6d48723bf),
             name0 = "",
             note0 = "",
             onDismiss = { showCreate = false },
@@ -201,13 +203,13 @@ fun FavoritesScreen(nav: NavController) {
                 Favorites.create(name, note)
                 showCreate = false
                 refresh()
-                Toast.makeText(ctx, "已创建收藏夹：$name", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, Res.t(R.string.dyn_4244d4897e, name), Toast.LENGTH_SHORT).show()
             }
         )
     }
     if (showEdit && selected != null) {
         FavFolderEditDialog(
-            title = "编辑收藏夹",
+            title = Res.t(R.string.csv_1b9e28d684),
             name0 = selected.name,
             note0 = selected.note,
             onDismiss = { showEdit = false },
@@ -221,17 +223,17 @@ fun FavoritesScreen(nav: NavController) {
     if (showDelete && selected != null) {
         AlertDialog(
             onDismissRequest = { showDelete = false },
-            title = { Text("删除收藏夹") },
-            text = { Text("确定删除“${selected.name}”？里面的仓库不会从 GitHub 删除，只是不再收藏。") },
+            title = { Text(Res.t(R.string.csv_c59d443fff)) },
+            text = { Text(Res.t(R.string.dyn_94b6f1c270, selected.name)) },
             confirmButton = {
                 TextButton({
                     Favorites.deleteFolder(selected.id)
                     showDelete = false
                     selectedId = null
                     refresh()
-                }) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                }) { Text(Res.t(R.string.csv_2f4aaddde3), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton({ showDelete = false }) { Text("取消") } }
+            dismissButton = { TextButton({ showDelete = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
     noteTarget?.let { full ->
@@ -267,7 +269,7 @@ private fun FavFolderEditDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("收藏夹名称") },
+                    label = { Text(Res.t(R.string.csv_8574a8eeb6)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth()
@@ -276,7 +278,7 @@ private fun FavFolderEditDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("描述（可选）") },
+                    label = { Text(Res.t(R.string.csv_f881dfe62c)) },
                     minLines = 2,
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
@@ -286,9 +288,9 @@ private fun FavFolderEditDialog(
         confirmButton = {
             TextButton({
                 if (name.isNotBlank()) onSave(name.trim(), note.trim())
-            }) { Text("保存") }
+            }) { Text(Res.t(R.string.csv_be5fbbe34c)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text("取消") } }
+        dismissButton = { TextButton(onDismiss) { Text(Res.t(R.string.csv_625fb26b4b)) } }
     )
 }
 
@@ -302,19 +304,19 @@ private fun FavNoteDialog(
     var note by remember { mutableStateOf(note0) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("给 $fullName 加备注", fontSize = 15.sp) },
+        title = { Text(Res.t(R.string.dyn_0788896acc, fullName), fontSize = 15.sp) },
         text = {
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("备注（可选）") },
+                label = { Text(Res.t(R.string.csv_67f6a89e1b)) },
                 minLines = 2,
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth()
             )
         },
-        confirmButton = { TextButton({ onSave(note) }) { Text("保存") } },
-        dismissButton = { TextButton(onDismiss) { Text("取消") } }
+        confirmButton = { TextButton({ onSave(note) }) { Text(Res.t(R.string.csv_be5fbbe34c)) } },
+        dismissButton = { TextButton(onDismiss) { Text(Res.t(R.string.csv_625fb26b4b)) } }
     )
 }
 
@@ -335,7 +337,7 @@ fun FavPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("收藏到收藏夹", fontSize = 16.sp) },
+        title = { Text(Res.t(R.string.csv_b0cbd14e4e), fontSize = 16.sp) },
         text = {
             Column(Modifier.heightIn(max = 430.dp)) {
                 Text(fullName, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -344,13 +346,13 @@ fun FavPickerDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("这个仓库的备注（可选）") },
+                    label = { Text(Res.t(R.string.csv_8e96eb1fd2)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
                 if (folders.isNotEmpty()) {
-                    Text("选择收藏夹", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(Res.t(R.string.csv_57bab58d95), fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(4.dp))
                     Column(Modifier.heightIn(max = 230.dp).verticalScroll(rememberScrollState())) {
                         folders.forEach { f ->
@@ -376,13 +378,13 @@ fun FavPickerDialog(
                     }
                 }
                 if (!showNew) {
-                    TextButton({ showNew = true }) { Text("+ 新建收藏夹") }
+                    TextButton({ showNew = true }) { Text(Res.t(R.string.csv_a70f37fe9d)) }
                 } else {
                     Spacer(Modifier.height(6.dp))
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it },
-                        label = { Text("新收藏夹名称") },
+                        label = { Text(Res.t(R.string.csv_5e9f723484)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         modifier = Modifier.fillMaxWidth()
@@ -396,11 +398,11 @@ fun FavPickerDialog(
                                 folders = Favorites.all()
                                 onAdded(f.name)
                             }
-                        }) { Text("新建并收藏") }
+                        }) { Text(Res.t(R.string.csv_5462f029d7)) }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text("取消") } }
+        confirmButton = { TextButton(onDismiss) { Text(Res.t(R.string.csv_625fb26b4b)) } }
     )
 }

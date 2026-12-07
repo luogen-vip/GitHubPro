@@ -15,10 +15,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Repo
@@ -30,7 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
 
-private data class FSort(val key: String, val label: String)
+private data class FSort(val key: String, val resId: Int)
 
 /** 磁盘里的精选快照；只存 GitHub Search 真正返回过的仓库，绝不存内置假数据。 */
 private data class FeaturedDisk(val at: Long = 0L, val total: Long = 0L, val items: List<Repo> = emptyList())
@@ -42,9 +44,9 @@ private fun loadFeaturedDisk(sort: String): FeaturedSnap? = runCatching {
 }.getOrNull()
 
 private val FEATURED_SORTS = listOf(
-    FSort("stars", "最热门"),
-    FSort("updated", "最新更新"),
-    FSort("forks", "复刻最多")
+    FSort("stars", R.string.common_hot),
+    FSort("updated", R.string.filter_recent_updated),
+    FSort("forks", R.string.filter_fork_most)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,7 +94,7 @@ fun FeaturedScreen(nav: NavController) {
                     lastSync = 0
                     offlineNote = null
                 }
-                error = "GitHub 搜索这次没有返回仓库，可能被限流；点重试或稍后刷新"
+                error = Res.t(R.string.csv_233ca8a0a8)
                 loading = false
                 return
             }
@@ -112,14 +114,14 @@ fun FeaturedScreen(nav: NavController) {
                     list = emptyList(); total = 0; lastSync = 0
                 }
                 loading = false
-                error = "精选加载超过 20 秒还没返回，网络或 GitHub 响应太慢；点重试，不会一直转圈"
+                error = Res.t(R.string.csv_309ef03d0e)
             }
             return
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             if (gen == loadGen && s == sort) {
-                val msg = e.message ?: "网络请求失败"
+                val msg = e.message ?: Res.t(R.string.csv_9c5a1d67d1)
                 if (!silent || list.isEmpty()) {
                     // 绝不再塞内置假仓库；真实搜索失败就明确显示失败和重试。
                     list = emptyList()
@@ -181,7 +183,7 @@ fun FeaturedScreen(nav: NavController) {
         delay(24_000L)
         if (loading && list.isEmpty()) {
             loading = false
-            error = "精选加载超过 24 秒还没返回，网络或 GitHub 响应太慢；正在自动重试一次"
+            error = Res.t(R.string.csv_e2fe9c3471)
             if (!autoRetried) {
                 autoRetried = true
                 scope.launch {
@@ -223,22 +225,22 @@ fun FeaturedScreen(nav: NavController) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("精选仓库", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text(if (loading && list.isEmpty()) "正在同步" else if (lastSync == 0L) "未同步" else "共 ${compactNum(total.toInt())} 个 · 每 40 秒自动更新",
+                        Text(Res.t(R.string.csv_8ccaf41aa4), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (loading && list.isEmpty()) Res.t(R.string.csv_454b7f4455) else if (lastSync == 0L) Res.t(R.string.csv_e2c177d080) else Res.t(R.string.dyn_62d76f4ea0, compactNum(total.toInt())),
                             fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton({
                         scope.launch {
                             load()
-                            val msg = if (error == null && list.isNotEmpty()) "已刷新" else (error ?: "刷新失败")
+                            val msg = if (error == null && list.isNotEmpty()) Res.t(R.string.csv_9b1c547b34) else (error ?: Res.t(R.string.csv_245c7a0541))
                             android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_SHORT).show()
                         }
                     }) {
                         if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        else Icon(Icons.Filled.Refresh, "刷新")
+                        else Icon(Icons.Filled.Refresh, Res.t(R.string.csv_694fc5efa9))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -251,27 +253,27 @@ fun FeaturedScreen(nav: NavController) {
                 FEATURED_SORTS.forEach { s ->
                     FilterChip(selected = sort == s.key, onClick = {
                         if (sort != s.key) { switchedSort = true; sort = s.key }
-                    }, label = { Text(s.label, fontSize = 12.sp) })
+                    }, label = { Text(stringResource(s.resId), fontSize = 12.sp) })
                 }
             }
             offlineNote?.let { note ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(note, fontSize = 10.sp, color = GH.yellow, modifier = Modifier.weight(1f))
-                    TextButton({ scope.launch { load() } }) { Text("重试", fontSize = 10.sp) }
+                    TextButton({ scope.launch { load() } }) { Text(Res.t(R.string.csv_132c5cdcce), fontSize = 10.sp) }
                 }
             }
             when {
                 loading && list.isEmpty() -> Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(Modifier.size(36.dp))
                     Spacer(Modifier.height(10.dp))
-                    Text("正在挑选高质量仓库…", fontSize = 12.sp)
-                    Text("正在使用轻量接口；失败会自动换备用搜索，超时会提示并重试", fontSize = 10.sp,
+                    Text(Res.t(R.string.csv_e0d462e0c8), fontSize = 12.sp)
+                    Text(Res.t(R.string.csv_0b806d7625), fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp))
                 }
                 error != null && list.isEmpty() -> ErrorBox(error) { scope.launch { load() } }
                 list.isEmpty() -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    EmptyBox("暂时没有取到精选仓库")
-                    TextButton({ scope.launch { load() } }) { Text("重新加载", fontSize = 12.sp) }
+                    EmptyBox(Res.t(R.string.csv_01d42f6a5c))
+                    TextButton({ scope.launch { load() } }) { Text(Res.t(R.string.csv_64ca9bab92), fontSize = 12.sp) }
                 }
                 else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     items(list, key = { "${it.id}-${it.full_name}" }) { r ->
@@ -279,7 +281,7 @@ fun FeaturedScreen(nav: NavController) {
                     }
                     item {
                         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            Text("以上按 ${FEATURED_SORTS.first { it.key == sort }.label} 排序，自动更新", fontSize = 10.sp,
+                            Text(stringResource(R.string.featured_sort_note, stringResource(FEATURED_SORTS.first { it.key == sort }.resId)), fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

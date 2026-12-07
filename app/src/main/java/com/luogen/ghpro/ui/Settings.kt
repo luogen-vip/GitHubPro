@@ -26,7 +26,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.compose.ui.res.stringResource
+import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
+import com.luogen.ghpro.data.AppLocales
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.UserStatus
 import com.luogen.ghpro.data.Cfg
@@ -39,7 +42,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
+fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChange: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val profileVer by Bus.statusPoke.collectAsState()
@@ -75,8 +78,9 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
             rateLoading = rate == null
             rate = try {
                 val r = Api.rateLimit().resources?.core
-                "核心 ${r?.remaining ?: "-"}/${r?.limit ?: "-"} · 额度重置 ${r?.reset?.let { fullTimeCn(java.time.Instant.ofEpochSecond(it).toString()) } ?: "-"} · 当前 ${clockCn()}"
-            } catch (e: Exception) { "读取失败：${e.message}" }
+                val resetText = r?.reset?.let { fullTimeCn(java.time.Instant.ofEpochSecond(it).toString()) } ?: "-"
+                Res.t(R.string.rate_limit_text, r?.remaining ?: "-", r?.limit ?: "-", resetText, clockCn())
+            } catch (e: Exception) { Res.t(R.string.dyn_907594da0d, e.message) }
             rateLoading = false
             delay(8_000L)
         }
@@ -119,7 +123,7 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         item {
             Spacer(Modifier.height(8.dp))
-            Text("设置", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
+            Text(stringResource(R.string.settings_title), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
         }
         item {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -127,14 +131,14 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                     Avatar(remember(profileVer) { Cfg.avatar }, 46)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(Cfg.userName ?: Cfg.login ?: "未登录", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Cfg.userName ?: Cfg.login ?: stringResource(R.string.not_logged_in), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text("@" + (Cfg.login ?: ""), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(if (Cfg.token.isNullOrBlank()) "未保存令牌" else "已保存访问令牌", fontSize = 11.sp, color = GH.green)
+                        Text(if (Cfg.token.isNullOrBlank()) stringResource(R.string.not_logged_in) else stringResource(R.string.token_saved), fontSize = 11.sp, color = GH.green)
                     }
                     OutlinedButton(onClick = {
                         Cfg.logoutPreservingSettings()
                         nav.navigate("login") { popUpTo("home") { inclusive = true } }
-                    }) { Text("退出") }
+                    }) { Text(stringResource(R.string.logout)) }
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -144,12 +148,18 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
         item { AvatarCard(); Spacer(Modifier.height(14.dp)) }
 
         item {
-            SectionTitle("翻译")
-            SwitchRow("自动翻译（总开关）", transAuto) {
+            SectionTitle(stringResource(R.string.section_translation))
+            SwitchRow(stringResource(R.string.auto_translate), transAuto) {
                 transAuto = it
                 Cfg.translateAuto = it
+                if (it) {
+                    AppLocales.translateCodeFor(Cfg.language)?.let { code ->
+                        transTarget = code
+                        Cfg.translateTarget = code
+                    }
+                }
             }
-            Text("翻译成", fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp, bottom = 3.dp))
+            Text(stringResource(R.string.translate_to), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp, bottom = 3.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TranslateApi.langs.forEach { lang ->
@@ -159,9 +169,9 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                     }, label = { Text(lang.label, fontSize = 11.sp) })
                 }
             }
-            Text("打开后，仓库描述、议题/PR 正文、README、发行版说明只要不是目标语言就自动翻译；切换目标语言会重新翻译。译文旁可切回原文，翻译中可取消，超时会提示重试。",
+            Text(stringResource(R.string.translation_note),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("免费接口顺序：彩云小译 → 有道 → MyMemory，前一个失败自动换下一个；彩云公开接口无需自己申请 key，也不经过本软件服务器。",
+            Text(stringResource(R.string.translation_provider),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(enabled = !testingTrans, onClick = {
@@ -169,25 +179,25 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                     scope.launch {
                         try {
                             val r = TranslateApi.translate("Hello, this is a translation test.", transTarget)
-                            Toast.makeText(ctx, "成功（${r.provider}）：${r.text.take(60)}", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_b38bb1e5c2, r.provider, r.text.take(60)), Toast.LENGTH_LONG).show()
                         } catch (e: Exception) {
-                            Toast.makeText(ctx, "翻译失败：${e.message}", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_c1f68f36ef, e.message), Toast.LENGTH_LONG).show()
                         }
                         testingTrans = false
                     }
-                }) { Text(if (testingTrans) "测试中…" else "测试翻译接口", fontSize = 12.sp) }
+                }) { Text(if (testingTrans) stringResource(R.string.testing_translation_busy) else stringResource(R.string.testing_translation), fontSize = 12.sp) }
             }
             Spacer(Modifier.height(12.dp))
         }
 
         item {
-            SectionTitle("同步与通知")
-            SwitchRow("自动刷新（每 20 秒）", auto) { auto = it; Cfg.autoRefresh = it }
-            SwitchRow("状态变化通知", notify) { notify = it; Cfg.notifyEnabled = it }
-            Text("自动清理旧通知", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
+            SectionTitle(stringResource(R.string.section_sync_notify))
+            SwitchRow(stringResource(R.string.auto_refresh), auto) { auto = it; Cfg.autoRefresh = it }
+            SwitchRow(stringResource(R.string.notify_status), notify) { notify = it; Cfg.notifyEnabled = it }
+            Text(stringResource(R.string.auto_clear_notifications), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                listOf(0 to "关闭", 24 to "1 天", 72 to "3 天", 168 to "7 天", 720 to "30 天").forEach { (h, label) ->
+                listOf(0 to stringResource(R.string.clear_off), 24 to stringResource(R.string.days_1), 72 to stringResource(R.string.days_3), 168 to stringResource(R.string.days_7), 720 to stringResource(R.string.days_30)).forEach { (h, label) ->
                     FilterChip(
                         selected = notifAutoClear == h,
                         onClick = {
@@ -200,23 +210,23 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                     )
                 }
             }
-            Text("默认关闭。选 1 天/3 天/7 天/30 天后，超过这个时间的通知会在通知页打开时立即隐藏，并写入本机删除记录；刷新、重进 App 都不会再回来。只影响本机显示，不会删除 GitHub 服务端记录。",
+            Text(stringResource(R.string.auto_clear_note),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
-            SwitchRow("移动数据下载前确认", mobileDlWarn) { mobileDlWarn = it; Cfg.mobileDownloadWarn = it }
-            SwitchRow("使用移动数据浏览时提醒", mobileBrowseWarn) { mobileBrowseWarn = it; Cfg.mobileBrowseWarn = it }
-            SliderRow("监听间隔", poll, 1f..120f, "${poll} 秒") {
+            SwitchRow(stringResource(R.string.mobile_download_confirm), mobileDlWarn) { mobileDlWarn = it; Cfg.mobileDownloadWarn = it }
+            SwitchRow(stringResource(R.string.mobile_browse_warn), mobileBrowseWarn) { mobileBrowseWarn = it; Cfg.mobileBrowseWarn = it }
+            SliderRow(stringResource(R.string.watch_interval), poll, 1f..120f, stringResource(R.string.seconds).let { s -> "$poll $s" }) {
                 poll = it; Cfg.pollSeconds = it
             }
-            SwitchRow("后台实时监听（前台服务）", watching) {
+            SwitchRow(stringResource(R.string.background_watch), watching) {
                 watching = it
                 Cfg.watchEnabled = it
                 if (it) WatchService.start(ctx) else WatchService.stop(ctx)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("监听仓库（${watch.size}）", fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.watch_repos, watch.size), fontSize = 13.sp, modifier = Modifier.weight(1f))
             }
-            if (watch.isEmpty()) Text("监听列表为空：正在从你的仓库和已 Star 仓库自动补入，也可下面手动添加…", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("通知不等于只看这个列表：GitHub 通知接口覆盖你的所有仓库；这里只是额外重点轮询推送/发行版，默认全部通知，只有手动静音才停。",
+            if (watch.isEmpty()) Text(stringResource(R.string.watch_empty), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.watch_note),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 3.dp))
             watch.forEach { w ->
                 val muted = remember(w, muteTick) { Cfg.isRepoMuted(w) }
@@ -225,14 +235,14 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                     .padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(w, fontSize = 12.sp, modifier = Modifier.weight(1f))
                     // 当前真实状态直接写在行里，不靠会排队的 Toast
-                    Text(if (muted) "已静音" else "通知中", fontSize = 10.sp,
+                    Text(if (muted) stringResource(R.string.muted) else stringResource(R.string.notifying), fontSize = 10.sp,
                         color = if (muted) GH.muted else GH.green, modifier = Modifier.padding(end = 4.dp))
                     IconButton(onClick = {
                         Cfg.setRepoMuted(w, !muted)
                         muteTick++          // 立刻重组，图标和文字同一帧切换
                     }) {
                         Icon(if (muted) Icons.Filled.NotificationsOff else Icons.Filled.Notifications,
-                            if (muted) "已静音，点一下恢复" else "通知中，点一下静音",
+                            if (muted) stringResource(R.string.muted) else stringResource(R.string.notifying),
                             Modifier.size(18.dp), tint = if (muted) GH.muted else GH.green)
                     }
                     IconButton(onClick = {
@@ -244,29 +254,41 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                 OutlinedTextField(newWatch, { newWatch = it }, Modifier.weight(1f),
                     label = { Text("owner/repo") }, singleLine = true)
                 IconButton(onClick = {
-                    val v = newWatch.trim().trimEnd('/')
-                    if (v.contains("/") && v.substringBefore("/").isNotBlank() && v.substringAfter("/").isNotBlank()) {
-                        val s = Cfg.watchRepos; s.add(v); Cfg.watchRepos = s
-                        watch = s.toList(); newWatch = ""; muteTick++
-                    } else {
+                    val v = newWatch.trim().trimEnd('/').removePrefix("@")
+                    if (!v.contains("/") || v.substringBefore("/").isBlank() || v.substringAfter("/").isBlank()) {
                         // 空输入 / 只写了半截：直接打开真实仓库选择器
                         showRepoPicker = true
+                        return@IconButton
                     }
-                }) { Icon(Icons.Filled.Add, "添加监听仓库", tint = GH.green) }
+                    val owner = v.substringBefore('/').trim()
+                    val repoName = v.substringAfter('/').trim()
+                    scope.launch {
+                        runCatching { Api.repo(owner, repoName) }.onSuccess { found ->
+                            val canonical = found.full_name
+                            val s = Cfg.watchRepos
+                            if (!s.contains(canonical)) s.add(canonical)
+                            Cfg.watchRepos = s
+                            watch = s.toList(); newWatch = ""; muteTick++
+                            Toast.makeText(ctx, Res.t(R.string.watch_repo_added, canonical), Toast.LENGTH_SHORT).show()
+                        }.onFailure {
+                            Toast.makeText(ctx, Res.t(R.string.watch_repo_not_found), Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }) { Icon(Icons.Filled.Add, stringResource(R.string.add_watch_repo), tint = GH.green) }
             }
-            Text("点右边的 + 可以从你的仓库和已 Star 的仓库里直接选；输入框只用于手动填 owner/repo。左侧删除只是移出重点轮询，不会拉黑仓库；要彻底停止这个仓库的通知，点右侧的铃铛静音。",
+            Text(Res.t(R.string.csv_430bb5a05c),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
             Spacer(Modifier.height(14.dp))
         }
 
         item {
-            SectionTitle("下载加速（镜像）")
-            SwitchRow("启用加速镜像", mirrorOn) { mirrorOn = it; Cfg.useMirror = it }
-            SwitchRow("多线程分片下载", mt) { mt = it; Cfg.multiThread = it }
-            SliderRow("线程数（默认 64，最高 128）", threads, 1f..128f, "$threads 线程") { threads = it; Cfg.downThreads = it }
-            Text("小文件会自动少开线程；多线程被服务器拒绝或连续失败时，会自动降级单线程并断点续传，不需要你手动改。",
+            SectionTitle(stringResource(R.string.section_mirror))
+            SwitchRow(stringResource(R.string.enable_mirror), mirrorOn) { mirrorOn = it; Cfg.useMirror = it }
+            SwitchRow(stringResource(R.string.multithread), mt) { mt = it; Cfg.multiThread = it }
+            SliderRow(stringResource(R.string.thread_count), threads, 1f..128f, stringResource(R.string.thread_label, threads)) { threads = it; Cfg.downThreads = it }
+            Text(stringResource(R.string.mirror_note),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
-            Text("当前内置的 3 个镜像都实测可用；已失效的 gitmirror / moeyy / llkk 会自动清理。镜像只用于 github.com / raw / codeload 的文件下载，工作流产物与日志必须走官方 API 原地址。",
+            Text(Res.t(R.string.csv_2b442d578b),
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp))
             Row {
                 TextButton(enabled = !probing, onClick = {
@@ -280,7 +302,7 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                         }
                         probing = false
                     }
-                }) { Text(if (probing) "正在检测…" else "检测这些镜像", fontSize = 12.sp) }
+                }) { Text(if (probing) stringResource(R.string.probing) else stringResource(R.string.probe_mirrors), fontSize = 12.sp) }
             }
             mirrors.forEach { m ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -297,7 +319,7 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(newMirror, { newMirror = it }, Modifier.weight(1f),
-                    label = { Text("https://镜像地址/") }, singleLine = true)
+                    label = { Text(Res.t(R.string.csv_c63cd591bc)) }, singleLine = true)
                 IconButton(onClick = {
                     if (newMirror.startsWith("http")) {
                         val s = Cfg.mirrors; s.add(newMirror.trim().let { if (it.endsWith("/")) it else "$it/" }); Cfg.mirrors = s
@@ -308,32 +330,34 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
             Row {
                 TextButton(onClick = {
                     val s = Cfg.mirrors; s.addAll(Cfg.DEFAULT_MIRRORS.split("|")); Cfg.mirrors = s; mirrors = s.toList()
-                }) { Text("恢复可用默认镜像") }
+                }) { Text(stringResource(R.string.restore_default_mirrors)) }
             }
             Spacer(Modifier.height(14.dp))
         }
 
         item {
-            SectionTitle("诊断")
-            SwitchRow("安全模式（简化界面）", safe) {
+            SectionTitle(stringResource(R.string.section_diagnostics))
+            val safeOnNote = stringResource(R.string.safe_on_note)
+            val safeOffNote = stringResource(R.string.safe_off_note)
+            SwitchRow(stringResource(R.string.safe_mode), safe) {
                 safe = it; Cfg.safeMode = it
-                crashMsg = if (it) "已开启，重进首页后生效" else "已关闭，重进首页后恢复完整界面"
+                crashMsg = if (it) safeOnNote else safeOffNote
             }
-            Text("掉帧、被杀、进首页后异常退出时，安全模式会关掉头像加载与自动刷新，用来判断问题是否出在图片或轮询上。",
+            Text(stringResource(R.string.safe_mode_note),
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("历史异常次数", fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.crash_count), fontSize = 13.sp, modifier = Modifier.weight(1f))
                 Text("${Cfg.crashCount}", fontSize = 12.sp, color = if (Cfg.crashCount > 0) GH.red else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (crash == null) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("上次崩溃日志", fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Text("无", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.last_crash_log), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.none), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("上次崩溃日志", fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Text(if (uploading) "上传中…" else "有（${crash!!.length} 字符）",
+                    Text(stringResource(R.string.last_crash_log), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text(if (uploading) Res.t(R.string.csv_e6ee3b75fd) else Res.t(R.string.dyn_a238a1fc3c, crash!!.length),
                         fontSize = 12.sp, color = GH.yellow,
                         modifier = Modifier.clickable { showCrash = true })
                 }
@@ -344,42 +368,46 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                             try {
                                 val repo = Cfg.crashRepo
                                 val parts = repo.split("/")
-                                if (parts.size != 2) throw Exception("上报仓库格式应为 owner/repo")
+                                if (parts.size != 2) throw Exception(Res.t(R.string.csv_bb34257359))
                                 val t = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.CHINA).format(java.util.Date())
-                                Api.createIssue(parts[0], parts[1], "崩溃日志 $t",
-                                    "### 手动上报的崩溃日志\n\n\u0060\u0060\u0060\n" + crash!!.take(15000) + "\n\u0060\u0060\u0060\n",
+                                Api.createIssue(parts[0], parts[1], Res.t(R.string.dyn_21d9f7d039, t),
+                                    Res.t(R.string.csv_7ad6bc6895) + crash!!.take(15000) + "\n\u0060\u0060\u0060\n",
                                     listOf("bug"), null)
                                 CrashReporter.clear(ctx)
                                 crash = null
-                                crashMsg = "已上传到 $repo 的 Issues"
-                            } catch (e: Exception) { crashMsg = "上传失败：" + e.message }
+                                crashMsg = Res.t(R.string.dyn_d0a4fd99db, repo)
+                            } catch (e: Exception) { crashMsg = Res.t(R.string.csv_46bb97164f) + e.message }
                             finally { uploading = false }
                         }
-                    }) { Text("上传到 GitHub Issues") }
+                    }) { Text(stringResource(R.string.upload_issues)) }
                     TextButton(onClick = {
-                        CrashReporter.clear(ctx); crash = null; crashMsg = "已清除"
-                    }) { Text("清除", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        CrashReporter.clear(ctx); crash = null; crashMsg = Res.t(R.string.csv_59462c814e)
+                    }) { Text(stringResource(R.string.clear), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
             crashMsg?.let { Text(it, fontSize = 11.sp, color = GH.green, modifier = Modifier.padding(vertical = 2.dp)) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 val historyCount = crashHistory?.split("===== 新崩溃 =====")?.count { it.isNotBlank() } ?: 0
                 TextButton(enabled = crashHistory != null, onClick = { showCrashHistory = true }) {
-                    Text(if (crashHistory == null) "暂无历史日志" else "查看历史日志（$historyCount 条）", fontSize = 11.sp)
+                    Text(if (crashHistory == null) stringResource(R.string.none) else stringResource(R.string.history_logs, historyCount), fontSize = 11.sp)
                 }
                 if (crashHistory != null) TextButton(onClick = {
-                    CrashReporter.clearHistory(ctx); crashHistory = null; crashMsg = "历史日志已清空"
-                }) { Text("清空历史", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    CrashReporter.clearHistory(ctx); crashHistory = null; crashMsg = Res.t(R.string.csv_a6252a25d1)
+                }) { Text(stringResource(R.string.clear_history), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            Text("历史异常次数只在未捕获异常导致 App 退出时 +1；崩溃日志保存在本机，最多保留约 20 万字符，上传/清除上次日志不会影响历史记录。",
+            Text(Res.t(R.string.csv_d0f7486a9d),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
             Spacer(Modifier.height(14.dp))
         }
 
         item {
-            SectionTitle("外观")
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0 to "跟随系统", 1 to "深色", 2 to "浅色").forEach { (k, v) ->
+            SectionTitle(stringResource(R.string.section_appearance))
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.language), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                LanguagePicker(current = Cfg.language, onSelect = onLanguageChange)
+            }
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0 to stringResource(R.string.system_theme), 1 to stringResource(R.string.dark_theme), 2 to stringResource(R.string.light_theme)).forEach { (k, v) ->
                     FilterChip(selected = theme == k, onClick = { theme = k; Cfg.themeMode = k; onThemeChange() }, label = { Text(v) })
                 }
             }
@@ -387,32 +415,33 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
         }
 
         item {
-            SectionTitle("API 用量 · 每 8 秒自动刷新")
+            SectionTitle(stringResource(R.string.section_api_usage))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("剩余额度", fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.remaining_quota), fontSize = 13.sp, modifier = Modifier.weight(1f))
                 IconButton(onClick = {
                     scope.launch {
                         rateLoading = true
                         rate = try {
                             val r = Api.rateLimit().resources?.core
-                            "核心 ${r?.remaining ?: "-"}/${r?.limit ?: "-"} · 额度重置 ${r?.reset?.let { fullTimeCn(java.time.Instant.ofEpochSecond(it).toString()) } ?: "-"} · 当前 ${clockCn()}"
-                        } catch (e: Exception) { "读取失败：${e.message}" }
+                            val resetText = r?.reset?.let { fullTimeCn(java.time.Instant.ofEpochSecond(it).toString()) } ?: "-"
+                Res.t(R.string.rate_limit_text, r?.remaining ?: "-", r?.limit ?: "-", resetText, clockCn())
+                        } catch (e: Exception) { Res.t(R.string.dyn_907594da0d, e.message) }
                         rateLoading = false
                     }
                 }) { Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp)) }
             }
-            Text(if (rateLoading) "读取中…" else (rate ?: "-"), fontSize = 10.sp,
+            Text(if (rateLoading) stringResource(R.string.reading) else (rate ?: "-"), fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
-            Text("重置时间是 GitHub 额度恢复的未来时间，不是当前时间；两者都按北京时间显示。",
+            Text(stringResource(R.string.api_note),
                 fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
             Spacer(Modifier.height(14.dp))
         }
 
         item {
             Spacer(Modifier.height(40.dp))
-            Text("GitHub Pro 1.0.31 · 由 罗根 打造", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("数据全部来自 GitHub 官方 REST / GraphQL API", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.app_version), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.data_source), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(30.dp))
         }
     }
@@ -430,15 +459,15 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
     if (showRepoPicker) {
         AlertDialog(
             onDismissRequest = { showRepoPicker = false },
-            title = { Text("选择要监听的仓库", fontSize = 15.sp) },
+            title = { Text(Res.t(R.string.csv_0df637b143), fontSize = 15.sp) },
             text = {
                 Column(Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState())) {
-                    if (pickerLoading) LoadingBox("正在读取你的仓库…")
+                    if (pickerLoading) LoadingBox(Res.t(R.string.csv_284b6a7715))
                     else {
                         val mine = pickerMine.filter { it.full_name !in watch }
                         val star = pickerStar.filter { it.full_name !in watch && it.full_name !in pickerMine.map { p -> p.full_name } }
-                        Text("我的仓库（${mine.size}）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        if (mine.isEmpty()) Text("没有可添加的仓库", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(Res.t(R.string.dyn_1ac85650dd, mine.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        if (mine.isEmpty()) Text(Res.t(R.string.csv_2c009a73e4), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         mine.take(50).forEach { r ->
                             Row(Modifier.fillMaxWidth().clickable {
                                 val s = Cfg.watchRepos; s.add(r.full_name); Cfg.watchRepos = s
@@ -450,12 +479,12 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                                     Text(r.full_name, fontSize = 12.sp, maxLines = 1)
                                     r.description?.let { Text(it, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
                                 }
-                                Icon(Icons.Filled.Add, "添加", Modifier.size(17.dp), tint = GH.green)
+                                Icon(Icons.Filled.Add, Res.t(R.string.csv_b58c7549c0), Modifier.size(17.dp), tint = GH.green)
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        Text("已 Star 的仓库（${star.size}）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        if (star.isEmpty()) Text("没有额外的 Star 仓库", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(Res.t(R.string.dyn_c3a4d4a313, star.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        if (star.isEmpty()) Text(Res.t(R.string.csv_d425ddd15c), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         star.take(50).forEach { r ->
                             Row(Modifier.fillMaxWidth().clickable {
                                 val s = Cfg.watchRepos; s.add(r.full_name); Cfg.watchRepos = s
@@ -467,13 +496,13 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
                                     Text(r.full_name, fontSize = 12.sp, maxLines = 1)
                                     r.description?.let { Text(it, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
                                 }
-                                Icon(Icons.Filled.Add, "添加", Modifier.size(17.dp), tint = GH.green)
+                                Icon(Icons.Filled.Add, Res.t(R.string.csv_b58c7549c0), Modifier.size(17.dp), tint = GH.green)
                             }
                         }
                     }
                 }
             },
-            confirmButton = { TextButton({ showRepoPicker = false }) { Text("完成") } }
+            confirmButton = { TextButton({ showRepoPicker = false }) { Text(Res.t(R.string.csv_769d88e425)) } }
         )
     }
 }
@@ -482,8 +511,8 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit) {
 fun CrashHistoryDialog(text: String, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
-        confirmButton = { TextButton(onClick = onClose) { Text("关闭") } },
-        title = { Text("历史崩溃日志", fontSize = 15.sp) },
+        confirmButton = { TextButton(onClick = onClose) { Text(Res.t(R.string.csv_b15d91274e)) } },
+        title = { Text(Res.t(R.string.csv_38a31c7e19), fontSize = 15.sp) },
         text = {
             Column(Modifier.heightIn(max = 440.dp)) {
                 Text(text, fontSize = 10.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
@@ -497,8 +526,8 @@ fun CrashHistoryDialog(text: String, onClose: () -> Unit) {
 fun CrashDialog(text: String, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
-        confirmButton = { TextButton(onClick = onClose) { Text("关闭") } },
-        title = { Text("崩溃日志", fontSize = 15.sp) },
+        confirmButton = { TextButton(onClick = onClose) { Text(Res.t(R.string.csv_b15d91274e)) } },
+        title = { Text(Res.t(R.string.csv_0459313646), fontSize = 15.sp) },
         text = {
             Column(Modifier.heightIn(max = 380.dp)) {
                 Text(text, fontSize = 10.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,

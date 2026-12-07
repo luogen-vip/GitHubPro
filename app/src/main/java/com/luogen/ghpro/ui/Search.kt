@@ -30,6 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.compose.ui.res.stringResource
+import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.CodeItem
 import com.luogen.ghpro.data.Issue
@@ -43,13 +45,13 @@ import kotlinx.coroutines.launch
 val LANG_OPTIONS = listOf("Kotlin", "Java", "Python", "JavaScript", "TypeScript", "Go", "Rust", "C", "C++", "C#",
     "Swift", "Dart", "PHP", "Ruby", "HTML", "Shell", "Lua", "Scala", "Objective-C", "Vue")
 
-private data class SortChip(val key: String?, val label: String)
+private data class SortChip(val key: String?, val resId: Int)
 
 private val SORTS = listOf(
-    SortChip(null, "最佳匹配"),
-    SortChip("stars", "Star 最多"),
-    SortChip("updated", "最近更新"),
-    SortChip("forks", "复刻最多")
+    SortChip(null, R.string.filter_best_match),
+    SortChip("stars", R.string.filter_star_most),
+    SortChip("updated", R.string.filter_recent_updated),
+    SortChip("forks", R.string.filter_fork_most)
 )
 
 @Composable
@@ -84,7 +86,7 @@ private fun RoundedSearchField(
         if (value.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(20.dp).clip(CircleShape).clickable { onClear() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Close, "清空", Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Filled.Close, Res.t(R.string.csv_288f0c404c), Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -178,11 +180,11 @@ fun SearchScreen(nav: NavController) {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            val raw = e.message ?: "网络请求失败"
+            val raw = e.message ?: Res.t(R.string.csv_9c5a1d67d1)
             error = when {
                 raw.contains("rate limit", true) || raw.contains("限流") || raw.contains("次数") || raw.contains("403") ->
-                    "GitHub 搜索被限流了（代码/议题走 REST 搜索，每分钟有次数上限）。等 30–60 秒再点重试；仓库和用户搜索已改走 GraphQL，不受这个限制。"
-                raw.contains("timeout", true) || raw.contains("超时") -> "搜索超时了，网络或 GitHub 响应太慢，点重试"
+                    Res.t(R.string.csv_786fd32175)
+                raw.contains("timeout", true) || raw.contains("超时") -> Res.t(R.string.csv_e1898c28dd)
                 else -> raw
             }
         } finally {
@@ -283,8 +285,8 @@ fun SearchScreen(nav: NavController) {
         topBar = {
             Column(Modifier.background(MaterialTheme.colorScheme.surface).padding(horizontal = 8.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") }
-                    RoundedSearchField(q, { q = it }, "搜索仓库 / 用户 / 代码 / 议题", { q = "" })
+                    IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) }
+                    RoundedSearchField(q, { q = it }, Res.t(R.string.csv_977676f238), { q = "" })
                 }
             }
         }
@@ -294,8 +296,8 @@ fun SearchScreen(nav: NavController) {
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                listOf("仓库", "用户", "代码", "议题").forEachIndexed { i, t ->
-                    FilterChip(selected = type == i, onClick = { type = i }, label = { Text(t, fontSize = 12.sp) })
+                listOf(R.string.common_repos, R.string.common_users, R.string.tab_code, R.string.tab_issues).forEachIndexed { i, resId ->
+                    FilterChip(selected = type == i, onClick = { type = i }, label = { Text(stringResource(resId), fontSize = 12.sp) })
                 }
             }
             if (type == 0) {
@@ -303,7 +305,7 @@ fun SearchScreen(nav: NavController) {
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    FilterChip(selected = lang == null, onClick = { lang = null }, label = { Text("全部语言", fontSize = 11.sp) })
+                    FilterChip(selected = lang == null, onClick = { lang = null }, label = { Text(stringResource(R.string.common_all_languages), fontSize = 11.sp) })
                     LANG_OPTIONS.forEach { l ->
                         FilterChip(selected = lang == l, onClick = { lang = if (lang == l) null else l },
                             label = { Text(l, fontSize = 11.sp) })
@@ -315,19 +317,19 @@ fun SearchScreen(nav: NavController) {
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     SORTS.forEach { s ->
-                        FilterChip(selected = sort == s.key, onClick = { sort = s.key }, label = { Text(s.label, fontSize = 11.sp) })
+                        FilterChip(selected = sort == s.key, onClick = { sort = s.key }, label = { Text(stringResource(s.resId), fontSize = 11.sp) })
                     }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)) {
                 Text(
                     when {
-                        loading -> "搜索中…"
-                        error != null -> "搜索失败"
-                        browsing -> "热门仓库推荐"
-                        total > 0 -> "共 ${compactNumLong(total)} 条结果，已加载 ${countForType(type, repos, users, codes, issues)}"
-                        q.isBlank() -> "输入关键词即可实时搜索"
-                        else -> "没有结果"
+                        loading -> Res.t(R.string.csv_c3fc93abca)
+                        error != null -> Res.t(R.string.csv_ec6049efef)
+                        browsing -> Res.t(R.string.csv_afbf4833dd)
+                        total > 0 -> Res.t(R.string.dyn_9ee5e589ab, compactNumLong(total), countForType(type, repos, users, codes, issues))
+                        q.isBlank() -> Res.t(R.string.csv_0df9f2d70e)
+                        else -> Res.t(R.string.csv_3e4022f7e7)
                     },
                     fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -337,10 +339,10 @@ fun SearchScreen(nav: NavController) {
                     error != null -> item {
                         Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(messageOf(error), fontSize = 12.sp, color = GH.red)
-                            TextButton({ retryTick++ }) { Text("重试") }
+                            TextButton({ retryTick++ }) { Text(Res.t(R.string.csv_132c5cdcce)) }
                         }
                     }
-                    loading && countForType(type, repos, users, codes, issues) == 0 -> item { LoadingBox("正在搜索…") }
+                    loading && countForType(type, repos, users, codes, issues) == 0 -> item { LoadingBox(Res.t(R.string.csv_0465e382ae)) }
                 }
                 when (type) {
                         0 -> items(repos, key = { "${it.id}-${it.full_name}" }) { r ->
@@ -361,7 +363,7 @@ fun SearchScreen(nav: NavController) {
                                         Text(u.login, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                         u.bio?.let { Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                     }
-                                    Text(if (u.public_repos > 0) "${u.public_repos} 仓库" else "查看主页", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(if (u.public_repos > 0) Res.t(R.string.dyn_598ab3a498, u.public_repos) else Res.t(R.string.csv_88c9bfb35a), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -396,10 +398,10 @@ fun SearchScreen(nav: NavController) {
                             }
                         }
                     }
-                    if (loadingMore) item { LoadingBox("加载更多…") }
+                    if (loadingMore) item { LoadingBox(Res.t(R.string.csv_cfd0442da1)) }
                     if (!loading && !hasNext && countForType(type, repos, users, codes, issues) > 0) item {
                         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            Text("已全部加载（GitHub 搜索最多返回前 1000 条）", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(Res.t(R.string.csv_9c20be26c4), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     item { Spacer(Modifier.height(40.dp)) }
@@ -416,7 +418,7 @@ private fun countForType(type: Int, r: List<Repo>, u: List<User>, c: List<CodeIt
 }
 
 private fun compactNumLong(v: Long): String = when {
-    v >= 100_000_000 -> String.format("%.1f亿", v / 100_000_000.0)
-    v >= 10_000 -> String.format("%.1f万", v / 10_000.0)
+    v >= 100_000_000 -> String.format(Res.t(R.string.csv_51364df574), v / 100_000_000.0)
+    v >= 10_000 -> String.format(Res.t(R.string.csv_80b156af8b), v / 10_000.0)
     else -> v.toString()
 }

@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,9 +36,9 @@ fun NetworkPromptHost(onCancelDownload: (String) -> Unit) {
             title = {
                 Text(
                     when (p.kind) {
-                        NetPromptKind.DOWNLOAD_MOBILE -> "正在使用移动数据下载"
-                        NetPromptKind.BROWSE_MOBILE -> "正在使用移动数据"
-                        NetPromptKind.NO_NETWORK -> "暂时不能下载"
+                        NetPromptKind.DOWNLOAD_MOBILE -> Res.t(R.string.csv_cc9e836573)
+                        NetPromptKind.BROWSE_MOBILE -> Res.t(R.string.csv_a62c75a3bd)
+                        NetPromptKind.NO_NETWORK -> Res.t(R.string.csv_5058b39845)
                     },
                     fontSize = 16.sp, fontWeight = FontWeight.SemiBold
                 )
@@ -48,21 +50,21 @@ fun NetworkPromptHost(onCancelDownload: (String) -> Unit) {
                             Text(p.fileName, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                if (p.bytes > 0) "这个文件约 ${humanSize(p.bytes)}。继续下载会消耗移动数据流量；断点续传按实际剩余大小计算。"
-                                else "继续下载会消耗移动数据流量，具体按实际下载大小计算。",
+                                if (p.bytes > 0) Res.t(R.string.dyn_a97b225126, humanSize(p.bytes))
+                                else Res.t(R.string.csv_616a276f7d),
                                 fontSize = 11.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            if (p.slow) Text("当前移动网络较慢，下载可能耗时较长。", fontSize = 11.sp, color = GH.yellow)
+                            if (p.slow) Text(Res.t(R.string.csv_e177e71b42), fontSize = 11.sp, color = GH.yellow)
                         }
                         NetPromptKind.BROWSE_MOBILE -> {
-                            Text("浏览仓库、加载头像和图片、搜索与刷新都会消耗移动数据。", fontSize = 11.sp,
+                            Text(Res.t(R.string.csv_7150c42dcd), fontSize = 11.sp,
                                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         NetPromptKind.NO_NETWORK -> {
                             Text(p.message, fontSize = 11.sp,
                                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(4.dp))
-                            Text("下载已暂停，已下载的部分会保留；检测到可用网络后会自动开始。", fontSize = 11.sp,
+                            Text(Res.t(R.string.csv_819cb8d1b3), fontSize = 11.sp,
                                 color = GH.green)
                         }
                     }
@@ -70,7 +72,7 @@ fun NetworkPromptHost(onCancelDownload: (String) -> Unit) {
                         Spacer(Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = dontAsk, onCheckedChange = { dontAsk = it })
-                            Text("以后不再提醒这类流量提示", fontSize = 10.sp,
+                            Text(Res.t(R.string.csv_f4800c10ce), fontSize = 10.sp,
                                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -86,8 +88,8 @@ fun NetworkPromptHost(onCancelDownload: (String) -> Unit) {
                 }) {
                     Text(
                         when (p.kind) {
-                            NetPromptKind.NO_NETWORK -> "等联网自动开始"
-                            else -> "继续"
+                            NetPromptKind.NO_NETWORK -> Res.t(R.string.csv_40084209f3)
+                            else -> Res.t(R.string.csv_27ca568be2)
                         }
                     )
                 }
@@ -95,7 +97,7 @@ fun NetworkPromptHost(onCancelDownload: (String) -> Unit) {
             dismissButton = {
                 Row {
                     if (p.kind == NetPromptKind.DOWNLOAD_MOBILE) {
-                        TextButton(onClick = { NetPrompts.answer(NetChoice.WAIT_WIFI, dontAsk) }) { Text("等 WiFi", fontSize = 12.sp) }
+                        TextButton(onClick = { NetPrompts.answer(NetChoice.WAIT_WIFI, dontAsk) }) { Text(Res.t(R.string.csv_d9eb2a4639), fontSize = 12.sp) }
                     }
                     TextButton(onClick = {
                         when (p.kind) {
@@ -106,7 +108,7 @@ fun NetworkPromptHost(onCancelDownload: (String) -> Unit) {
                             else -> NetPrompts.answer(NetChoice.CANCEL, dontAsk)
                         }
                     }) {
-                        Text(if (p.kind == NetPromptKind.NO_NETWORK) "取消下载" else "取消", fontSize = 12.sp, color = GH.red)
+                        Text(if (p.kind == NetPromptKind.NO_NETWORK) Res.t(R.string.csv_84fac4675b) else Res.t(R.string.csv_625fb26b4b), fontSize = 12.sp, color = GH.red)
                     }
                 }
             }

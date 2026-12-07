@@ -30,12 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.widget.Toast
 import androidx.navigation.NavController
+import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
@@ -156,22 +158,22 @@ fun IssueListTab(nav: NavController, owner: String, name: String) {
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(selected = state == "open", onClick = { pick("open") }, label = { Text("打开中", fontSize = 12.sp) })
+            FilterChip(selected = state == "open", onClick = { pick("open") }, label = { Text(stringResource(R.string.filter_open), fontSize = 12.sp) })
             Spacer(Modifier.width(5.dp))
-            FilterChip(selected = state == "closed", onClick = { pick("closed") }, label = { Text("已关闭", fontSize = 12.sp) })
+            FilterChip(selected = state == "closed", onClick = { pick("closed") }, label = { Text(stringResource(R.string.filter_closed), fontSize = 12.sp) })
             Spacer(Modifier.width(5.dp))
-            FilterChip(selected = state == "all", onClick = { pick("all") }, label = { Text("全部", fontSize = 12.sp) })
+            FilterChip(selected = state == "all", onClick = { pick("all") }, label = { Text(stringResource(R.string.common_all), fontSize = 12.sp) })
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { nav.navigate("newissue/$owner/$name") },
                 contentPadding = PaddingValues(horizontal = 4.dp)) {
-                Icon(Icons.Filled.Add, "新建议题", Modifier.size(15.dp), tint = GH.blue)
-                Text("新建", fontSize = 11.sp)
+                Icon(Icons.Filled.Add, Res.t(R.string.csv_779c5147fa), Modifier.size(15.dp), tint = GH.blue)
+                Text(Res.t(R.string.csv_26bb841878), fontSize = 11.sp)
             }
         }
         when {
             loading && list.isEmpty() -> LoadingBox()
             error != null -> ErrorBox(error) { scope.launch { load(1, true) } }
-            list.isEmpty() -> EmptyBox(if (state == "all") "没有议题" else "没有${if (state == "open") "打开中" else "已关闭"}的议题")
+            list.isEmpty() -> EmptyBox(if (state == "all") Res.t(R.string.csv_a4714d82a5) else Res.t(R.string.issue_empty_filter, if (state == "open") Res.t(R.string.filter_open) else Res.t(R.string.filter_closed)))
             else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                 items(list, key = { it.id }) { issue ->
                     IssueRow(issue) { nav.navigate("issue/$owner/$name/${issue.number}") }
@@ -179,7 +181,7 @@ fun IssueListTab(nav: NavController, owner: String, name: String) {
                 }
                 if (hasNext) item {
                     TextButton(onClick = { scope.launch { load(page + 1, false) } }, modifier = Modifier.fillMaxWidth()) {
-                        Text("加载更多", fontSize = 12.sp)
+                        Text(Res.t(R.string.csv_7728154995), fontSize = 12.sp)
                     }
                 }
             }
@@ -273,7 +275,7 @@ private fun IssueCommentRow(
                 Text(timeAgo(c.created_at), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (depth > 0) {
                     Spacer(Modifier.width(6.dp))
-                    Text("回复", fontSize = 9.sp, color = GH.blue)
+                    Text(Res.t(R.string.csv_1edff073d4), fontSize = 9.sp, color = GH.blue)
                 }
             }
             Spacer(Modifier.height(3.dp))
@@ -285,7 +287,7 @@ private fun IssueCommentRow(
                     compact = true
                 )
             }
-            TextButton(onClick = onReply, modifier = Modifier.height(24.dp)) { Text("回复", fontSize = 10.sp) }
+            TextButton(onClick = onReply, modifier = Modifier.height(24.dp)) { Text(Res.t(R.string.csv_1edff073d4), fontSize = 10.sp) }
         }
     }
     Divider1()
@@ -310,7 +312,6 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
     var text by remember { mutableStateOf("") }
     var replyTo by remember { mutableStateOf<Comment?>(null) }
     var sending by remember { mutableStateOf(false) }
-    var actionMsg by remember { mutableStateOf<String?>(null) }
     var opSeq by remember { mutableStateOf(0) }
     var lockOpSeq by remember { mutableStateOf(0) }
     var pendingOps by remember { mutableStateOf(0) }
@@ -391,12 +392,12 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
             TopAppBar(
                 title = {
                     Column(Modifier.clickable { nav.navigate("repo/$owner/$name") }) {
-                        Text("议题 #$number", fontSize = 15.sp, maxLines = 1, softWrap = false)
+                        Text(Res.t(R.string.dyn_e94f804a36, number), fontSize = 15.sp, maxLines = 1, softWrap = false)
                         Text("$owner/$name", fontSize = 10.sp, color = GH.blue,
                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     val issueNow = issue
                     if (issueNow != null) {
@@ -414,7 +415,7 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                                 issue = optimistic
                                 cacheIssue(optimistic)
                                 Bus.issueLocalChanged()
-                                quickToast(if (targetOpen) "已重新打开" else "已关闭")
+                                quickToast(if (targetOpen) Res.t(R.string.csv_0cebe0ce1c) else Res.t(R.string.csv_9c58505de3))
                                 pendingOps++
                                 Bus.actions.launch {
                                     kotlinx.coroutines.delay(150L)
@@ -430,13 +431,13 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                                     } catch (e: Exception) {
                                         if (seq == opSeq) { issue = old; cacheIssue(old, adjustCount = true) }
                                         Bus.issuesChanged()
-                                        quickToast("失败：${e.message}")
+                                        quickToast(Res.t(R.string.dyn_b0ef7f238c, e.message))
                                     }
                                     pendingOps = (pendingOps - 1).coerceAtLeast(0)
                                 }
                             }) {
                                 Icon(if (isOpen) Icons.Filled.Check else Icons.Filled.Refresh, null, Modifier.size(16.dp))
-                                Text(if (isOpen) "关闭" else "重开", fontSize = 12.sp)
+                                Text(if (isOpen) Res.t(R.string.csv_b15d91274e) else Res.t(R.string.csv_50276eb62a), fontSize = 12.sp)
                             }
                         }
                         if (canPush) {
@@ -450,7 +451,7 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                                     val optimisticLock = old.copy(locked = targetLocked)
                                     issue = optimisticLock
                                     UiCache.issueOverrides["$owner/$name#$number"] = optimisticLock to System.currentTimeMillis()
-                                    quickToast(if (targetLocked) "已锁定讨论" else "已解锁讨论")
+                                    quickToast(if (targetLocked) Res.t(R.string.csv_5a9a7c24a7) else Res.t(R.string.csv_3380769c6f))
                                     pendingOps++
                                     Bus.actions.launch {
                                         kotlinx.coroutines.delay(150L)
@@ -466,7 +467,7 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                                             if (seq == lockOpSeq) {
                                                 issue = old
                                                 UiCache.issueOverrides["$owner/$name#$number"] = old to System.currentTimeMillis()
-                                                quickToast("失败：${e.message}")
+                                                quickToast(Res.t(R.string.dyn_b0ef7f238c, e.message))
                                             }
                                         }
                                         pendingOps = (pendingOps - 1).coerceAtLeast(0)
@@ -476,11 +477,11 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                             ) {
                                 Icon(
                                     if (issueNow.locked) Icons.Filled.Lock else Icons.Filled.LockOpen,
-                                    if (issueNow.locked) "当前已锁定，点击解锁" else "当前未锁定，点击锁定",
+                                    if (issueNow.locked) Res.t(R.string.csv_3ec72aa410) else Res.t(R.string.csv_02df3c3429),
                                     Modifier.size(15.dp)
                                 )
                                 Spacer(Modifier.width(3.dp))
-                                Text(if (issueNow.locked) "已锁定" else "未锁定", fontSize = 10.sp, maxLines = 1, softWrap = false)
+                                Text(if (issueNow.locked) Res.t(R.string.csv_e81c64501e) else Res.t(R.string.csv_9f62b763e7), fontSize = 10.sp, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -540,7 +541,7 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                                             try {
                                                 reactions = Api.toggleIssueReaction(owner, name, number, content)
                                                 Cfg.touchRepo("$owner/$name")
-                                            } catch (e: Exception) { quickToast("表态失败：${e.message}") }
+                                            } catch (e: Exception) { quickToast(Res.t(R.string.dyn_c373a434b9, e.message)) }
                                             finally { reactionBusy = false }
                                         }
                                     },
@@ -550,13 +551,13 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                         }
                     }
                     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-                        TranslateBlock(issue!!.body ?: "（没有正文）",
+                        TranslateBlock(issue!!.body ?: Res.t(R.string.csv_9df3358074),
                             style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, lineHeight = 19.sp),
                             auto = Cfg.translateAuto)
                         Spacer(Modifier.height(14.dp))
                         Divider1()
                         Spacer(Modifier.height(10.dp))
-                        Text("讨论（${comments.size}）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Res.t(R.string.dyn_18126e0380, comments.size), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         commentThread(comments).forEach { tc ->
                             IssueCommentRow(nav, tc.comment, tc.depth, replyTo?.id == tc.comment.id) { replyTo = tc.comment }
@@ -565,15 +566,15 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                         replyTo?.let { target ->
                             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp)).padding(6.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
-                                Text("正在回复 @${target.user?.login ?: ""}", fontSize = 11.sp, modifier = Modifier.weight(1f))
-                                TextButton(onClick = { replyTo = null }) { Text("取消", fontSize = 11.sp) }
+                                Text(Res.t(R.string.issue_reply_to, target.user?.login ?: ""), fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { replyTo = null }) { Text(Res.t(R.string.csv_625fb26b4b), fontSize = 11.sp) }
                             }
                             Spacer(Modifier.height(4.dp))
                         }
                         OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth()
                             .bringIntoViewRequester(commentBring)
                             .onFocusChanged { if (it.isFocused) scope.launch { runCatching { commentBring.bringIntoView() } } },
-                            label = { Text(if (replyTo == null) "写下你的评论…" else "回复 @${replyTo?.user?.login ?: ""}…") }, minLines = 2)
+                            label = { Text(if (replyTo == null) Res.t(R.string.csv_b5a2d9a306) else Res.t(R.string.issue_placeholder_reply, replyTo?.user?.login ?: "")) }, minLines = 2)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(enabled = text.isNotBlank() && !sending, onClick = {
                                 Bus.actions.launch {
@@ -592,14 +593,14 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                                         comments = comments + posted
                                         Cfg.touchRepo("$owner/$name")
                                         Bus.issuesChanged()
-                                        quickToast("已发表评论")
-                                    } catch (e: Exception) { quickToast("失败：${e.message}") }
+                                        quickToast(Res.t(R.string.csv_2ddc70281d))
+                                    } catch (e: Exception) { quickToast(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                     sending = false
                                 }
-                            }) { Icon(Icons.Filled.Send, null, Modifier.size(16.dp)); Text("发送") }
+                            }) { Icon(Icons.Filled.Send, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_1535fcfa4c)) }
                         }
                         Spacer(Modifier.height(20.dp))
-                        Text("GitHub 不支持通过 API 删除议题，只能关闭或锁定（关闭后别人仍可查看历史）。",
+                        Text(Res.t(R.string.csv_5ddc2bb880),
                             fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(20.dp))
                     }
@@ -626,8 +627,8 @@ fun NewIssueScreen(nav: NavController, owner: String, name: String) {
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("新建议题", fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                title = { Text(Res.t(R.string.csv_779c5147fa), fontSize = 15.sp) },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     TextButton(enabled = title.isNotBlank() && !busy, onClick = {
                         scope.launch {
@@ -653,23 +654,23 @@ fun NewIssueScreen(nav: NavController, owner: String, name: String) {
                                 Bus.issuesChanged()
                                 nav.popBackStack()
                                 nav.navigate("issue/$owner/$name/${created.number}")
-                            } catch (e: Exception) { snackbar.showSnackbar("创建失败：${e.message}") }
+                            } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_d832132e6d, e.message)) }
                             busy = false
                         }
-                    }) { Text("提交") }
+                    }) { Text(Res.t(R.string.csv_939d5345ad)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(14.dp)) {
-            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("标题") }, singleLine = true)
+            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_32c65d8d74)) }, singleLine = true)
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth().weight(1f), label = { Text("正文（支持 Markdown）") })
+            OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth().weight(1f), label = { Text(Res.t(R.string.csv_6947dac7f4)) })
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(labels, { labels = it }, Modifier.fillMaxWidth(), label = { Text("标签（逗号分隔，可留空）") }, singleLine = true)
+            OutlinedTextField(labels, { labels = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_de4c6fe698)) }, singleLine = true)
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(assignees, { assignees = it }, Modifier.fillMaxWidth(), label = { Text("指派给（用户名，逗号分隔）") }, singleLine = true)
+            OutlinedTextField(assignees, { assignees = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_5a09e4402e)) }, singleLine = true)
             Spacer(Modifier.height(20.dp))
         }
     }

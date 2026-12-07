@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
@@ -67,16 +69,16 @@ fun MyStatusCard() {
                 Icon(Icons.Filled.WavingHand, null, Modifier.size(18.dp), tint = GH.blue)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("我的状态", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(Res.t(R.string.csv_f615678eae), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     StatusLine(
                         status = myStatus,
-                        emptyText = "未设置。设置后立即写回 GitHub，别人也能看到。",
+                        emptyText = Res.t(R.string.csv_b4bf2cb453),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-                TextButton(onClick = { show = true }) { Text(if (hasStatus) "修改" else "设置", fontSize = 12.sp) }
+                TextButton(onClick = { show = true }) { Text(if (hasStatus) Res.t(R.string.csv_8347a927c0) else Res.t(R.string.csv_e366ccf155), fontSize = 12.sp) }
             }
-            Text("状态由 GitHub 官方 GraphQL 保存，不是只改本机；外部改动会在本页静默同步，设置/清除后立即更新。",
+            Text(Res.t(R.string.csv_1ec119dc32),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
@@ -128,13 +130,13 @@ private fun StatusDialog(onClose: () -> Unit) {
     val preview = buildString {
         if (emoji.isNotBlank()) append(emoji)
         if (message.isNotBlank()) { if (isNotEmpty()) append(" "); append(message.trim()) }
-        if (busy) { if (isNotEmpty()) append(" · "); append("忙碌") }
-        if (isEmpty()) append("（状态预览）")
+        if (busy) { if (isNotEmpty()) append(" · "); append(Res.t(R.string.csv_0f187d38e5)) }
+        if (isEmpty()) append(Res.t(R.string.csv_df16968550))
     }
 
     AlertDialog(
         onDismissRequest = { if (!saving) onClose() },
-        title = { Text("设置 GitHub 状态", fontSize = 17.sp, fontWeight = FontWeight.Bold) },
+        title = { Text(Res.t(R.string.csv_3598b3811a), fontSize = 17.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 Text(preview, fontSize = 18.sp, color = GH.blue, modifier = Modifier.padding(bottom = 8.dp))
@@ -147,45 +149,45 @@ private fun StatusDialog(onClose: () -> Unit) {
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(emoji, { emoji = it.take(20); if (emojiErr != null) emojiErr = null }, Modifier.width(96.dp),
-                        label = { Text("表情") }, singleLine = true,
+                        label = { Text(Res.t(R.string.csv_60d4e1905a)) }, singleLine = true,
                         isError = emojiErr != null)
                     Spacer(Modifier.width(8.dp))
                     OutlinedTextField(message, { message = it.take(80) }, Modifier.weight(1f),
-                        label = { Text("留言（最多 80 字）") }, singleLine = true)
+                        label = { Text(Res.t(R.string.csv_6bde64ce53)) }, singleLine = true)
                 }
                 if (emojiErr != null) {
                     Text(emojiErr!!, fontSize = 10.sp, color = GH.red, modifier = Modifier.padding(top = 3.dp))
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("忙碌 / 有限可用", fontSize = 12.sp)
-                        Text("会显示为“Busy”，别人能看见", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(Res.t(R.string.csv_406c435935), fontSize = 12.sp)
+                        Text(Res.t(R.string.csv_f1618938b1), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = busy, onCheckedChange = { busy = it })
                 }
-                Text("多久后自动清除", fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                Text(Res.t(R.string.csv_2098cd66d9), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-                    listOf(0 to "永久", 1 to "1 小时", 4 to "4 小时", 24 to "今天", 168 to "本周").forEach { (h, label) ->
+                    listOf(0 to Res.t(R.string.csv_0ae2c2251a), 1 to Res.t(R.string.csv_7a3bc120a0), 4 to Res.t(R.string.csv_b54746a436), 24 to Res.t(R.string.csv_800dfdd902), 168 to Res.t(R.string.csv_7252058021)).forEach { (h, label) ->
                         FilterChip(selected = expireHours == h, onClick = { expireHours = h }, label = { Text(label, fontSize = 11.sp) },
                             modifier = Modifier.padding(end = 5.dp))
                     }
                 }
-                Text("谁可见", fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                Text(Res.t(R.string.csv_a496394d4d), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     FilterChip(selected = visibility == 0, onClick = { visibility = 0 },
-                        label = { Text("所有人", fontSize = 11.sp) }, modifier = Modifier.padding(end = 5.dp))
+                        label = { Text(Res.t(R.string.csv_dbe48d4698), fontSize = 11.sp) }, modifier = Modifier.padding(end = 5.dp))
                     FilterChip(selected = visibility == 1, onClick = {
                         visibility = 1
                         if (selectedOrg.isNullOrBlank()) selectedOrg = orgs.firstOrNull()?.id
-                    }, label = { Text("仅组织成员", fontSize = 11.sp) })
+                    }, label = { Text(Res.t(R.string.csv_fbb96459b2), fontSize = 11.sp) })
                 }
                 if (visibility == 1) {
                     when {
-                        loadingOrgs -> Text("正在读取你的组织…", fontSize = 10.sp,
+                        loadingOrgs -> Text(Res.t(R.string.csv_ed59f3095d), fontSize = 10.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         orgs.isEmpty() -> Text(
-                            if (orgErr.isNullOrBlank()) "你的账号没有加入任何组织，无法使用仅组织可见。"
-                            else "读取组织失败：$orgErr",
+                            if (orgErr.isNullOrBlank()) Res.t(R.string.csv_4aa2272139)
+                            else Res.t(R.string.dyn_87bbdf91f4, orgErr),
                             fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else -> Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                             orgs.forEach { o ->
@@ -195,14 +197,17 @@ private fun StatusDialog(onClose: () -> Unit) {
                             }
                         }
                     }
-                    Text("GitHub 原生只支持「所有人」或「指定组织成员」；没有“仅某几个人/好友可见”。组织范围会真实写到 GitHub。",
+                    if (!orgErr.isNullOrBlank()) {
+                        Text(orgErr!!, fontSize = 10.sp, color = GH.red, modifier = Modifier.padding(top = 3.dp))
+                    }
+                    Text(Res.t(R.string.csv_afb5f8e4fc),
                         fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 3.dp))
                 } else {
-                    Text("所有人可见：任何登录 GitHub 的人都能在你的主页看到，和网页版设置一致。",
+                    Text(Res.t(R.string.csv_c4137c862c),
                         fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
-                Text("头像不能在 App 内换：GitHub 没有开放头像上传 API，GraphQL 也没有；请用下面“头像”入口到网页版上传。状态可以真正改。",
+                Text(Res.t(R.string.csv_e492f6257b),
                     fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         },
@@ -210,21 +215,22 @@ private fun StatusDialog(onClose: () -> Unit) {
             TextButton(enabled = !saving, onClick = {
                 val e = emoji.trim()
                 if (e.isNotBlank() && !isStatusEmoji(e)) {
-                    emojiErr = "这里只能填 1 个表情（如 😀），不能填文字或数字；不想填表情就留空"
+                    emojiErr = Res.t(R.string.csv_cf7d240113)
                     Toast.makeText(ctx, emojiErr!!, Toast.LENGTH_LONG).show()
                     return@TextButton
                 }
                 emoji = e
                 emojiErr = null
-                saving = true
                 val previous = UserStatus(Cfg.statusEmoji, Cfg.statusMessage, Cfg.statusBusy, Cfg.statusExpiresAt,
                     Cfg.statusOrgId, Cfg.statusOrgLogin, Cfg.statusOrgName)
                 val exp = if (expireHours <= 0) null else Instant.now().plus(Duration.ofHours(expireHours.toLong())).toString()
                 val org = if (visibility == 1) orgs.firstOrNull { it.id == selectedOrg } else null
                 if (visibility == 1 && org == null) {
-                    Toast.makeText(ctx, "请选择一个组织，或改回所有人可见", Toast.LENGTH_SHORT).show()
+                    orgErr = Res.t(R.string.csv_c558e93eeb)
+                    Toast.makeText(ctx, Res.t(R.string.csv_c558e93eeb), Toast.LENGTH_SHORT).show()
                     return@TextButton
                 }
+                saving = true
                 // 先本地立即生效，再写服务端；失败会恢复原样，不会假装成功。
                 Cfg.saveStatus(UserStatus(emoji, message.trim(), busy, exp, org?.id, org?.login, org?.name))
                 Bus.statusChanged()
@@ -234,7 +240,7 @@ private fun StatusDialog(onClose: () -> Unit) {
                         val clearing = emoji.isBlank() && msg.isBlank() && !busy
                         val real = Api.changeMyStatus(emoji, msg, busy, exp, org?.id)
                         if (!clearing && real == null) {
-                            throw java.io.IOException("GitHub 没有返回状态对象")
+                            throw java.io.IOException(Res.t(R.string.csv_9309c5a5f3))
                         }
                         // 不拿 mutation 的返回值直接当成功：再读一次 viewer.status，确认服务端真的保存了。
                         var confirmed = Api.myStatus()
@@ -251,19 +257,19 @@ private fun StatusDialog(onClose: () -> Unit) {
                                 confirmed.limitedAvailability == busy &&
                                 (org == null || confirmed.organizationId == org.id)
                         }
-                        if (!ok) throw java.io.IOException("GitHub 返回成功，但重新读取状态不一致，可能未真正生效")
+                        if (!ok) throw java.io.IOException(Res.t(R.string.csv_de880be231))
                         Cfg.saveStatus(if (clearing) null else confirmed)
                         Bus.statusChanged()
                         val visible = confirmed?.organizationLogin
-                        Toast.makeText(ctx, if (visible.isNullOrBlank()) "状态已更新，并从 GitHub 确认生效" else "状态已更新，仅 $visible 成员可见（已确认）", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, if (visible.isNullOrBlank()) Res.t(R.string.csv_1b84618651) else Res.t(R.string.dyn_307e56f2f9, visible), Toast.LENGTH_SHORT).show()
                         onClose()
                     } catch (e: Exception) {
                         Cfg.saveStatus(previous)
                         Bus.statusChanged()
-                        Toast.makeText(ctx, "状态没有改成：${e.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(ctx, Res.t(R.string.dyn_6cc240886c, e.message), Toast.LENGTH_LONG).show()
                     } finally { saving = false }
                 }
-            }) { Text(if (saving) "保存中…" else "保存") }
+            }) { Text(if (saving) Res.t(R.string.csv_9b5d32d18c) else Res.t(R.string.csv_be5fbbe34c)) }
         },
         dismissButton = {
             Row {
@@ -280,18 +286,18 @@ private fun StatusDialog(onClose: () -> Unit) {
                                 delay(500)
                                 val still = Api.myStatus()
                                 val gone = still == null || ((still.emoji ?: "").isBlank() && (still.message ?: "").isBlank() && !still.limitedAvailability)
-                                if (!gone) throw java.io.IOException("GitHub 仍返回状态，未真正清除")
+                                if (!gone) throw java.io.IOException(Res.t(R.string.csv_669a36d0c6))
                                 Cfg.saveStatus(null); Bus.statusChanged()
-                                Toast.makeText(ctx, "已清除状态，并从 GitHub 确认", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, Res.t(R.string.csv_6b809c1c39), Toast.LENGTH_SHORT).show()
                                 onClose()
                             } catch (e: Exception) {
                                 Cfg.saveStatus(previous); Bus.statusChanged()
-                                Toast.makeText(ctx, "清除失败：${e.message}", Toast.LENGTH_LONG).show()
+                                Toast.makeText(ctx, Res.t(R.string.dyn_340685d378, e.message), Toast.LENGTH_LONG).show()
                             } finally { saving = false }
                         }
-                    }) { Text("清除", fontSize = 12.sp) }
+                    }) { Text(Res.t(R.string.csv_4403fca0c0), fontSize = 12.sp) }
                 }
-                TextButton(enabled = !saving, onClick = onClose) { Text("取消") }
+                TextButton(enabled = !saving, onClick = onClose) { Text(Res.t(R.string.csv_625fb26b4b)) }
             }
         }
     )
@@ -309,8 +315,8 @@ fun AvatarCard() {
                 Avatar(avatar, 48, name = Cfg.userName ?: Cfg.login)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("头像", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text("GitHub 官方没有头像上传 API；只能在网页版换，App 不能假装同步。",
+                    Text(Res.t(R.string.csv_4c50eef3bd), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(Res.t(R.string.csv_ebf7bd8387),
                         fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -327,14 +333,14 @@ fun AvatarCard() {
                             avatar = bust
                             UiCache.homeMe = me.copy(avatar_url = bust)
                             Bus.statusChanged()
-                            Toast.makeText(ctx, "已从 GitHub 刷新头像", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, Res.t(R.string.csv_12985c19c4), Toast.LENGTH_SHORT).show()
                         } catch (e: Exception) {
-                            Toast.makeText(ctx, "刷新失败：${e.message}", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_3a45878802, e.message), Toast.LENGTH_LONG).show()
                         } finally { refreshing = false }
                     }
-                }) { Icon(Icons.Filled.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(if (refreshing) "刷新中" else "刷新头像", fontSize = 11.sp) }
+                }) { Icon(Icons.Filled.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(if (refreshing) Res.t(R.string.csv_622b1040f2) else Res.t(R.string.csv_6652d13af3), fontSize = 11.sp) }
                 TextButton(onClick = { openUrl(ctx, "https://github.com/settings/profile") }) {
-                    Icon(Icons.Filled.OpenInNew, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("打开网页设置", fontSize = 11.sp)
+                    Icon(Icons.Filled.OpenInNew, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(Res.t(R.string.csv_586c0e20df), fontSize = 11.sp)
                 }
             }
         }

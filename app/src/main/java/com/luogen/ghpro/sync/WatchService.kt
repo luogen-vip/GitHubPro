@@ -6,6 +6,8 @@ import android.content.Intent
 import android.os.IBinder
 import androidx.core.content.ContextCompat
 import com.luogen.ghpro.data.Cfg
+import com.luogen.ghpro.R
+import com.luogen.ghpro.ui.Res
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,7 +31,13 @@ class WatchService : Service() {
     override fun onCreate() {
         super.onCreate()
         running.value = true
-        startForeground(1001, Notifier.serviceNotification(this, "正在实时监听工作流与通知"))
+        runCatching {
+            startForeground(1001, Notifier.serviceNotification(this, Res.t(R.string.watch_listening)))
+        }.onFailure {
+            // 个别厂商/系统在前台服务受限场景下拒绝 startForeground；不能再让异常穿透到 Activity 崩溃。
+            stopSelf()
+            return
+        }
         job = scope.launch {
             // 通知巡检和全量扫描彻底分开：全量扫描再慢，也不会把 2 秒一次的通知堵住。
             launch {
@@ -38,9 +46,9 @@ class WatchService : Service() {
                         // 单次通知检查最多等 6 秒；网络卡住也绝不拖到下个周期。
                         val changes = withTimeout(6_000L) { SyncEngine.syncNotifications(this@WatchService, true) }
                         running.value = true
-                        lastText.value = if (changes.isEmpty()) "刚刚同步 · 无新变化" else "发现 ${changes.size} 条新变化"
+                        lastText.value = if (changes.isEmpty()) Res.t(R.string.watch_no_change) else Res.t(R.string.watch_new_changes, changes.size)
                     } catch (e: Exception) {
-                        lastText.value = "同步失败：${e.message}"
+                        lastText.value = Res.t(R.string.watch_sync_failed, e.message)
                     }
                     delay((Cfg.pollSeconds.coerceIn(1, 300)) * 1000L)
                 }
@@ -77,8 +85,13 @@ class WatchService : Service() {
         val lastText = MutableStateFlow("")
 
         fun start(ctx: Context) {
-            val i = Intent(ctx, WatchService::class.java)
-            ContextCompat.startForegroundService(ctx, i)
+            if (running.value) return
+            runCatching {
+                val i = Intent(ctx, WatchService::class.java)
+                ContextCompat.startForegroundService(ctx, i)
+            }.onFailure {
+                // 系统不允许从当前上下文启动前台服务时，保留普通后台同步，不抛异常。
+            }
         }
 
         fun stop(ctx: Context) {

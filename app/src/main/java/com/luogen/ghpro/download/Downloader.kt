@@ -8,13 +8,14 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
-import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.NetworkTools
 import com.luogen.ghpro.data.NetPrompts
 import com.luogen.ghpro.data.NetChoice
 import com.luogen.ghpro.data.MobileDataUsage
 import com.luogen.ghpro.AppCtx
+import com.luogen.ghpro.R
+import com.luogen.ghpro.ui.Res
 import com.luogen.ghpro.sync.Notifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
@@ -55,6 +56,7 @@ data class DownloadState(
     val active: Boolean
         get() = status.startsWith("下载中") || status.startsWith("多线程下载") ||
             status.startsWith("已下载") || status.startsWith("切换下载线路") || status.startsWith("多线程失败") ||
+            status.startsWith("多线程均失败") ||
             status in listOf("连接中", "重试中", "合并中", "准备中", "等待网络", "等待 WiFi", "检测到移动数据", "等待确认流量")
 }
 
@@ -152,16 +154,16 @@ object Downloader {
                         // 中途从 Wi‑Fi 切到流量：先暂停传输，让用户选继续 / 等 Wi‑Fi / 取消；
                         // 已写入的字节会按流量统计，断点保留。
                         mobilePauses[key] = true
-                        update(DownloadState(key, status = "检测到移动数据", error = "已暂停，等待确认是否用流量继续", url = rawUrl, useMirror = useMirror))
+                        update(DownloadState(key, status = "检测到移动数据", error = Res.t(R.string.csv_6972ebd7de), url = rawUrl, useMirror = useMirror))
                         kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                            Notifier.generic(ctx, "已切换到移动数据", "$fileName 正在用流量继续下载；可在下载管理取消，已下载部分会保留。")
+                            Notifier.generic(ctx, Res.t(R.string.csv_7eda486d88), Res.t(R.string.dl_mobile_resume_body, fileName))
                         }
                     }
                 }
                 override fun onLost(network: android.net.Network) {
                     kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
                         kotlinx.coroutines.delay(1500)
-                        if (!networkOnline(ctx)) Notifier.generic(ctx, "网络已断开", "$fileName 已暂停，已下载的部分会保留；联网后会自动继续。")
+                        if (!networkOnline(ctx)) Notifier.generic(ctx, Res.t(R.string.csv_eb58d9fd53), Res.t(R.string.dl_offline_paused_body, fileName))
                     }
                 }
             }
@@ -172,12 +174,12 @@ object Downloader {
                     updateE(DownloadState(key, status = "等待网络", error = initial.label, url = rawUrl, useMirror = useMirror,
                         done = stateOf(key)?.done ?: 0L, total = expectedSize.takeIf { it > 0 } ?: 0L), epoch)
                     NetPrompts.showNoNetwork(key, initial.label)
-                    Notifier.generic(ctx, "等待网络", "$fileName 暂时不能下载：${initial.label}\n联网后会自动开始，已下载部分会保留。")
+                    Notifier.generic(ctx, Res.t(R.string.csv_1c9dc09ac2), Res.t(R.string.dl_offline_cannot_body, fileName, initial.label))
                     if (!NetworkTools.awaitOnline(ctx)) throw kotlinx.coroutines.CancellationException("等待网络取消")
                     NetPrompts.dismissNoNetwork()
                     updateE(DownloadState(key, status = "连接中", url = rawUrl, useMirror = useMirror,
                         done = stateOf(key)?.done ?: 0L, total = expectedSize.takeIf { it > 0 } ?: 0L), epoch)
-                    Notifier.generic(ctx, "网络已恢复", "$fileName 已检测到网络，正在自动开始下载。")
+                    Notifier.generic(ctx, Res.t(R.string.csv_6530e47fa1), Res.t(R.string.dl_online_resumed_body, fileName))
                 }
 
                 val now = NetworkTools.info(ctx)
@@ -186,10 +188,10 @@ object Downloader {
                     when (NetPrompts.askDownload(key, bytes, now.slow)) {
                         NetChoice.CONTINUE -> { mobilePauses.remove(key); warnedMobile = true }
                         NetChoice.WAIT_WIFI -> {
-                            updateE(DownloadState(key, status = "等待 WiFi", error = "已暂停，连接 Wi‑Fi 后自动开始",
+                            updateE(DownloadState(key, status = "等待 WiFi", error = Res.t(R.string.csv_085ee9b9e0),
                                 url = rawUrl, useMirror = useMirror, done = stateOf(key)?.done ?: 0L,
                                 total = expectedSize.takeIf { it > 0 } ?: 0L), epoch)
-                            Notifier.generic(ctx, "等待 Wi‑Fi", "$fileName 已暂停；连接 Wi‑Fi 后自动继续，已下载部分保留。")
+                            Notifier.generic(ctx, Res.t(R.string.csv_be27ef6072), Res.t(R.string.dl_wait_wifi_body, fileName))
                             if (!NetworkTools.awaitWifi(ctx)) throw kotlinx.coroutines.CancellationException("等待 WiFi 取消")
                             mobilePauses.remove(key); warnedMobile = false
                             updateE(DownloadState(key, status = "连接中", url = rawUrl, useMirror = useMirror,
@@ -199,7 +201,7 @@ object Downloader {
                     }
                 }
                 if (now.slow && expectedSize > 20L * 1024 * 1024) {
-                    Notifier.generic(ctx, "当前网络较慢", "$fileName 较大（约 ${expectedSize / 1024 / 1024}MB），当前网络带宽较低，下载可能较慢；可继续等待或取消。")
+                    Notifier.generic(ctx, Res.t(R.string.csv_3c8017a831), Res.t(R.string.dl_slow_large_body, fileName, expectedSize / 1024 / 1024))
                 }
 
                 var retry = 0
@@ -222,13 +224,13 @@ object Downloader {
                         mobilePauses.remove(key)
                         val info = NetworkTools.info(ctx)
                         val bytes = expectedSize.takeIf { it > 0 } ?: stateOf(key)?.total?.takeIf { it > 0 } ?: -1L
-                        updateE(DownloadState(key, status = "等待确认流量", error = "已暂停，等待确认是否用流量继续",
+                        updateE(DownloadState(key, status = "等待确认流量", error = Res.t(R.string.csv_6972ebd7de),
                             url = rawUrl, useMirror = useMirror, done = stateOf(key)?.done ?: 0L,
                             total = expectedSize.takeIf { it > 0 } ?: 0L), epoch)
                         when (NetPrompts.askDownload(key, bytes, info.slow)) {
                             NetChoice.CONTINUE -> { warnedMobile = true; mobilePauses.remove(key); continue }
                             NetChoice.WAIT_WIFI -> {
-                                updateE(DownloadState(key, status = "等待 WiFi", error = "已暂停，连接 Wi‑Fi 后自动开始",
+                                updateE(DownloadState(key, status = "等待 WiFi", error = Res.t(R.string.csv_085ee9b9e0),
                                     url = rawUrl, useMirror = useMirror, done = stateOf(key)?.done ?: 0L,
                                     total = expectedSize.takeIf { it > 0 } ?: 0L), epoch)
                                 if (!NetworkTools.awaitWifi(ctx)) throw kotlinx.coroutines.CancellationException("等待 WiFi 取消")
@@ -240,11 +242,11 @@ object Downloader {
                     } catch (e: Exception) {
                         if (!NetworkTools.info(ctx).online) {
                             retry++
-                            updateE(DownloadState(key, status = "等待网络", error = "网络断开，已暂停；联网后会自动继续",
+                            updateE(DownloadState(key, status = "等待网络", error = Res.t(R.string.csv_514a345498),
                                 url = rawUrl, useMirror = useMirror, done = stateOf(key)?.done ?: 0L,
                                 total = expectedSize.takeIf { it > 0 } ?: 0L), epoch)
-                            NetPrompts.showNoNetwork(key, "网络断开，已暂停；联网后会自动继续")
-                            Notifier.generic(ctx, "网络已断开", "$fileName 已暂停；联网后会自动继续，已下载部分保留。")
+                            NetPrompts.showNoNetwork(key, Res.t(R.string.csv_514a345498))
+                            Notifier.generic(ctx, Res.t(R.string.csv_eb58d9fd53), Res.t(R.string.dl_offline_paused_body, fileName))
                             if (!NetworkTools.awaitOnline(ctx)) throw kotlinx.coroutines.CancellationException("等待网络取消")
                             NetPrompts.dismissNoNetwork()
                             updateE(DownloadState(key, status = "连接中", url = rawUrl, useMirror = useMirror,
@@ -259,7 +261,7 @@ object Downloader {
                     total = stateOf(key)?.total ?: 0L, url = rawUrl, useMirror = useMirror))
                 runCatching { Notifier.downloadCanceled(ctx, key) }
             } catch (e: Exception) {
-                kotlinx.coroutines.withContext(Dispatchers.Main) { onError?.invoke(e.message ?: "下载失败") }
+                kotlinx.coroutines.withContext(Dispatchers.Main) { onError?.invoke(e.message ?: Res.t(R.string.csv_65e200d30c)) }
             } finally {
                 mobilePauses.remove(key)
                 runCatching { cm?.unregisterNetworkCallback(cb) }
@@ -277,8 +279,8 @@ object Downloader {
         newEpoch(key)
         val j = jobs.remove(key)
         j?.cancel()
-        update(prev?.copy(status = "已取消", speed = 0L, error = "已取消，已下载的部分保留，可继续下载")
-            ?: DownloadState(key, status = "已取消", error = "已取消，已下载的部分保留，可继续下载"))
+        update(prev?.copy(status = "已取消", speed = 0L, error = Res.t(R.string.csv_97f05de5a6))
+            ?: DownloadState(key, status = "已取消", error = Res.t(R.string.csv_97f05de5a6)))
         runCatching { Notifier.downloadCanceled(com.luogen.ghpro.AppCtx.get(), key) }
         return j != null
     }
@@ -379,15 +381,6 @@ object Downloader {
         target?.let { Notifier.clearDownload(ctx, it.name) }
         list.removeAll { it.id == id }
         save(ctx, list)
-        return removed
-    }
-
-    fun clearRecords(ctx: Context, deleteFiles: Boolean): Boolean {
-        var removed = false
-        val old = history(ctx)
-        if (deleteFiles) old.forEach { r -> if (deleteRecordFiles(ctx, r)) removed = true }
-        Notifier.clearDownloads(ctx, old.map { it.name })
-        save(ctx, emptyList())
         return removed
     }
 
@@ -511,7 +504,7 @@ object Downloader {
         val safe = sanitize(fileName)
         val cur = state.value[safe]
         if (cur != null && cur.status in listOf("连接中", "下载中", "重试中", "合并中")) {
-            throw java.io.IOException("这个文件正在下载中，进度条在上面")
+            throw java.io.IOException(Res.t(R.string.csv_3afe7ead33))
         }
         val outFile = File(dir(ctx), safe)
         trackedBytes[safe] = outFile.takeIf { it.exists() }?.length() ?: 0L
@@ -532,11 +525,11 @@ object Downloader {
                 fetch(c, outFile, token, threads, safe, notify, candEpoch, expectedTotal)
                 if (isCancelled(safe)) throw kotlinx.coroutines.CancellationException("已取消")
                 val len = outFile.length()
-                if (len <= 0) throw IOException("下载到空文件")
+                if (len <= 0) throw IOException(Res.t(R.string.csv_6dd375b033))
                 // 关键：先把进度明确推到 100%，再花时间写入系统下载目录，避免条子永远差一点
-                updateE(DownloadState(safe, done = len, total = len, status = "已下载 100% · 正在保存…",
+                updateE(DownloadState(safe, done = len, total = len, status = "已下载",
                     mirrorUsed = c, threads = threads), candEpoch)
-                if (notify) Notifier.downloadProgress(ctx, safe, 100, "已下载 100% · 正在保存…", len, len, routeOf(safe))
+                if (notify) Notifier.downloadProgress(ctx, safe, 100, Res.t(R.string.dl_saving), len, len, routeOf(safe))
                 val pub = publish(ctx, outFile, safe)
                 val doneState = DownloadState(safe, done = len, total = len,
                     status = "已完成", path = pub.first, publicPath = pub.first, localPath = outFile.absolutePath,
@@ -559,9 +552,9 @@ object Downloader {
         // 用户取消时不要再落“失败”或发失败通知；交给外层统一处理“已取消”。
         if (isCancelled(safe)) throw kotlinx.coroutines.CancellationException("已取消")
         val offline = !NetworkTools.info(ctx, true).online
-        val rawMsg = lastError?.message ?: "下载失败"
+        val rawMsg = lastError?.message ?: Res.t(R.string.csv_65e200d30c)
         val msg = if (offline) {
-            "网络已断开，下载已暂停；已下载的部分会保留，恢复网络后自动继续。"
+            Res.t(R.string.csv_df7ba01346)
         } else rawMsg
         val kept = outFile.takeIf { it.exists() }?.length() ?: 0L
         // 候选线路每次都会刷新 epoch；失败落状态必须用当前 epoch，否则会永远停在「重试中」
@@ -576,7 +569,7 @@ object Downloader {
     /** 真实探测镜像：用 Range 拉 GitHub raw 的 100 字节，200/206 才算可用。 */
     suspend fun probeMirror(mirror: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         val base = mirror.trim().trimEnd('/')
-        if (!base.startsWith("http")) return@withContext false to "地址格式不对"
+        if (!base.startsWith("http")) return@withContext false to Res.t(R.string.csv_25c06b13bd)
         val target = "$base/https://raw.githubusercontent.com/octocat/Hello-World/master/README"
         val t0 = System.currentTimeMillis()
         try {
@@ -590,7 +583,7 @@ object Downloader {
                 else false to "HTTP ${it.code}"
             }
         } catch (e: Exception) {
-            false to (e.message ?: "连接失败")
+            false to (e.message ?: Res.t(R.string.csv_0745fc09bb))
         }
     }
 
@@ -782,7 +775,7 @@ object Downloader {
             resp.body?.byteStream()?.use { input ->
                 while (true) {
                     if (isCancelled(name)) throw IOException("已取消")
-                    if (isMobilePaused(name)) throw MobilePauseException("检测到切换到移动数据，已暂停")
+                    if (isMobilePaused(name)) throw MobilePauseException(Res.t(R.string.csv_1daf72777e))
                     val n = input.read(buf)
                     if (n < 0) break
                     out.write(buf, 0, n)
@@ -796,7 +789,7 @@ object Downloader {
                         if (notify) Notifier.downloadProgress(
                             com.luogen.ghpro.AppCtx.get(), name,
                             if (total > 0) (done * 100 / total).toInt().coerceIn(0, 99) else 0,
-                            "单线程下载", done, total, routeOf(name)
+                            Res.t(R.string.dl_single_download), done, total, routeOf(name)
                         )
                         last = now
                         lastBytes = done
@@ -804,7 +797,7 @@ object Downloader {
                 }
             }
             out.flush(); out.close()
-            if (total > 0 && done != total) throw IOException("下载不完整：$done/$total")
+            if (total > 0 && done != total) throw IOException(Res.t(R.string.dl_incomplete, done, total))
         }
     }
 
@@ -833,7 +826,7 @@ object Downloader {
                 val speed = (d - lastBytes) * 1000 / max(1, now - last)
                 updateE(DownloadState(name, done = d, total = total, speed = speed,
                     status = "多线程下载 ${d * 100 / total}%", threads = threads), epoch)
-                if (notify) Notifier.downloadProgress(com.luogen.ghpro.AppCtx.get(), name, (d * 100 / total).toInt(), "多线程 $threads 线程", d, total, routeOf(name))
+                if (notify) Notifier.downloadProgress(com.luogen.ghpro.AppCtx.get(), name, (d * 100 / total).toInt(), Res.t(R.string.dl_mt_threads, threads), d, total, routeOf(name))
                 last = now
                 lastBytes = d
             }
@@ -854,9 +847,9 @@ object Downloader {
                         .apply { if (sendAuth) header("Authorization", "Bearer $token") }
                         .get().build()
                     client.newCall(req).execute().use { resp ->
-                        if (resp.code != 206) throw IOException("这个线路不支持分片（HTTP ${resp.code}），自动改单线程")
+                        if (resp.code != 206) throw IOException(Res.t(R.string.dl_segment_unsupported_http, resp.code))
                         val cr = resp.header("Content-Range") ?: ""
-                        if (!cr.startsWith("bytes $start-")) throw IOException("分片起点不符：$cr")
+                        if (!cr.startsWith("bytes $start-")) throw IOException(Res.t(R.string.dl_segment_start_mismatch, cr))
                         resp.body?.byteStream()?.use { input ->
                             RandomAccessFile(outFile, "rw").use { raf ->
                                 raf.seek(start)
@@ -864,7 +857,7 @@ object Downloader {
                                 var pos = start
                                 while (pos <= end) {
                                     if (isCancelled(name)) throw IOException("已取消")
-                                    if (isMobilePaused(name)) throw MobilePauseException("检测到切换到移动数据，已暂停")
+                                    if (isMobilePaused(name)) throw MobilePauseException(Res.t(R.string.csv_1daf72777e))
                                     val n = input.read(buf, 0, min(buf.size.toLong(), end - pos + 1).toInt())
                                     if (n < 0) break
                                     raf.write(buf, 0, n)
@@ -872,7 +865,7 @@ object Downloader {
                                     done.addAndGet(n.toLong())
                                 }
                                 // 服务器提前断流也必须报错，否则会留下“大小对但有空洞”的坏文件
-                                if (pos <= end) throw IOException("分片不完整：${pos - start}/${end - start + 1}")
+                                if (pos <= end) throw IOException(Res.t(R.string.dl_segment_incomplete, pos - start, end - start + 1))
                             }
                         }
                     }
@@ -888,8 +881,8 @@ object Downloader {
         try {
             workers.forEach { it.join() }
             errors.filterIsInstance<MobilePauseException>().firstOrNull()?.let { throw it }
-            if (errors.isNotEmpty()) throw IOException("分片下载失败：${errors.first().message}")
-            if (outFile.length() != total) throw IOException("文件大小不符")
+            if (errors.isNotEmpty()) throw IOException(Res.t(R.string.dl_segment_failed, errors.first().message))
+            if (outFile.length() != total) throw IOException(Res.t(R.string.csv_4e32ae8d70))
         } finally {
             stop.set(true)
         }
@@ -931,7 +924,7 @@ object Downloader {
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            ctx.startActivity(Intent.createChooser(i, "分享文件").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ctx.startActivity(Intent.createChooser(i, Res.t(R.string.csv_4dc67882f7)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) { }
     }
 
@@ -946,5 +939,4 @@ object Downloader {
         else -> "*/*"
     }
 
-    fun buildApiUrl(path: String): String = "https://api.github.com$path"
 }

@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -61,8 +63,8 @@ fun CreateRepoScreen(nav: NavController) {
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("新建仓库", fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                title = { Text(Res.t(R.string.csv_f140063f7a), fontSize = 15.sp) },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     TextButton(enabled = name.isNotBlank() && !busy, onClick = {
                         scope.launch {
@@ -75,7 +77,7 @@ fun CreateRepoScreen(nav: NavController) {
                                 val wl = Cfg.watchRepos; wl.add(repo.full_name); Cfg.watchRepos = wl
                                 UiCache.invalidateHome()
                                 Bus.poke()
-                                android.widget.Toast.makeText(ctx, "仓库 ${repo.full_name} 创建成功", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(ctx, Res.t(R.string.dyn_71deb2a685, repo.full_name), android.widget.Toast.LENGTH_LONG).show()
                                 nav.popBackStack()
                                 // topics / 自定义 LICENSE 放到后台补写，不再卡住建库后的等待
                                 val ownerLogin = repo.owner?.login ?: ""
@@ -92,14 +94,14 @@ fun CreateRepoScreen(nav: NavController) {
                                     Bus.poke()
                                 }
                             } catch (e: Exception) {
-                                snackbar.showSnackbar("创建失败：${e.message}")
-                                android.widget.Toast.makeText(ctx, "创建失败：${e.message}", android.widget.Toast.LENGTH_LONG).show()
+                                snackbar.showSnackbar(Res.t(R.string.dyn_d832132e6d, e.message))
+                                android.widget.Toast.makeText(ctx, Res.t(R.string.dyn_d832132e6d, e.message), android.widget.Toast.LENGTH_LONG).show()
                             }
                             busy = false
                         }
                     }) {
                         if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        else Text("创建")
+                        else Text(Res.t(R.string.csv_d9ac9228e8))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -107,20 +109,20 @@ fun CreateRepoScreen(nav: NavController) {
         }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(14.dp)) {
-            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("仓库名称 *") }, singleLine = true)
+            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_b81ec116eb)) }, singleLine = true)
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(desc, { desc = it }, Modifier.fillMaxWidth(), label = { Text("描述") }, minLines = 2)
+            OutlinedTextField(desc, { desc = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_3bdd08adab)) }, minLines = 2)
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(homepage, { homepage = it }, Modifier.fillMaxWidth(), label = { Text("主页 URL（可选）") }, singleLine = true)
+            OutlinedTextField(homepage, { homepage = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_752551744d)) }, singleLine = true)
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(topics, { topics = it }, Modifier.fillMaxWidth(),
-                label = { Text("Topics 标签（逗号分隔，如 android,kotlin,music）") }, singleLine = true)
+                label = { Text(Res.t(R.string.csv_1b8130fbe6)) }, singleLine = true)
             Spacer(Modifier.height(12.dp))
-            SwitchRow("私有仓库（只有你能看到）", private) { private = it }
-            SwitchRow("初始化 README（建议开启）", autoInit) { autoInit = it }
+            SwitchRow(Res.t(R.string.csv_eb262865d1), private) { private = it }
+            SwitchRow(Res.t(R.string.csv_f90af77687), autoInit) { autoInit = it }
 
             Spacer(Modifier.height(12.dp))
-            Text("模板（可选，真实写入仓库）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(Res.t(R.string.csv_cb58411b74), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
 
             // 许可证下拉
@@ -131,14 +133,14 @@ fun CreateRepoScreen(nav: NavController) {
                 ) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("许可证 License", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(license.ifBlank { "不添加" }, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text(Res.t(R.string.csv_bda9e39d9c), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(license.ifBlank { Res.t(R.string.csv_edbbf2f3b4) }, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                         Icon(Icons.Filled.ArrowDropDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 DropdownMenu(expanded = licMenu, onDismissRequest = { licMenu = false }) {
-                    DropdownMenuItem(text = { Text("不添加") }, onClick = { license = ""; licMenu = false })
+                    DropdownMenuItem(text = { Text(Res.t(R.string.csv_edbbf2f3b4)) }, onClick = { license = ""; licMenu = false })
                     licenses.forEach { (k, v) ->
                         DropdownMenuItem(text = { Text(v, fontSize = 13.sp) }, onClick = { license = k; licMenu = false })
                     }
@@ -154,14 +156,14 @@ fun CreateRepoScreen(nav: NavController) {
                 ) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(".gitignore 模板", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(gitignore.ifBlank { "不添加" }, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            Text(Res.t(R.string.csv_577d20e3e6), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(gitignore.ifBlank { Res.t(R.string.csv_edbbf2f3b4) }, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                         Icon(Icons.Filled.ArrowDropDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 DropdownMenu(expanded = igMenu, onDismissRequest = { igMenu = false }) {
-                    DropdownMenuItem(text = { Text("不添加") }, onClick = { gitignore = ""; igMenu = false })
+                    DropdownMenuItem(text = { Text(Res.t(R.string.csv_edbbf2f3b4)) }, onClick = { gitignore = ""; igMenu = false })
                     ignores.forEach { g ->
                         DropdownMenuItem(text = { Text(g, fontSize = 13.sp) }, onClick = { gitignore = g; igMenu = false })
                     }
@@ -169,22 +171,22 @@ fun CreateRepoScreen(nav: NavController) {
             }
 
             Spacer(Modifier.height(8.dp))
-            SwitchRow("自定义许可证正文（手动填写）", showCustomLicense) { showCustomLicense = it }
+            SwitchRow(Res.t(R.string.csv_7ffe50396a), showCustomLicense) { showCustomLicense = it }
             if (showCustomLicense) {
                 OutlinedTextField(customLicense, { customLicense = it }, Modifier.fillMaxWidth(),
-                    label = { Text("粘贴 MIT 等许可证全文，创建后会写成 LICENSE 文件") }, minLines = 4)
+                    label = { Text(Res.t(R.string.csv_cfc662d64a)) }, minLines = 4)
                 Spacer(Modifier.height(6.dp))
-                Text("提示：留空就用上面的模板；填写后会以 LICENSE 文件真实提交。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(Res.t(R.string.csv_99c30adce7), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Spacer(Modifier.height(12.dp))
-            Text("功能开关", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            SwitchRow("启用议题 Issues", hasIssues) { hasIssues = it }
-            SwitchRow("启用 Wiki", hasWiki) { hasWiki = it }
-            SwitchRow("启用 Projects", hasProjects) { hasProjects = it }
-            SwitchRow("启用 Discussions 讨论区", hasDiscussions) { hasDiscussions = it }
+            Text(Res.t(R.string.csv_b9613078b8), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            SwitchRow(Res.t(R.string.csv_5aafc239ba), hasIssues) { hasIssues = it }
+            SwitchRow(Res.t(R.string.csv_497152493c), hasWiki) { hasWiki = it }
+            SwitchRow(Res.t(R.string.csv_cdaf10183c), hasProjects) { hasProjects = it }
+            SwitchRow(Res.t(R.string.csv_8a22811eac), hasDiscussions) { hasDiscussions = it }
             Spacer(Modifier.height(14.dp))
-            Text("创建成功后会给提示，并回到首页，新仓库会显示在最上面。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Res.t(R.string.csv_cd4363611e), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(40.dp))
         }
     }
@@ -261,11 +263,11 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
         // 名称留空时保持当前名称，绝不把空字符串发给 GitHub；这是之前 422 Validation Failed 的根因。
         val targetName = if (keepName) r.name.ifBlank { name } else typedName.ifBlank { r.name.ifBlank { name } }
         if (nameInvalid && !keepName) {
-            scope.launch { snackbar.showSnackbar("GitHub 仓库名只能用英文、数字、-、_、.；不能使用中文") }
+            scope.launch { snackbar.showSnackbar(Res.t(R.string.csv_801b91bbeb)) }
             return
         }
         if (desc.length > 350) {
-            scope.launch { snackbar.showSnackbar("描述最多 350 个字符") }
+            scope.launch { snackbar.showSnackbar(Res.t(R.string.csv_a6ce3aeeac)) }
             return
         }
         val topicList = topics.split(",", "，", " ")
@@ -274,11 +276,11 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
             .distinct()
         val badTopic = topicList.firstOrNull { !it.matches(Regex("[a-z0-9][a-z0-9-]{0,49}")) }
         if (badTopic != null) {
-            scope.launch { snackbar.showSnackbar("Topics 只能用英文、数字和连字符：$badTopic") }
+            scope.launch { snackbar.showSnackbar(Res.t(R.string.dyn_01d9bd3145, badTopic)) }
             return
         }
         if (topicList.size > 20) {
-            scope.launch { snackbar.showSnackbar("Topics 最多 20 个") }
+            scope.launch { snackbar.showSnackbar(Res.t(R.string.csv_0703649238)) }
             return
         }
         val topicsChanged = topicList.sorted() != r.topics.orEmpty().map { it.lowercase() }.sorted()
@@ -308,14 +310,14 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
                 if (topicsChanged && !archived) {
                     try { Api.setTopics(owner, saved.name, topicList) }
                     catch (e: Exception) {
-                        throw IllegalStateException("基础设置已保存，但 Topics 保存失败：${e.message}", e)
+                        throw IllegalStateException(Res.t(R.string.dyn_5149a5abe2, e.message), e)
                     }
                 }
                 Bus.poke()
                 newName = saved.name
                 android.widget.Toast.makeText(
                     ctx,
-                    if (keepName) "描述和开关已保存，名称仍为 ${saved.name}" else "已保存并生效",
+                    if (keepName) Res.t(R.string.dyn_55a444ce90, saved.name) else Res.t(R.string.csv_96aeec84ce),
                     android.widget.Toast.LENGTH_SHORT
                 ).show()
                 if (!screenActive) return@launch
@@ -327,7 +329,7 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
                     nav.popBackStack()
                 }
             } catch (e: Exception) {
-                val msg = "保存失败：${e.message}"
+                val msg = Res.t(R.string.dyn_a1820dd95c, e.message)
                 if (screenActive) snackbar.showSnackbar(msg, duration = SnackbarDuration.Long)
                 else android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
             } finally {
@@ -341,11 +343,11 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("编辑 $owner/$name", fontSize = 14.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                title = { Text(Res.t(R.string.dyn_9f566cdf77, owner, name), fontSize = 14.sp) },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     TextButton(enabled = !busy && repo != null && !nameInvalid, onClick = { saveRepo() }) {
-                        Text(if (busy) "保存中…" else "保存")
+                        Text(if (busy) Res.t(R.string.csv_9b5d32d18c) else Res.t(R.string.csv_be5fbbe34c))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -354,16 +356,16 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
     ) { pad ->
         if (loading) { LoadingBox(); return@Scaffold }
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(14.dp)) {
-            Text("当前仓库：" + (repo?.full_name ?: "$owner/$name"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Res.t(R.string.csv_dbf6aa2e85) + (repo?.full_name ?: "$owner/$name"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(
                 newName, { newName = it }, Modifier.fillMaxWidth(),
-                label = { Text("仓库名称（改名会改变 URL）") },
+                label = { Text(Res.t(R.string.csv_7f3d055734)) },
                 isError = nameInvalid,
                 supportingText = {
                     Text(
-                        if (nameInvalid) "GitHub 仓库名不能用中文/空格；只能用英文、数字、-、_、."
-                        else "留空保存时保持当前名称"
+                        if (nameInvalid) Res.t(R.string.csv_6bf42e2457)
+                        else Res.t(R.string.csv_18d00d7d23)
                     )
                 },
                 singleLine = true
@@ -373,30 +375,30 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
                     TextButton(
                         onClick = { newName = repo?.name ?: name },
                         contentPadding = PaddingValues(0.dp)
-                    ) { Text("恢复当前名称", color = GH.blue) }
+                    ) { Text(Res.t(R.string.csv_f961c15b26), color = GH.blue) }
                     Spacer(Modifier.width(10.dp))
                     TextButton(
                         onClick = { saveRepo(keepName = true) },
                         contentPadding = PaddingValues(0.dp)
-                    ) { Text("只保存其他设置（不改名）", color = GH.blue) }
+                    ) { Text(Res.t(R.string.csv_56894d83b3), color = GH.blue) }
                 }
             }
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(desc, { desc = it }, Modifier.fillMaxWidth(), label = { Text("描述") }, minLines = 2)
+            OutlinedTextField(desc, { desc = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_3bdd08adab)) }, minLines = 2)
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(homepage, { homepage = it }, Modifier.fillMaxWidth(), label = { Text("主页") }, singleLine = true)
+            OutlinedTextField(homepage, { homepage = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_b04ec75cde)) }, singleLine = true)
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(topics, { topics = it }, Modifier.fillMaxWidth(), label = { Text("Topics（逗号分隔）") }, singleLine = true)
+            OutlinedTextField(topics, { topics = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_fd1f72797e)) }, singleLine = true)
             Spacer(Modifier.height(10.dp))
-            SwitchRow("私有", private) { private = it }
-            SwitchRow("归档（只读）", archived) { archived = it }
+            SwitchRow(Res.t(R.string.csv_3dc5185d81), private) { private = it }
+            SwitchRow(Res.t(R.string.csv_e0b50a4f1b), archived) { archived = it }
             SwitchRow("Issues", hasIssues) { hasIssues = it }
             SwitchRow("Wiki", hasWiki) { hasWiki = it }
             SwitchRow("Projects", hasProjects) { hasProjects = it }
             SwitchRow("Discussions", hasDiscussions) { hasDiscussions = it }
             Spacer(Modifier.height(16.dp))
             OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("删除这个仓库（真实删除）", color = GH.red)
+                Text(Res.t(R.string.csv_3bb44d3824), color = GH.red)
             }
             Spacer(Modifier.height(40.dp))
         }
@@ -406,11 +408,11 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
         var input by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("彻底删除仓库") },
+            title = { Text(Res.t(R.string.csv_1950599b0e)) },
             text = {
                 Column {
-                    Text("将调用 GitHub API 永久删除 $owner/$name，仓库、代码、议题、发行版全部消失，无法恢复。", fontSize = 12.sp)
-                    OutlinedTextField(input, { input = it }, label = { Text("输入仓库名确认") }, singleLine = true)
+                    Text(Res.t(R.string.dyn_69f38494b3, owner, name), fontSize = 12.sp)
+                    OutlinedTextField(input, { input = it }, label = { Text(Res.t(R.string.csv_347a861d5f)) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -420,13 +422,13 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
                             Api.deleteRepo(owner, name)
                             confirmDelete = false
                             Bus.poke()
-                            snackbar.showSnackbar("已从 GitHub 彻底删除")
+                            snackbar.showSnackbar(Res.t(R.string.csv_0a8bab8f53))
                             nav.navigate("home") { popUpTo("home") { inclusive = true } }
-                        } catch (e: Exception) { snackbar.showSnackbar("删除失败：${e.message}") }
+                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_fc4d4c7bed, e.message)) }
                     }
-                }) { Text("确认删除", color = GH.red) }
+                }) { Text(Res.t(R.string.csv_631cd22018), color = GH.red) }
             },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text("取消") } }
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 }

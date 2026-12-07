@@ -5,6 +5,8 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.SystemClock
+import com.luogen.ghpro.R
+import com.luogen.ghpro.ui.Res
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -30,20 +32,20 @@ object NetworkTools {
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
         val network = cm?.activeNetwork
         val result = when {
-            network == null -> Info(Kind.NONE, "没有连接任何网络，也没有可用的移动数据", false)
+            network == null -> Info(Kind.NONE, Res.t(R.string.net_no_network), false)
             else -> {
                 val caps = cm!!.getNetworkCapabilities(network)
                 when {
-                    caps == null -> Info(Kind.NONE, "当前没有可用网络", false)
+                    caps == null -> Info(Kind.NONE, Res.t(R.string.net_no_available), false)
                     !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ->
-                        Info(Kind.NONE, "当前网络没有互联网能力，请检查 Wi‑Fi 或移动数据", false)
+                        Info(Kind.NONE, Res.t(R.string.net_no_internet), false)
                     !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) -> {
                         val why = when {
                             caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
-                                "Wi‑Fi 已连接，但无法访问互联网（可能路由器没联网、需要网页认证，或信号太弱）"
+                                Res.t(R.string.net_wifi_no_internet)
                             caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
-                                "移动数据已开启，但无法访问互联网（可能欠费、没有流量、未插 SIM 卡或信号差）"
-                            else -> "网络已连接，但无法访问互联网（可能欠费、信号差或需要认证）"
+                                Res.t(R.string.net_cellular_no_internet)
+                            else -> Res.t(R.string.net_other_no_internet)
                         }
                         Info(Kind.UNVALIDATED, why, false)
                     }
@@ -52,10 +54,10 @@ object NetworkTools {
                         val slow = kbps in 1..500
                         when {
                             caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
-                                Info(Kind.CELLULAR, "正在使用移动数据" + if (slow) "，当前网络较慢" else "", true, slow)
+                                Info(Kind.CELLULAR, Res.t(R.string.net_cellular) + if (slow) Res.t(R.string.net_slow_suffix) else "", true, slow)
                             caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
-                                Info(Kind.WIFI, "正在使用 Wi‑Fi" + if (slow) "，当前网络较慢" else "", true, slow)
-                            else -> Info(Kind.OTHER, "正在使用其他网络" + if (slow) "，当前网络较慢" else "", true, slow)
+                                Info(Kind.WIFI, Res.t(R.string.net_wifi) + if (slow) Res.t(R.string.net_slow_suffix) else "", true, slow)
+                            else -> Info(Kind.OTHER, Res.t(R.string.net_other) + if (slow) Res.t(R.string.net_slow_suffix) else "", true, slow)
                         }
                     }
                 }

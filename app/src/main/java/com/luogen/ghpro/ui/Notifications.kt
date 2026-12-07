@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -155,7 +157,7 @@ fun NotificationsScreen(nav: NavController) {
         list = list.filterNot { it.id == n.id }
         selected = selected - n.id
         savePos()
-        scope.launch { snackbar.showSnackbar("已从本机清除这条通知") }
+        scope.launch { snackbar.showSnackbar(Res.t(R.string.csv_2fefa15d13)) }
     }
 
     fun clearSelected() {
@@ -165,7 +167,7 @@ fun NotificationsScreen(nav: NavController) {
         list = list.filterNot { it.id in ids }
         exitSelecting()
         savePos()
-        scope.launch { snackbar.showSnackbar("已从本机清除 ${ids.size} 条通知") }
+        scope.launch { snackbar.showSnackbar(Res.t(R.string.dyn_925a97440c, ids.size)) }
     }
 
     /** 立即进入选择模式：长按某条时直接把这一条勾上；只切 UI，不等待网络。 */
@@ -234,7 +236,7 @@ fun NotificationsScreen(nav: NavController) {
         if (targets.isEmpty()) {
             scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
-                snackbar.showSnackbar("没有未读通知")
+                snackbar.showSnackbar(Res.t(R.string.csv_d2b0ae8e9b))
             }
             return
         }
@@ -257,7 +259,7 @@ fun NotificationsScreen(nav: NavController) {
         savePos()
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar("已全部标记为已读")
+            snackbar.showSnackbar(Res.t(R.string.csv_2746f92305))
         }
         scope.launch {
             try {
@@ -265,7 +267,7 @@ fun NotificationsScreen(nav: NavController) {
             } catch (e: Exception) {
                 // 本机已经读掉，不把列表退回“未读”让用户又点一次；只提示服务端没同步上。
                 snackbar.currentSnackbarData?.dismiss()
-                snackbar.showSnackbar("本机已标记为已读，GitHub 同步失败：${e.message}")
+                snackbar.showSnackbar(Res.t(R.string.dyn_bb5ed7f1a0, e.message))
             }
         }
     }
@@ -292,7 +294,7 @@ fun NotificationsScreen(nav: NavController) {
         UiCache.notifSnaps[!all] = NotifSnap(emptyList(), 0, 0)
         scope.launch {
             runCatching { listState.scrollToItem(0) }
-            snackbar.showSnackbar("已清除全部通知，刷新后也不会回来")
+            snackbar.showSnackbar(Res.t(R.string.csv_4c0d66812a))
         }
     }
 
@@ -375,13 +377,13 @@ fun NotificationsScreen(nav: NavController) {
         topBar = {
             TopAppBar(
                 title = {
-                    Text(if (selecting) "已选 ${selected.size} 条" else if (all) "全部通知" else "未读通知", fontSize = 15.sp)
+                    Text(if (selecting) Res.t(R.string.dyn_74f42e58f1, selected.size) else if (all) Res.t(R.string.csv_03a3780679) else Res.t(R.string.csv_dbaa66b4ac), fontSize = 15.sp)
                 },
                 navigationIcon = {
                     IconButton({
                         if (selecting) exitSelecting()
                         else { savePos(); nav.popBackStack() }
-                    }) { Icon(Icons.Filled.ArrowBack, "返回") }
+                    }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) }
                 },
                 actions = {
                     if (selecting) {
@@ -389,22 +391,22 @@ fun NotificationsScreen(nav: NavController) {
                             enabled = list.isNotEmpty(),
                             onClick = { selectVisible() }
                         ) {
-                            Text(if (selected.size == list.size && list.isNotEmpty()) "取消全选" else "全选", fontSize = 12.sp)
+                            Text(if (selected.size == list.size && list.isNotEmpty()) Res.t(R.string.csv_a04144e4d7) else Res.t(R.string.csv_66eeacd93a), fontSize = 12.sp)
                         }
                         TextButton(
                             enabled = selected.isNotEmpty(),
                             onClick = { clearSelected() }
-                        ) { Text("清除所选", fontSize = 12.sp, color = GH.red) }
+                        ) { Text(Res.t(R.string.csv_4fd80c0cae), fontSize = 12.sp, color = GH.red) }
                         IconButton({ exitSelecting() }) {
-                            Icon(Icons.Filled.Close, "退出选择")
+                            Icon(Icons.Filled.Close, Res.t(R.string.csv_9b2e1da0e2))
                         }
                     } else {
-                        IconButton({ scope.launch { load(true) } }) { Icon(Icons.Filled.Refresh, "刷新通知") }
+                        IconButton({ scope.launch { load(true) } }) { Icon(Icons.Filled.Refresh, Res.t(R.string.csv_2b7fb459c0)) }
                         IconButton({ enterSelecting() }, enabled = list.isNotEmpty()) {
-                            Icon(Icons.Filled.Check, "选择通知")
+                            Icon(Icons.Filled.Check, Res.t(R.string.csv_a1f1098d34))
                         }
-                        IconButton({ confirmClearAll = true }) { Icon(Icons.Filled.Delete, "清除全部通知") }
-                        IconButton({ markAllReadNow() }) { Icon(Icons.Filled.DoneAll, "全部标记为已读") }
+                        IconButton({ confirmClearAll = true }) { Icon(Icons.Filled.Delete, Res.t(R.string.csv_5f78e4bcfc)) }
+                        IconButton({ markAllReadNow() }) { Icon(Icons.Filled.DoneAll, Res.t(R.string.csv_120a0467e0)) }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -416,17 +418,17 @@ fun NotificationsScreen(nav: NavController) {
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(selected = !all, onClick = { all = false }, label = { Text("未读", fontSize = 11.sp) })
+                FilterChip(selected = !all, onClick = { all = false }, label = { Text(Res.t(R.string.csv_894a101ee3), fontSize = 11.sp) })
                 Spacer(Modifier.width(6.dp))
-                FilterChip(selected = all, onClick = { all = true }, label = { Text("全部", fontSize = 11.sp) })
+                FilterChip(selected = all, onClick = { all = true }, label = { Text(Res.t(R.string.csv_a8b0c20416), fontSize = 11.sp) })
                 Spacer(Modifier.weight(1f))
-                Text(if (all) "${list.size} 条" else "${list.count { it.unread }} 未读 / ${list.size} 条",
+                Text(if (all) Res.t(R.string.dyn_7c57b61895, list.size) else Res.t(R.string.notif_unread_count, list.count { it.unread }, list.size),
                     fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             when {
                 loading -> LoadingBox()
                 error != null -> ErrorBox(error) { scope.launch { load(true) } }
-                list.isEmpty() -> EmptyBox("没有通知（GitHub 通知需要你在网页端 Watch 仓库）")
+                list.isEmpty() -> EmptyBox(Res.t(R.string.csv_e9555995e0))
                 else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     items(list, key = { it.id }) { n ->
                         Row(
@@ -449,13 +451,13 @@ fun NotificationsScreen(nav: NavController) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     TinyTag(
                                         when (n.subject?.type) {
-                                            "Issue" -> "议题"
-                                            "PullRequest" -> "拉取请求"
-                                            "Discussion" -> "讨论"
-                                            "Release" -> "发行版"
-                                            "WorkflowRun" -> "工作流"
-                                            "Commit" -> "提交"
-                                            else -> n.subject?.type ?: "通知"
+                                            "Issue" -> Res.t(R.string.csv_7610aba076)
+                                            "PullRequest" -> Res.t(R.string.csv_42eebd7c9d)
+                                            "Discussion" -> Res.t(R.string.csv_da86ae7e75)
+                                            "Release" -> Res.t(R.string.csv_e74989eb5c)
+                                            "WorkflowRun" -> Res.t(R.string.csv_228526dc65)
+                                            "Commit" -> Res.t(R.string.csv_939d5345ad)
+                                            else -> n.subject?.type ?: Res.t(R.string.csv_5660bcd256)
                                         },
                                         color = if (n.unread) GH.blue else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -497,7 +499,7 @@ fun NotificationsScreen(nav: NavController) {
                             }
                             if (!selecting) {
                                 IconButton({ clearOne(n) }, Modifier.size(32.dp)) {
-                                    Icon(Icons.Filled.Delete, "清除这条通知", Modifier.size(17.dp),
+                                    Icon(Icons.Filled.Delete, Res.t(R.string.csv_059f24d28c), Modifier.size(17.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
@@ -512,17 +514,17 @@ fun NotificationsScreen(nav: NavController) {
     if (confirmClearAll) {
         AlertDialog(
             onDismissRequest = { confirmClearAll = false },
-            title = { Text("清除全部通知？", fontSize = 15.sp) },
+            title = { Text(Res.t(R.string.csv_d9efd87fd1), fontSize = 15.sp) },
             text = {
-                Text("会从本机彻底删除全部通知（未读和已读都包括），并写入本机删除记录；之后刷新、重进 App 都不会再显示。不会删除 GitHub 服务端记录。", fontSize = 12.sp)
+                Text(Res.t(R.string.csv_42602884a1), fontSize = 12.sp)
             },
             confirmButton = {
                 TextButton({
                     confirmClearAll = false
                     clearAll()
-                }) { Text("清除全部", color = GH.red) }
+                }) { Text(Res.t(R.string.csv_277f78a8a0), color = GH.red) }
             },
-            dismissButton = { TextButton({ confirmClearAll = false }) { Text("取消") } }
+            dismissButton = { TextButton({ confirmClearAll = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 }

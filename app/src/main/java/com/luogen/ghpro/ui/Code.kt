@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.graphics.Typeface
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -90,7 +92,6 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
         UiCache.codeScroll[codeScrollKey()] = listState.firstVisibleItemIndex
         UiCache.codeScrollOffset[codeScrollKey()] = listState.firstVisibleItemScrollOffset
     }
-    val snackbar = remember { SnackbarHostState() }
     var pendingUpload by remember { mutableStateOf<Uri?>(null) }
     var uploadTarget by remember { mutableStateOf("") }
     var uploading by remember { mutableStateOf(false) }
@@ -155,9 +156,9 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                     listing = DirListing(false, emptyList(), null)
                     error = null
                 } else if (info != null) {
-                    error = "这个分支暂时没有可读取的代码；如果仓库是空的，会显示空目录。点重试再拉一次"
+                    error = Res.t(R.string.csv_4cbdc074f5)
                 } else {
-                    error = e.message ?: "内容不存在或无权限"
+                    error = e.message ?: Res.t(R.string.csv_be8da5c620)
                 }
             } else if (!silent) {
                 error = e.message
@@ -232,17 +233,17 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
             Text("/" + path.ifBlank { "" }, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (path.isNotEmpty()) {
-                TextButton(onClick = { path = path.substringBeforeLast('/', "") }) { Text("上级", fontSize = 11.sp) }
+                TextButton(onClick = { path = path.substringBeforeLast('/', "") }) { Text(Res.t(R.string.csv_6336b4de88), fontSize = 11.sp) }
             }
             IconButton({ selecting = !selecting; selected.clear() }) {
-                Icon(Icons.Filled.CheckCircle, "多选", tint = if (selecting) GH.blue else MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Filled.CheckCircle, Res.t(R.string.csv_443f46c76e), tint = if (selecting) GH.blue else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton({ uploadPicker.launch("*/*") }, enabled = !uploading) {
-                Icon(Icons.Filled.Upload, "上传文件", tint = GH.blue)
+                Icon(Icons.Filled.Upload, Res.t(R.string.csv_a6fc9e3ae6), tint = GH.blue)
             }
             IconButton(onClick = {
                 nav.navigate("file?owner=$owner&repo=$name&branch=${Uri.encode(branch)}&path=${Uri.encode(if (path.isBlank()) "" else "$path/")}&isNew=1")
-            }) { Icon(Icons.Filled.Add, "新建文件", tint = GH.green) }
+            }) { Icon(Icons.Filled.Add, Res.t(R.string.csv_e48a715738), tint = GH.green) }
         }
 
         if (uploading && showUploadBar) {
@@ -252,16 +253,16 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("正在上传 ${uploadTarget.ifBlank { "文件" }}", fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(Res.t(R.string.dyn_df978d330f, uploadTarget.ifBlank { Res.t(R.string.csv_a6fc9e3ae6) }), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         LinearProgressIndicator(progress = { uploadPercent / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 3.dp))
                         Text(if (uploadTotalBytes > 0)
-                            "$uploadPercent% · 已发送 ${humanSize(uploadSent)} / ${humanSize(uploadTotalBytes)}"
-                        else "正在准备 ${humanSize(uploadFileBytes)}…",
+                            Res.t(R.string.dyn_0a66932a31, uploadPercent, humanSize(uploadSent), humanSize(uploadTotalBytes))
+                        else Res.t(R.string.dyn_21360863e7, humanSize(uploadFileBytes)),
                             fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 2.dp))
                     }
-                    TextButton(onClick = { showUploadBar = false; Toast.makeText(ctx, "进度已隐藏，上传仍在继续", Toast.LENGTH_SHORT).show() }) {
-                        Text("隐藏", fontSize = 11.sp)
+                    TextButton(onClick = { showUploadBar = false; Toast.makeText(ctx, Res.t(R.string.csv_948677f437), Toast.LENGTH_SHORT).show() }) {
+                        Text(Res.t(R.string.csv_dce5379cb9), fontSize = 11.sp)
                     }
                 }
             }
@@ -272,7 +273,7 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                 verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text("正在从 GitHub 真实删除，请稍候…", fontSize = 11.sp, color = GH.red)
+                Text(Res.t(R.string.csv_5a83aca874), fontSize = 11.sp, color = GH.red)
             }
         }
 
@@ -280,15 +281,15 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
             val all = listing?.items ?: emptyList()
             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 10.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text("已选 ${selected.size} 项", fontSize = 12.sp, modifier = Modifier.weight(1f))
+                Text(Res.t(R.string.dyn_71955de102, selected.size), fontSize = 12.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = {
                     if (selected.size == all.size) selected.clear() else { selected.clear(); selected.addAll(all.map { it.path }) }
-                }) { Text(if (selected.size == all.size) "取消全选" else "全选", fontSize = 11.sp) }
+                }) { Text(if (selected.size == all.size) Res.t(R.string.csv_a04144e4d7) else Res.t(R.string.csv_66eeacd93a), fontSize = 11.sp) }
                 TextButton(enabled = selected.isNotEmpty(), onClick = { confirmBulk = true }) {
                     Icon(Icons.Filled.Delete, null, Modifier.size(15.dp), tint = GH.red)
-                    Text("删除", fontSize = 11.sp, color = GH.red)
+                    Text(Res.t(R.string.csv_2f4aaddde3), fontSize = 11.sp, color = GH.red)
                 }
-                TextButton({ selecting = false; selected.clear() }) { Text("退出", fontSize = 11.sp) }
+                TextButton({ selecting = false; selected.clear() }) { Text(Res.t(R.string.csv_c3992269b4), fontSize = 11.sp) }
             }
         }
         when {
@@ -296,7 +297,7 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
             error != null -> ErrorBox(error) { scope.launch { load() } }
             else -> {
                 val l = listing
-                if (l == null || l.items.isEmpty()) EmptyBox("空目录")
+                if (l == null || l.items.isEmpty()) EmptyBox(Res.t(R.string.csv_a21f6ab17d))
                 else LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     items(l.items.sortedWith(compareBy({ it.type != "dir" }, { it.name })), key = { it.sha + it.path }) { item ->
                         Row(
@@ -328,12 +329,12 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                     item {
                         Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = {
-                                Toast.makeText(ctx, "开始下载整包源码…", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, Res.t(R.string.csv_be72b70f20), Toast.LENGTH_SHORT).show()
                                 Downloader.startDownload(ctx, "https://github.com/$owner/$name/archive/refs/heads/$branch.zip",
-                                    "$name-$branch.zip", source = "源码 ZIP", repo = "$owner/$name",
+                                    "$name-$branch.zip", source = Res.t(R.string.csv_47415cb736), repo = "$owner/$name",
                                     onDone = { },
-                                    onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
-                            }) { Icon(Icons.Filled.Download, null, Modifier.size(15.dp)); Spacer(Modifier.width(4.dp)); Text("整包下载", fontSize = 12.sp) }
+                                    onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
+                            }) { Icon(Icons.Filled.Download, null, Modifier.size(15.dp)); Spacer(Modifier.width(4.dp)); Text(Res.t(R.string.csv_6ec82eca9a), fontSize = 12.sp) }
                         }
                     }
                 }
@@ -345,13 +346,13 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
     if (pu != null) {
         AlertDialog(
             onDismissRequest = { if (!uploading) pendingUpload = null },
-            title = { Text("上传文件", fontSize = 15.sp) },
+            title = { Text(Res.t(R.string.csv_a6fc9e3ae6), fontSize = 15.sp) },
             text = {
                 Column {
-                    Text("文件会直接提交到当前分支 $branch。路径可手动修改，留空则默认放在根目录。\n单文件最大 2GB：30MB 以内走普通提交，超过 30MB 自动走 Git LFS（受账号 LFS 配额限制）。", fontSize = 11.sp,
+                    Text(Res.t(R.string.dyn_b324535d9e, branch), fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(uploadTarget, { uploadTarget = it }, label = { Text("完整路径（含文件名）") },
+                    OutlinedTextField(uploadTarget, { uploadTarget = it }, label = { Text(Res.t(R.string.csv_fe23c46a52)) },
                         singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
             },
@@ -368,17 +369,17 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                         showUploadBar = true
                         uploadPercent = 0; uploadSent = 0L; uploadTotalBytes = 0L; uploadFileBytes = 0L
                         try {
-                            Toast.makeText(ctx, "开始上传…", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, Res.t(R.string.csv_92b67b2fee), Toast.LENGTH_SHORT).show()
                             val tmp = java.io.File(ctx.cacheDir, "ghpro_upload_source.bin")
                             withContext(Dispatchers.IO) {
                                 ctx.contentResolver.openInputStream(chosen)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                                    ?: throw java.io.IOException("读不到这个文件")
+                                    ?: throw java.io.IOException(Res.t(R.string.csv_8ab71945be))
                             }
                             val size = tmp.length()
                             uploadFileBytes = size
-                            if (size > 2L * 1024 * 1024 * 1024) throw java.io.IOException("单个文件最大 2GB")
+                            if (size > 2L * 1024 * 1024 * 1024) throw java.io.IOException(Res.t(R.string.csv_6f70349c16))
                             if (size > 30L * 1024 * 1024) {
-                                Toast.makeText(ctx, "大文件走 Git LFS（${size / 1024 / 1024} MB），请稍等…", Toast.LENGTH_LONG).show()
+                                Toast.makeText(ctx, Res.t(R.string.dyn_314ae1457a, size / 1024 / 1024), Toast.LENGTH_LONG).show()
                                 val oid = Api.lfsUpload(owner, name, tmp) { sent, total ->
                                     uploadSent = sent; uploadTotalBytes = total
                                     uploadPercent = if (total > 0) ((sent * 100) / total).toInt() else 0
@@ -399,21 +400,21 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                             Cfg.touchRepo("$owner/$name")
                             uploadPercent = 100
                             showUploadBar = false
-                            Toast.makeText(ctx, "已上传 $target", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_45d7453da3, target), Toast.LENGTH_LONG).show()
                             pendingUpload = null
                             uploadTarget = ""
                             load(true)
                         } catch (e: Exception) {
                             java.io.File(ctx.cacheDir, "ghpro_upload_source.bin").delete()
-                            Toast.makeText(ctx, "上传失败：${e.message}", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_74cb342c92, e.message), Toast.LENGTH_LONG).show()
                         }
                         uploading = false
                         showUploadBar = false
                         uploadSent = 0L; uploadTotalBytes = 0L; uploadPercent = 0
                     }
-                }) { Text(if (uploading) "上传中 $uploadPercent%" else "上传", fontSize = 13.sp) }
+                }) { Text(if (uploading) Res.t(R.string.dyn_04aa431382, uploadPercent) else Res.t(R.string.csv_d5a73b0c7f), fontSize = 13.sp) }
             },
-            dismissButton = { TextButton({ if (!uploading) pendingUpload = null }) { Text("取消") } }
+            dismissButton = { TextButton({ if (!uploading) pendingUpload = null }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 
@@ -421,8 +422,8 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
         val targets = listing?.items?.filter { selected.contains(it.path) } ?: emptyList()
         AlertDialog(
             onDismissRequest = { confirmBulk = false },
-            title = { Text("删除 ${targets.size} 项", fontSize = 15.sp) },
-            text = { Text("会从 GitHub 真实删除选中的文件和文件夹；选中文件夹会递归删除里面所有文件。删除后立即生效，不可恢复。", fontSize = 12.sp) },
+            title = { Text(Res.t(R.string.dyn_2b4670da10, targets.size), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.csv_4fb272e451), fontSize = 12.sp) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmBulk = false
@@ -438,25 +439,25 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                     Bus.actions.launch {
                         try {
                             val deleted = Api.deletePaths(owner, name, paths, branch)
-                            if (deleted <= 0) throw java.io.IOException("没有找到要删除的文件，可能已经被删除")
+                            if (deleted <= 0) throw java.io.IOException(Res.t(R.string.csv_5e11b7399e))
                             Cfg.touchRepo("$owner/$name")
                             UiCache.codeListing.keys.filter { it.startsWith("$owner/$name|") }.forEach { UiCache.codeListing.remove(it) }
                             listing = snapshot?.copy(items = snapshot.items.filter { it.path !in paths })
                             deleting = false
-                            Toast.makeText(ctx, "已真实删除 $deleted 个文件", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_2705f70826, deleted), Toast.LENGTH_LONG).show()
                             // 服务器提交成功，再静默拉一次校准；失败也不会把文件“变回来”。
                             runCatching { load(silent = true) }
                         } catch (e: Exception) {
                             listing = snapshot
                             deleting = false
-                            Toast.makeText(ctx, "删除失败：${e.message}（文件仍在）", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_7fca1a25ff, e.message), Toast.LENGTH_LONG).show()
                         } finally {
                             UiCache.deletingCode.remove(deleteKey)
                         }
                     }
-                }) { Text("确认删除", color = GH.red) }
+                }) { Text(Res.t(R.string.csv_631cd22018), color = GH.red) }
             },
-            dismissButton = { TextButton({ confirmBulk = false }) { Text("取消") } }
+            dismissButton = { TextButton({ confirmBulk = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 
@@ -535,8 +536,8 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
         if (searchQuery.isBlank()) emptyList() else searchMatches(content, searchQuery)
     }
     fun jumpSearch(delta: Int) {
-        if (searchQuery.isBlank()) { Toast.makeText(ctx, "先输入要搜索的内容", Toast.LENGTH_SHORT).show(); return }
-        if (searchHits.isEmpty()) { Toast.makeText(ctx, "没有找到“$searchQuery”", Toast.LENGTH_SHORT).show(); return }
+        if (searchQuery.isBlank()) { Toast.makeText(ctx, Res.t(R.string.csv_ab07fc5fe5), Toast.LENGTH_SHORT).show(); return }
+        if (searchHits.isEmpty()) { Toast.makeText(ctx, Res.t(R.string.dyn_2639a6f51d, searchQuery), Toast.LENGTH_SHORT).show(); return }
         val next = ((searchIndex + delta) % searchHits.size + searchHits.size) % searchHits.size
         searchIndex = next
         val hit = searchHits[next]
@@ -560,7 +561,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
             try {
                 val l = Api.contents(owner, name, path, branch)
                 val f = l.file
-                if (f == null || l.items.size > 1) { isFile = false; error = "这是一个目录，请返回列表" }
+                if (f == null || l.items.size > 1) { isFile = false; error = Res.t(R.string.csv_4fe3ad9137) }
                 else {
                     sha = f.sha
                     fileName = f.name
@@ -584,7 +585,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                         val ptr = parseLfsPointer(String(bytes, Charsets.UTF_8))
                         if (ptr != null) {
                             lfsRef = ptr
-                            error = "这是 Git LFS 大文件（${ptr.size / 1024 / 1024} MB），不能当字体预览，请点“直接下载文件”"
+                            error = Res.t(R.string.dyn_7d9d1d8de5, ptr.size / 1024 / 1024)
                             loading = false
                             return@launch
                         }
@@ -611,15 +612,15 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                         } else if (f.size <= 1_000_000) {
                             Api.fileContent(owner, name, path, branch).toByteArray(Charsets.UTF_8)
                         } else Api.fileRaw(owner, name, path, branch)
-                        if (looksBinary(bytes)) throw java.io.IOException("这是二进制文件（${f.size / 1024} KB），App 不能当文本显示；可以点右上角下载，下载完成后用系统打开")
+                        if (looksBinary(bytes)) throw java.io.IOException(Res.t(R.string.dyn_1c725c7426, f.size / 1024))
                         String(bytes, Charsets.UTF_8)
                     } else {
-                        throw java.io.IOException("文件较大（${f.size / 1024 / 1024} MB），不自动加载，请点“直接下载文件”")
+                        throw java.io.IOException(Res.t(R.string.dyn_93459d6ad7, f.size / 1024 / 1024))
                     }
                     val ptr = parseLfsPointer(text)
                     if (ptr != null) {
                         lfsRef = ptr
-                        error = "这是 Git LFS 大文件（${ptr.size / 1024 / 1024} MB），不能当源码显示，请点“直接下载文件”"
+                        error = Res.t(R.string.dyn_cf3b363983, ptr.size / 1024 / 1024)
                         loading = false
                         return@launch
                     }
@@ -638,7 +639,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                     val def = runCatching { Api.repo(owner, name).default_branch }.getOrNull()
                     if (def != null && def != branch &&
                         runCatching { Api.contents(owner, name, path, def) }.getOrNull()?.file != null) {
-                        Toast.makeText(ctx, "当前分支没有这个文件，已切到默认分支 $def", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, Res.t(R.string.dyn_8fccad7e21, def), Toast.LENGTH_SHORT).show()
                         fatal404 = true
                         nav.navigate("file?owner=${Uri.encode(owner)}&repo=${Uri.encode(name)}&branch=${Uri.encode(def)}&path=${Uri.encode(path)}&isNew=0")
                         loading = false
@@ -647,10 +648,10 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                     // 404 不再只丢一句“内容不存在或无权限”：把路径/分支和可做的操作说清楚，
                     // 同时停止每 3 秒自动重试，避免红色报错反复闪。
                     fatal404 = true
-                    error = "文件不存在或没有权限\n路径：$path\n分支：$branch\n\n" +
-                        "可能是文件已删除或改名、当前分支里没有这个文件，" +
-                        "也可能是文件名含 +、% 等特殊字符。\n" +
-                        "可以返回上一级刷新文件列表确认；或点“直接下载文件”试原始地址。"
+                    error = Res.t(R.string.dyn_3c456eca26, path, branch) +
+                        Res.t(R.string.csv_763204400e) +
+                        Res.t(R.string.csv_ba022002ae) +
+                        Res.t(R.string.csv_719b303539)
                 } else error = e.message
             }
             loading = false
@@ -674,23 +675,23 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
     fun downloadFile(fileName: String) {
         val ref = lfsRef
         if (ref != null) {
-            Toast.makeText(ctx, "正在解析 Git LFS 大文件地址…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, Res.t(R.string.csv_121c568115), Toast.LENGTH_SHORT).show()
             scope.launch {
                 try {
                     val href = Api.lfsDownloadHref(owner, name, ref.oid, ref.size)
-                    Downloader.startDownload(ctx, href, fileName, source = "仓库文件", repo = "$owner/$name",
+                    Downloader.startDownload(ctx, href, fileName, source = Res.t(R.string.csv_0024e6e0ee), repo = "$owner/$name",
                         expectedSize = ref.size,
                         onDone = { },
-                        onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
-                } catch (e: Exception) { Toast.makeText(ctx, "下载失败：${e.message}", Toast.LENGTH_LONG).show() }
+                        onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
+                } catch (e: Exception) { Toast.makeText(ctx, Res.t(R.string.dyn_39af583a9b, e.message), Toast.LENGTH_LONG).show() }
             }
             return
         }
-        Toast.makeText(ctx, "开始下载 $fileName…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, Res.t(R.string.dyn_0d7b1b509e, fileName), Toast.LENGTH_SHORT).show()
         Downloader.startDownload(ctx, "https://raw.githubusercontent.com/$owner/$name/$branch/${Api.encPath(path)}", fileName,
-            source = "仓库文件", repo = "$owner/$name", expectedSize = knownSize,
+            source = Res.t(R.string.csv_0024e6e0ee), repo = "$owner/$name", expectedSize = knownSize,
             onDone = { },
-            onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
+            onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
     }
 
     Scaffold(
@@ -704,37 +705,37 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                         Text("$owner/$name · $branch", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     if (isFile && !loading) {
                         if (editing) {
                             IconButton({
-                                if (fileName.isBlank() || fileName.endsWith("/")) { scope.launch { snackbar.showSnackbar("请输入完整文件名（当前只填了文件夹路径）") }; return@IconButton }
+                                if (fileName.isBlank() || fileName.endsWith("/")) { scope.launch { snackbar.showSnackbar(Res.t(R.string.csv_c20818ddd0)) }; return@IconButton }
                                 scope.launch {
                                     try {
                                         val b64 = android.util.Base64.encodeToString(content.toByteArray(), android.util.Base64.NO_WRAP)
                                         Api.putFile(owner, name, fileName,
                                             message.ifBlank { if (isNew) "create $fileName" else "update $fileName" },
                                             b64, sha, branch)
-                                        snackbar.showSnackbar("已提交到 GitHub")
+                                        snackbar.showSnackbar(Res.t(R.string.csv_87711e5947))
                                         Cfg.touchRepo("$owner/$name")
                                         editing = false; original = content
                                         load()
-                                    } catch (e: Exception) { snackbar.showSnackbar("保存失败：${e.message}") }
+                                    } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_a1820dd95c, e.message)) }
                                 }
-                            }) { Icon(Icons.Filled.Save, "保存", tint = GH.green) }
+                            }) { Icon(Icons.Filled.Save, Res.t(R.string.csv_be5fbbe34c), tint = GH.green) }
                         } else {
-                            if (previewKind == "text") IconButton({ editing = true }) { Icon(Icons.Filled.Edit, "编辑") }
+                            if (previewKind == "text") IconButton({ editing = true }) { Icon(Icons.Filled.Edit, Res.t(R.string.csv_95b351c862)) }
                         }
                         if (previewKind == "text") IconButton({
                             searchOpen = !searchOpen
                             if (!searchOpen) { searchQuery = ""; searchIndex = 0 }
-                        }) { Icon(if (searchOpen) Icons.Filled.Close else Icons.Filled.Search, "文件内搜索") }
-                        IconButton({ downloadFile(path.substringAfterLast('/')) }) { Icon(Icons.Filled.Download, "下载") }
+                        }) { Icon(if (searchOpen) Icons.Filled.Close else Icons.Filled.Search, Res.t(R.string.csv_41b545a1ec)) }
+                        IconButton({ downloadFile(path.substringAfterLast('/')) }) { Icon(Icons.Filled.Download, Res.t(R.string.csv_f26ef91424)) }
                         if (!isNew) {
                             IconButton(enabled = !deletingFile, onClick = { confirmDelete = true }) {
                                 if (deletingFile) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                else Icon(Icons.Filled.Delete, "删除", tint = GH.red)
+                                else Icon(Icons.Filled.Delete, Res.t(R.string.csv_2f4aaddde3), tint = GH.red)
                             }
                         }
                     }
@@ -753,17 +754,17 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                         modifier = Modifier.weight(1f).height(48.dp).focusRequester(searchFocus),
                         singleLine = true,
                         textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
-                        placeholder = { Text("搜索此文件内容…", fontSize = 11.sp) },
+                        placeholder = { Text(Res.t(R.string.csv_020009f0c9), fontSize = 11.sp) },
                         leadingIcon = { Icon(Icons.Filled.Search, null, Modifier.size(16.dp)) }
                     )
-                    Text(if (searchQuery.isBlank()) "输入关键词" else "${searchHits.size} 个匹配",
+                    Text(if (searchQuery.isBlank()) Res.t(R.string.csv_5f85f3207a) else Res.t(R.string.dyn_949c8de754, searchHits.size),
                         fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp))
                     IconButton({ jumpSearch(-1) }, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Filled.KeyboardArrowUp, "上一个", Modifier.size(18.dp))
+                        Icon(Icons.Filled.KeyboardArrowUp, Res.t(R.string.csv_590b5957b8), Modifier.size(18.dp))
                     }
                     IconButton({ jumpSearch(1) }, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Filled.KeyboardArrowDown, "下一个", Modifier.size(18.dp))
+                        Icon(Icons.Filled.KeyboardArrowDown, Res.t(R.string.csv_23d0eed8b1), Modifier.size(18.dp))
                     }
                 }
             }
@@ -772,8 +773,8 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                 error != null -> Column {
                     ErrorBox(error)
                     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { load() }) { Text("重新加载") }
-                        OutlinedButton(onClick = { downloadFile(path.substringAfterLast('/')) }) { Text("直接下载文件") }
+                        OutlinedButton(onClick = { load() }) { Text(Res.t(R.string.csv_64ca9bab92)) }
+                        OutlinedButton(onClick = { downloadFile(path.substringAfterLast('/')) }) { Text(Res.t(R.string.csv_49a31e0297)) }
                     }
                 }
                 else -> {
@@ -790,22 +791,22 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                         }
                     } else if (previewKind == "font" && fontFamily != null) {
                         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-                            Text("字体预览", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(Res.t(R.string.csv_1571045833), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
-                            Text("Aa 字体预览 0123456789", fontFamily = fontFamily, fontSize = 28.sp, lineHeight = 38.sp)
+                            Text(Res.t(R.string.csv_deff2b4a72), fontFamily = fontFamily, fontSize = 28.sp, lineHeight = 38.sp)
                             Spacer(Modifier.height(12.dp))
                             Text(fileName, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     } else if (editing) {
                         OutlinedTextField(
                             value = fileName, onValueChange = { fileName = it },
-                            label = { Text("文件路径（如 src/Main.kt）") },
+                            label = { Text(Res.t(R.string.csv_96477622da)) },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
                             singleLine = true
                         )
                         OutlinedTextField(
                             value = message, onValueChange = { message = it },
-                            label = { Text("提交说明（Commit message）") },
+                            label = { Text(Res.t(R.string.csv_106ef0356a)) },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
                             singleLine = true
                         )
@@ -815,12 +816,12 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                             modifier = Modifier.fillMaxWidth().weight(1f).padding(10.dp).focusRequester(editorFocus),
                             textStyle = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 17.sp),
                             visualTransformation = SyntaxTransformation(fileName, if (searchOpen) searchQuery else ""),
-                            placeholder = { Text("文件内容…", fontSize = 12.sp) }
+                            placeholder = { Text(Res.t(R.string.csv_5ee90d96ca), fontSize = 12.sp) }
                         )
                     } else {
                         // 自动换行是默认开启的，并持久化；换行模式逐行渲染，行号与代码首行严格同行。
                         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (codeWrap) "自动换行：开" else "自动换行：关", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(if (codeWrap) Res.t(R.string.csv_e49add9695) else Res.t(R.string.csv_0ff7cb71a6), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.weight(1f))
                             Switch(checked = codeWrap, onCheckedChange = { codeWrap = it; Cfg.codeWrap = it },
                                 modifier = Modifier.height(30.dp))
@@ -835,7 +836,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                             lineHeight = 17.sp
                         )
                         if (content.length > 200_000) {
-                            Text("文件较大，下面只预览前 20 万字符；点右上角下载可查看完整文件。",
+                            Text(Res.t(R.string.csv_b2eccbd3c8),
                                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
                         }
                         if (codeWrap) {
@@ -878,8 +879,8 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                         content = original
                         editorValue = TextFieldValue(original)
                         editing = false
-                    }) { Text("取消", fontSize = 12.sp) }
-                    Text("已修改 ${(content.length - original.length)} 字符", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    }) { Text(Res.t(R.string.csv_625fb26b4b), fontSize = 12.sp) }
+                    Text(Res.t(R.string.dyn_69de18268a, (content.length - original.length)), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.CenterVertically))
                 }
             }
@@ -889,8 +890,8 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("删除文件") },
-            text = { Text("将从仓库中删除 $path 并创建一个提交，确定吗？") },
+            title = { Text(Res.t(R.string.csv_53518c22f5)) },
+            text = { Text(Res.t(R.string.dyn_5f437a96a3, path)) },
             confirmButton = {
                 TextButton(enabled = !deletingFile, onClick = {
                     confirmDelete = false
@@ -909,18 +910,18 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                                 val d = UiCache.codeListing[k] ?: return@forEach
                                 UiCache.codeListing[k] = d.copy(items = d.items.filter { it.path != path })
                             }
-                            Toast.makeText(ctx, "已真实删除 $path", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_fa56af5604, path), Toast.LENGTH_LONG).show()
                             nav.popBackStack()
                         } catch (e: Exception) {
-                            Toast.makeText(ctx, "删除失败：${e.message}（文件仍在）", Toast.LENGTH_LONG).show()
+                            Toast.makeText(ctx, Res.t(R.string.dyn_7fca1a25ff, e.message), Toast.LENGTH_LONG).show()
                         } finally {
                             deletingFile = false
                             UiCache.deletingCode.remove(delKey)
                         }
                     }
-                }) { Text("确认删除", color = GH.red) }
+                }) { Text(Res.t(R.string.csv_631cd22018), color = GH.red) }
             },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text("取消") } }
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 }

@@ -2,6 +2,8 @@ package com.luogen.ghpro.data
 
 import android.content.Context
 import com.luogen.ghpro.AppCtx
+import com.luogen.ghpro.R
+import com.luogen.ghpro.ui.Res
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.UUID
@@ -77,12 +79,6 @@ object Favorites {
     }
 
     @Synchronized
-    fun folder(id: String): FavFolder? {
-        ensure()
-        return folders.firstOrNull { it.id == id }?.let { it.copy(entries = it.entries.toList()) }
-    }
-
-    @Synchronized
     fun isSaved(fullName: String): Boolean {
         ensure()
         if (fullName.isBlank()) return false
@@ -90,18 +86,11 @@ object Favorites {
     }
 
     @Synchronized
-    fun foldersOf(fullName: String): List<FavFolder> {
-        ensure()
-        return folders.filter { f -> f.entries.any { it.fullName.equals(fullName, true) } }
-            .map { it.copy(entries = it.entries.toList()) }
-    }
-
-    @Synchronized
     fun create(name: String, note: String = ""): FavFolder {
         ensure()
         val f = FavFolder(
             id = UUID.randomUUID().toString(),
-            name = name.trim().ifBlank { "未命名收藏夹" },
+            name = name.trim().ifBlank { Res.t(R.string.csv_ed46c8444b) },
             note = note.trim(),
             createdAt = System.currentTimeMillis(),
             entries = emptyList()

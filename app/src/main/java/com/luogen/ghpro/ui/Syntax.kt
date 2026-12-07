@@ -34,12 +34,6 @@ private val JS_KEYWORDS = setOf(
     "null","of","return","static","super","switch","this","throw","true","try","typeof","undefined","var","void",
     "while","with","yield","interface","type","enum","implements","package","private","protected","public","readonly","declare","namespace","as"
 )
-private val WEB_KEYWORDS = setOf(
-    "html","head","body","div","span","script","style","link","meta","title","p","a","img","ul","ol","li",
-    "table","tr","td","th","form","input","button","section","header","footer","main","nav","class","id",
-    "src","href","type","rel","content","name","value","true","false","null","const","let","var","function",
-    "return","if","else","for","while","import","export","from","new","this","async","await","try","catch","finally"
-)
 private val SQL_KEYWORDS = setOf(
     "SELECT","FROM","WHERE","INSERT","INTO","VALUES","UPDATE","SET","DELETE","CREATE","TABLE","ALTER","DROP",
     "JOIN","LEFT","RIGHT","INNER","OUTER","ON","AS","AND","OR","NOT","NULL","IS","IN","EXISTS","GROUP","BY",

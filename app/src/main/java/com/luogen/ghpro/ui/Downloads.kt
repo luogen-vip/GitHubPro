@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -39,7 +41,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.io.File
 
-private val CATS = listOf("全部", "应用", "图片", "视频", "音频", "压缩包", "镜像", "文档", "代码", "数据", "字体", "3D模型", "种子", "其他")
+private val CATS = listOf(
+    "全部" to R.string.csv_a8b0c20416, "应用" to R.string.csv_5b0520a9bf,
+    "图片" to R.string.csv_20def79426, "视频" to R.string.csv_7fcf42edf5,
+    "音频" to R.string.csv_726dd5df43, "压缩包" to R.string.csv_c806d0fa38,
+    "镜像" to R.string.csv_3477228591, "文档" to R.string.csv_32536950c0,
+    "代码" to R.string.csv_06e004ef21, "数据" to R.string.csv_0d83078816,
+    "字体" to R.string.csv_8456bc40d4, "3D模型" to R.string.csv_0744d2b8c4,
+    "种子" to R.string.csv_742049067f, "其他" to R.string.csv_0d98c74797
+)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -96,8 +106,8 @@ fun DownloadsScreen(nav: NavController) {
 
     fun copy(text: String) {
         val cm = ctx.getSystemService(ClipboardManager::class.java)
-        cm?.setPrimaryClip(ClipData.newPlainText("链接", text))
-        Toast.makeText(ctx, "已复制下载链接", Toast.LENGTH_SHORT).show()
+        cm?.setPrimaryClip(ClipData.newPlainText(Res.t(R.string.csv_bfe68d5844), text))
+        Toast.makeText(ctx, Res.t(R.string.csv_c6c1f1ff15), Toast.LENGTH_SHORT).show()
     }
 
     /**
@@ -121,13 +131,13 @@ fun DownloadsScreen(nav: NavController) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("下载管理", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("共 ${list.size} 个文件 · 保存在 下载/GitHubPro", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(Res.t(R.string.csv_0d3b071f34), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Res.t(R.string.dyn_7b69939d28, list.size), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
-                    IconButton({ list = Downloader.history(ctx); Toast.makeText(ctx, "已刷新", Toast.LENGTH_SHORT).show() }) { Icon(Icons.Filled.Refresh, "刷新") }
+                    IconButton({ list = Downloader.history(ctx); Toast.makeText(ctx, Res.t(R.string.csv_9b1c547b34), Toast.LENGTH_SHORT).show() }) { Icon(Icons.Filled.Refresh, Res.t(R.string.csv_694fc5efa9)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
@@ -136,8 +146,8 @@ fun DownloadsScreen(nav: NavController) {
         Column(Modifier.fillMaxSize().padding(pad)) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                CATS.forEach { c ->
-                    FilterChip(selected = cat == c, onClick = { cat = c }, label = { Text(c, fontSize = 11.sp) })
+                CATS.forEach { (key, label) ->
+                    FilterChip(selected = cat == key, onClick = { cat = key }, label = { Text(Res.t(label), fontSize = 11.sp) })
                 }
             }
             val shown = if (cat == "全部") list else list.filter { Downloader.categoryOf(it.name) == cat }
@@ -145,14 +155,14 @@ fun DownloadsScreen(nav: NavController) {
             val mobileTotal = mobileFiles.sumOf { it.mobileBytes }
             if (mobileTotal > 0) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("本 App 通过移动数据下载：${mobileFiles.size} 个文件 · ${humanSize(mobileTotal)}",
+                    Text(Res.t(R.string.dyn_d1f2c731c7, mobileFiles.size, humanSize(mobileTotal)),
                         fontSize = 10.sp, color = GH.yellow, modifier = Modifier.weight(1f))
                 }
             }
             // 这条固定在列表外：列表第一项就是最新下载的进度条，定位后上方没有可滚动的标题，
             // 不会再出现“已经到最顶部了，还能向上滑一小点”的感觉。
             if (active.isNotEmpty()) {
-                Text("正在下载 ${active.size}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                Text(Res.t(R.string.dyn_be5bcb07ca, active.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
             }
             LazyColumn(Modifier.fillMaxSize(), state = listState) {
@@ -160,24 +170,24 @@ fun DownloadsScreen(nav: NavController) {
                         items(active, key = { "active-${it.fileName}" }) { d ->
                             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TinyTag("进行中", GH.blue)
+                                    TinyTag(Res.t(R.string.csv_fb852fc6cc), GH.blue)
                                     Spacer(Modifier.width(6.dp))
                                     Text(d.fileName, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                    Text(if (d.total > 0) "${d.percent}%" else d.status, fontSize = 11.sp, color = GH.blue)
+                                    Text(if (d.total > 0) "${d.percent}%" else downloadStatusText(d.status), fontSize = 11.sp, color = GH.blue)
                                     TextButton({
                                         Downloader.cancelDownload(d.fileName)
-                                        Toast.makeText(ctx, "已取消下载，已下载部分保留", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(ctx, Res.t(R.string.csv_06e7e16955), Toast.LENGTH_SHORT).show()
                                     }, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                                        Text("取消下载", fontSize = 11.sp, color = GH.red)
+                                        Text(Res.t(R.string.csv_84fac4675b), fontSize = 11.sp, color = GH.red)
                                     }
                                     TextButton({
                                         val ok = Downloader.cancelAndDelete(ctx, d.fileName)
                                         Toast.makeText(ctx,
-                                            if (ok) "已取消并删除记录和本地文件" else "已取消并删除记录（本地文件没找到）",
+                                            if (ok) Res.t(R.string.csv_7623d835e7) else Res.t(R.string.csv_a5fd7925d3),
                                             Toast.LENGTH_SHORT).show()
                                     }, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                        Text("彻底删除", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(Res.t(R.string.csv_7327966572), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                                 LinearProgressIndicator(
@@ -190,11 +200,11 @@ fun DownloadsScreen(nav: NavController) {
                                     ?.takeIf { it != d.url }
                                     ?.let { runCatching { java.net.URI(it).host }.getOrNull() }
                                 Text(listOfNotNull(
-                                    d.status,
+                                    downloadStatusText(d.status),
                                     d.speed.takeIf { it > 0 }?.let { humanSize(it) + "/s" },
-                                    d.threads.takeIf { it > 0 }?.let { n -> if (n > 1) "$n 线程分片" else "单线程" },
-                                    mirrorHost?.let { "镜像 $it" },
-                                    d.mobileBytes.takeIf { it > 0 }?.let { "移动数据 ${humanSize(it)}" },
+                                    d.threads.takeIf { it > 0 }?.let { n -> if (n > 1) Res.t(R.string.dyn_98581084fe, n) else Res.t(R.string.csv_98de9c715d) },
+                                    mirrorHost?.let { Res.t(R.string.dyn_a221929911, it) },
+                                    d.mobileBytes.takeIf { it > 0 }?.let { Res.t(R.string.dyn_ac378476b1, humanSize(it)) },
                                     Downloader.repoOf(d.fileName)
                                 ).joinToString(" · "),
                                     fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -203,17 +213,17 @@ fun DownloadsScreen(nav: NavController) {
                     }
                     if (failed.isNotEmpty()) {
                         item {
-                            Text("下载失败 ${failed.size}（可断点重试）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            Text(Res.t(R.string.dyn_d82566fe26, failed.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), color = GH.red)
                         }
                         items(failed, key = { "failed-${it.fileName}" }) { d ->
                             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TinyTag("失败", GH.red)
+                                    TinyTag(Res.t(R.string.csv_acd5cb847a), GH.red)
                                     Spacer(Modifier.width(6.dp))
                                     Text(d.fileName, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                    Text(if (d.done > 0) "已保留 ${humanSize(d.done)}" else "", fontSize = 10.sp,
+                                    Text(if (d.done > 0) Res.t(R.string.dyn_bf64e103fb, humanSize(d.done)) else "", fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 d.error?.let {
@@ -224,15 +234,15 @@ fun DownloadsScreen(nav: NavController) {
                                     if (!d.url.isNullOrBlank()) TextButton({
                                         startAndLocate(d.fileName) {
                                             Downloader.startDownload(ctx, d.url!!, d.fileName, Cfg.token, d.useMirror,
-                                                source = "重试下载", expectedSize = d.total)
+                                                source = Res.t(R.string.csv_5ef6661f79), expectedSize = d.total)
                                         }
-                                        Toast.makeText(ctx, "已继续下载（支持断点就接着下），正在定位到这条进度", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(ctx, Res.t(R.string.csv_8f0b08285f), Toast.LENGTH_SHORT).show()
                                     }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                        Icon(Icons.Filled.Refresh, null, Modifier.size(14.dp)); Text("断点重试", fontSize = 11.sp)
+                                        Icon(Icons.Filled.Refresh, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_f737cd28e3), fontSize = 11.sp)
                                     }
                                     TextButton({ Downloader.clearState(d.fileName) },
                                         contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                        Text("清除提示", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(Res.t(R.string.csv_7000dfc89c), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -241,32 +251,32 @@ fun DownloadsScreen(nav: NavController) {
                     }
                     if (cancelled.isNotEmpty()) {
                         item {
-                            Text("已取消 ${cancelled.size}（断点保留）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            Text(Res.t(R.string.dyn_8c91826c08, cancelled.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), color = GH.yellow)
                         }
                         items(cancelled, key = { "cancel-${it.fileName}" }) { d ->
                             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TinyTag("已取消", GH.yellow)
+                                    TinyTag(Res.t(R.string.csv_2111ccbb19), GH.yellow)
                                     Spacer(Modifier.width(6.dp))
                                     Text(d.fileName, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                    Text(if (d.done > 0) "已保留 ${humanSize(d.done)}" else "", fontSize = 10.sp,
+                                    Text(if (d.done > 0) Res.t(R.string.dyn_bf64e103fb, humanSize(d.done)) else "", fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     if (!d.url.isNullOrBlank()) TextButton({
                                         startAndLocate(d.fileName) {
                                             Downloader.startDownload(ctx, d.url!!, d.fileName, Cfg.token, d.useMirror,
-                                                source = "继续下载", expectedSize = d.total)
+                                                source = Res.t(R.string.csv_ab2d143731), expectedSize = d.total)
                                         }
-                                        Toast.makeText(ctx, "正在继续下载，已定位到这条进度", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(ctx, Res.t(R.string.csv_71a4d427c0), Toast.LENGTH_SHORT).show()
                                     }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                        Icon(Icons.Filled.Refresh, null, Modifier.size(14.dp)); Text("继续下载", fontSize = 11.sp)
+                                        Icon(Icons.Filled.Refresh, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_ab2d143731), fontSize = 11.sp)
                                     }
                                     TextButton({ Downloader.cancelAndDelete(ctx, d.fileName) },
                                         contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                        Text("删除记录", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(Res.t(R.string.csv_a790208caf), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -274,7 +284,7 @@ fun DownloadsScreen(nav: NavController) {
                         }
                     }
                     if (shown.isEmpty() && active.isEmpty() && failed.isEmpty() && cancelled.isEmpty()) {
-                        item { EmptyBox("还没有下载记录。下载发行版里的附件后会出现在这里") }
+                        item { EmptyBox(Res.t(R.string.csv_87541ed364)) }
                     }
                     items(shown, key = { it.id + it.time }) { r ->
                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
@@ -285,10 +295,10 @@ fun DownloadsScreen(nav: NavController) {
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             }
                             Spacer(Modifier.height(3.dp))
-                            Text("${humanSize(r.size)} · ${timeAgo(java.time.Instant.ofEpochMilli(r.time).toString())} · 来源 ${r.source}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (r.mobileBytes > 0) Text("其中移动数据 ${humanSize(r.mobileBytes)}", fontSize = 10.sp, color = GH.yellow)
+                            Text(Res.t(R.string.dyn_87f78ed483, humanSize(r.size), timeAgo(java.time.Instant.ofEpochMilli(r.time).toString()), r.source), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (r.mobileBytes > 0) Text(Res.t(R.string.dyn_e10c6c59a0, humanSize(r.mobileBytes)), fontSize = 10.sp, color = GH.yellow)
                             if (!r.repo.isNullOrBlank() || !r.release.isNullOrBlank()) {
-                                Text("来自 " + listOfNotNull(r.repo, r.release).joinToString(" · "), fontSize = 10.sp, color = GH.blue,
+                                Text(Res.t(R.string.csv_313dfaf151) + listOfNotNull(r.repo, r.release).joinToString(" · "), fontSize = 10.sp, color = GH.blue,
                                     modifier = Modifier.clickable {
                                         UiCache.downloadsIndex = listState.firstVisibleItemIndex
                                         UiCache.downloadsOffset = listState.firstVisibleItemScrollOffset
@@ -304,7 +314,7 @@ fun DownloadsScreen(nav: NavController) {
                                         // APK 走安装器；图片/视频/文本在 App 内全屏预览，其余交系统
                                         PreviewBus.open(ctx, local)
                                     }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                        Icon(Icons.Filled.OpenInNew, null, Modifier.size(14.dp)); Text("打开", fontSize = 11.sp)
+                                        Icon(Icons.Filled.OpenInNew, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_d7098f5050), fontSize = 11.sp)
                                     }
                                 }
                                 if (!r.repo.isNullOrBlank()) {
@@ -313,38 +323,38 @@ fun DownloadsScreen(nav: NavController) {
                                         UiCache.downloadsOffset = listState.firstVisibleItemScrollOffset
                                         r.repo?.let { UiCache.repoTab[it] = if (!r.release.isNullOrBlank()) 5 else 1; nav.navigate("repo/$it") }
                                     }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                        Icon(Icons.Filled.OpenInNew, null, Modifier.size(14.dp)); Text("定位仓库", fontSize = 11.sp)
+                                        Icon(Icons.Filled.OpenInNew, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_c759f298c7), fontSize = 11.sp)
                                     }
                                 }
                                 TextButton({ copy(r.url) }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                    Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp)); Text("复制链接", fontSize = 11.sp)
+                                    Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_879058ce06), fontSize = 11.sp)
                                 }
                                 TextButton({
                                     // 先记目标再启动，避免状态先出现、pendingScroll 后赋值而错过定位。
                                     startAndLocate(r.name) {
                                         Downloader.retryDownload(ctx, r, onDone = { })
                                     }
-                                    Toast.makeText(ctx, "已开始重新下载，正在定位到这条进度", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(ctx, Res.t(R.string.csv_6c9bb9b3b0), Toast.LENGTH_SHORT).show()
                                 }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                    Icon(Icons.Filled.Download, null, Modifier.size(14.dp)); Text("重新下载", fontSize = 11.sp)
+                                    Icon(Icons.Filled.Download, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_754569beed), fontSize = 11.sp)
                                 }
                             }
                             FlowRow(Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 TextButton({
                                     Downloader.removeRecord(ctx, r.id, false)
-                                    Toast.makeText(ctx, "已删除记录（本地文件保留）", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(ctx, Res.t(R.string.csv_f3b07ee4c7), Toast.LENGTH_SHORT).show()
                                 }, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                                    Text("删除记录", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(Res.t(R.string.csv_a790208caf), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 TextButton({
                                     val ok = Downloader.removeRecord(ctx, r.id, true)
                                     Toast.makeText(ctx,
-                                        if (ok) "已删除记录、本地缓存和系统下载文件" else "记录已删除，但本地文件没找到或删不掉",
+                                        if (ok) Res.t(R.string.csv_370888fb8e) else Res.t(R.string.csv_5672958735),
                                         Toast.LENGTH_SHORT).show()
                                 }, contentPadding = PaddingValues(horizontal = 8.dp)) {
                                     Icon(Icons.Filled.Delete, null, Modifier.size(14.dp), tint = GH.red)
-                                    Text("连文件删除", fontSize = 11.sp, color = GH.red)
+                                    Text(Res.t(R.string.csv_d74f76a1db), fontSize = 11.sp, color = GH.red)
                                 }
                             }
                         }

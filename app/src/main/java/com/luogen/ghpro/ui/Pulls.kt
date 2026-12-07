@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.google.gson.JsonObject
+import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Comment
@@ -117,13 +119,13 @@ fun PullListTab(nav: NavController, owner: String, name: String) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilterChip(selected = state == "open", onClick = {
                     if (state != "open") { state = "open"; UiCache.pullFilter[repoKey] = "open"; UiCache.pullIndex[repoKey] = 0; UiCache.pullOffset[repoKey] = 0; scope.launch { listState.scrollToItem(0) } }
-                }, label = { Text("打开中", fontSize = 12.sp) })
+                }, label = { Text(stringResource(R.string.filter_open), fontSize = 12.sp) })
                 FilterChip(selected = state == "closed", onClick = {
                     if (state != "closed") { state = "closed"; UiCache.pullFilter[repoKey] = "closed"; UiCache.pullIndex[repoKey] = 0; UiCache.pullOffset[repoKey] = 0; scope.launch { listState.scrollToItem(0) } }
-                }, label = { Text("已关闭", fontSize = 12.sp) })
+                }, label = { Text(stringResource(R.string.filter_closed), fontSize = 12.sp) })
                 FilterChip(selected = state == "all", onClick = {
                     if (state != "all") { state = "all"; UiCache.pullFilter[repoKey] = "all"; UiCache.pullIndex[repoKey] = 0; UiCache.pullOffset[repoKey] = 0; scope.launch { listState.scrollToItem(0) } }
-                }, label = { Text("全部", fontSize = 12.sp) })
+                }, label = { Text(stringResource(R.string.common_all), fontSize = 12.sp) })
             }
             Spacer(Modifier.width(8.dp))
             // 固定高度、单行不换字：不会再把整行撑成两行高，也不会把“新建 PR”挤成竖排
@@ -134,13 +136,13 @@ fun PullListTab(nav: NavController, owner: String, name: String) {
             ) {
                 Icon(Icons.Filled.Add, null, Modifier.size(15.dp))
                 Spacer(Modifier.width(3.dp))
-                Text("新建 PR", fontSize = 11.sp, maxLines = 1, softWrap = false)
+                Text(Res.t(R.string.csv_a5d8df21b5), fontSize = 11.sp, maxLines = 1, softWrap = false)
             }
         }
         when {
             loading && list.isEmpty() -> LoadingBox()
             error != null -> ErrorBox(error) { scope.launch { load(1, true) } }
-            list.isEmpty() -> EmptyBox("没有拉取请求")
+            list.isEmpty() -> EmptyBox(Res.t(R.string.csv_ad02e196f3))
             else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                 items(list, key = { it.id }) { pr ->
                     Column(Modifier.fillMaxWidth().clickable { nav.navigate("pr/$owner/$name/${pr.number}") }.padding(14.dp)) {
@@ -154,13 +156,13 @@ fun PullListTab(nav: NavController, owner: String, name: String) {
                         Text("#${pr.number} · ${pr.user?.login} · ${timeAgo(pr.created_at)}",
                             fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(3.dp))
-                        Text("${pr.head?.ref} → ${pr.base?.ref}  ·  +${pr.additions} −${pr.deletions}  ·  ${pr.changed_files} 个文件",
+                        Text(Res.t(R.string.dyn_e8bf69c52c, pr.head?.ref, pr.base?.ref, pr.additions, pr.deletions, pr.changed_files),
                             fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Divider1()
                 }
                 if (hasNext) item {
-                    TextButton(onClick = { scope.launch { load(page + 1, false) } }, modifier = Modifier.fillMaxWidth()) { Text("加载更多", fontSize = 12.sp) }
+                    TextButton(onClick = { scope.launch { load(page + 1, false) } }, modifier = Modifier.fillMaxWidth()) { Text(Res.t(R.string.csv_7728154995), fontSize = 12.sp) }
                 }
             }
         }
@@ -218,12 +220,12 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
             TopAppBar(
                 title = {
                     Column(Modifier.clickable { nav.navigate("repo/$owner/$name") }) {
-                        Text("拉取请求 #$number", fontSize = 15.sp, maxLines = 1, softWrap = false)
+                        Text(Res.t(R.string.dyn_3b705f3b75, number), fontSize = 15.sp, maxLines = 1, softWrap = false)
                         Text("$owner/$name", fontSize = 10.sp, color = GH.blue, maxLines = 1,
                             softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
@@ -245,11 +247,11 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                             StateChip(pr!!.state, conclusion = if (pr!!.merged == true) "merged" else null)
                             Spacer(Modifier.width(8.dp))
                             Text("${pr!!.user?.login} · ${timeAgo(pr!!.created_at)}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (pr!!.draft) { Spacer(Modifier.width(5.dp)); TinyTag("草稿", GH.yellow) }
+                            if (pr!!.draft) { Spacer(Modifier.width(5.dp)); TinyTag(Res.t(R.string.csv_22b4334f91), GH.yellow) }
                         }
                         val waiting = pr!!.requested_reviewers.orEmpty().map { it.login ?: "" }.filter { it.isNotBlank() }
                         if (waiting.isNotEmpty()) {
-                            Text("待审查：${waiting.joinToString("、")}", fontSize = 10.sp, color = GH.blue)
+                            Text(Res.t(R.string.pulls_review_waiting, waiting.joinToString("、")), fontSize = 10.sp, color = GH.blue)
                         }
                         Spacer(Modifier.height(6.dp))
                         Text("${pr!!.head?.ref} → ${pr!!.base?.ref}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -258,47 +260,47 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             if (pr!!.state == "open") {
-                                if (canPush) listOf("merge" to "合并", "squash" to "压缩", "rebase" to "变基").forEach { (k, v) ->
+                                if (canPush) listOf("merge" to Res.t(R.string.csv_bd81577a6f), "squash" to Res.t(R.string.csv_6612548ad8), "rebase" to Res.t(R.string.csv_55e86627db)).forEach { (k, v) ->
                                     FilterChip(selected = mergeMethod == k, onClick = { mergeMethod = k },
                                         label = { Text(v, fontSize = 10.sp) })
                                 }
                                 if (canPush) Button(enabled = !busy, onClick = {
                                     scope.launch {
                                         busy = true
-                                        try { Api.mergePr(owner, name, number, null, mergeMethod); snackbar.showSnackbar("已合并"); load() }
-                                        catch (e: Exception) { snackbar.showSnackbar("合并失败：${e.message}") }
+                                        try { Api.mergePr(owner, name, number, null, mergeMethod); snackbar.showSnackbar(Res.t(R.string.csv_1b613d3159)); load() }
+                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_9801645a51, e.message)) }
                                         busy = false
                                     }
-                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Icon(Icons.Filled.CallMerge, null, Modifier.size(16.dp)); Text("合并", fontSize = 12.sp) }
+                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Icon(Icons.Filled.CallMerge, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_bd81577a6f), fontSize = 12.sp) }
                                 if (canClosePr) OutlinedButton(enabled = !busy, onClick = {
                                     scope.launch {
                                         busy = true
-                                        try { Api.closePr(owner, name, number); snackbar.showSnackbar("已关闭"); load() }
-                                        catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                        try { Api.closePr(owner, name, number); snackbar.showSnackbar(Res.t(R.string.csv_9c58505de3)); load() }
+                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                         busy = false
                                     }
-                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text("关闭", fontSize = 12.sp) }
+                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_b15d91274e), fontSize = 12.sp) }
                                 OutlinedButton(onClick = {
                                     scope.launch {
-                                        try { Api.prReview(owner, name, number, "APPROVE", "LGTM"); snackbar.showSnackbar("已批准") }
-                                        catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                        try { Api.prReview(owner, name, number, "APPROVE", "LGTM"); snackbar.showSnackbar(Res.t(R.string.csv_337737f5ae)) }
+                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                     }
-                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text("批准", fontSize = 12.sp) }
+                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_7a712b9a45), fontSize = 12.sp) }
                                 OutlinedButton(onClick = { reviewerDialog = true },
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text("请求审查", fontSize = 12.sp) }
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_2d1d2eced9), fontSize = 12.sp) }
                             } else {
                                 if (canClosePr) OutlinedButton(onClick = {
                                     scope.launch { runCatching { Api.reopenPr(owner, name, number) }; load() }
-                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text("重新打开", fontSize = 12.sp) }
+                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_72db77a071), fontSize = 12.sp) }
                             }
                         }
                     }
                     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-                        TranslateBlock(pr!!.body ?: "（无描述）",
+                        TranslateBlock(pr!!.body ?: Res.t(R.string.csv_d496aef938),
                             style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, lineHeight = 19.sp),
                             auto = Cfg.translateAuto)
                         Spacer(Modifier.height(12.dp))
-                        Text("改动文件（${files.size}）· +${pr!!.additions} −${pr!!.deletions}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Res.t(R.string.dyn_cd1eadf97e, files.size, pr!!.additions, pr!!.deletions), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(6.dp))
                         files.forEach { f ->
                             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
@@ -318,7 +320,7 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                         }
                         if (reviews.isNotEmpty()) {
                             Spacer(Modifier.height(12.dp))
-                            Text("审查（${reviews.size}）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(Res.t(R.string.dyn_1c1f24d8dd, reviews.size), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             reviews.forEach { r ->
                                 val u = r.getAsJsonObject("user")?.get("login")?.asString ?: "reviewer"
                                 val state = r.get("state")?.asString ?: ""
@@ -334,7 +336,7 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        Text("评论（${comments.size}）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Res.t(R.string.dyn_07896f8239, comments.size), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         comments.forEach { c ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
                                 Avatar(c.user?.avatar_url, 24)
@@ -349,16 +351,16 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                         OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth()
                             .bringIntoViewRequester(commentBring)
                             .onFocusChanged { if (it.isFocused) scope.launch { runCatching { commentBring.bringIntoView() } } },
-                            label = { Text("写评论…") }, minLines = 2)
+                            label = { Text(Res.t(R.string.csv_d778db2bb6)) }, minLines = 2)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(enabled = text.isNotBlank(), onClick = {
                                 scope.launch {
                                     try {
                                         Api.addComment(owner, name, number, text)
-                                        text = ""; load(); snackbar.showSnackbar("已发送")
-                                    } catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                        text = ""; load(); snackbar.showSnackbar(Res.t(R.string.csv_93d159228b))
+                                    } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                 }
-                            }) { Icon(Icons.Filled.Send, null, Modifier.size(16.dp)); Text("发送") }
+                            }) { Icon(Icons.Filled.Send, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_1535fcfa4c)) }
                         }
                         Spacer(Modifier.height(24.dp))
                     }
@@ -372,10 +374,10 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
         var busy by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { if (!busy) reviewerDialog = false },
-            title = { Text("请求审查", fontSize = 15.sp) },
+            title = { Text(Res.t(R.string.csv_2d1d2eced9), fontSize = 15.sp) },
             text = {
                 Column {
-                    Text("输入 GitHub 用户名（可多个，用逗号分隔）", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Res.t(R.string.csv_51f5364ce8), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(login, { login = it }, label = { Text("reviewer") }, singleLine = true)
                 }
             },
@@ -386,14 +388,14 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                         try {
                             Api.requestReviewers(owner, name, number, login.split(',', '，').map { it.trim() })
                             reviewerDialog = false
-                            snackbar.showSnackbar("已发送审查请求")
+                            snackbar.showSnackbar(Res.t(R.string.csv_82bd6a9dee))
                             load()
-                        } catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                         finally { busy = false }
                     }
-                }) { Text(if (busy) "发送中…" else "发送请求") }
+                }) { Text(if (busy) Res.t(R.string.csv_0881570719) else Res.t(R.string.csv_4f02d2efe0)) }
             },
-            dismissButton = { TextButton({ if (!busy) reviewerDialog = false }) { Text("取消") } }
+            dismissButton = { TextButton({ if (!busy) reviewerDialog = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 }
@@ -425,21 +427,21 @@ fun CreatePrDialog(owner: String, name: String, onDismiss: () -> Unit, onCreated
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("新建 Pull Request", fontSize = 15.sp) },
+        title = { Text(Res.t(R.string.csv_76ee3d7e23), fontSize = 15.sp) },
         text = {
             Column(Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState())) {
-                Text("把你的分支提交给 $owner/$name，作者可以审核并合并。", fontSize = 11.sp,
+                Text(Res.t(R.string.dyn_bc6d47c258, owner, name), fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = !useFork, onClick = { useFork = false }, label = { Text("当前仓库分支", fontSize = 10.sp) })
+                    FilterChip(selected = !useFork, onClick = { useFork = false }, label = { Text(Res.t(R.string.csv_539e02efe7), fontSize = 10.sp) })
                     if (login != null && login != owner) {
-                        FilterChip(selected = useFork, onClick = { useFork = true }, label = { Text("我的复刻 @$login", fontSize = 10.sp) })
+                        FilterChip(selected = useFork, onClick = { useFork = true }, label = { Text(Res.t(R.string.dyn_bbd4af377d, login), fontSize = 10.sp) })
                     }
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(base, { base = it.trim() }, Modifier.fillMaxWidth(),
-                    label = { Text("目标分支 base（合并到）") }, singleLine = true)
+                    label = { Text(Res.t(R.string.csv_b9132435c8)) }, singleLine = true)
                 if (baseBranches.isNotEmpty()) {
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
                         baseBranches.take(12).forEach { b ->
@@ -450,7 +452,7 @@ fun CreatePrDialog(owner: String, name: String, onDismiss: () -> Unit, onCreated
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedTextField(headBranch, { headBranch = it.trim() }, Modifier.fillMaxWidth(),
-                    label = { Text(if (useFork) "来源分支 head（@$headOwner 的分支）" else "来源分支 head") }, singleLine = true)
+                    label = { Text(if (useFork) Res.t(R.string.dyn_1afca9fe4d, headOwner) else Res.t(R.string.csv_917b6e69bb)) }, singleLine = true)
                 if (headBranches.isNotEmpty()) {
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
                         headBranches.take(12).forEach { b ->
@@ -459,16 +461,16 @@ fun CreatePrDialog(owner: String, name: String, onDismiss: () -> Unit, onCreated
                         }
                     }
                 }
-                if (useFork) Text("跨复刻提交时，GitHub 实际发送 head=@$headOwner:$headBranch；分支必须先推到你的复刻仓库。",
+                if (useFork) Text(Res.t(R.string.dyn_8012a2d714, headOwner, headBranch),
                     fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(),
-                    label = { Text("标题") }, singleLine = true)
+                    label = { Text(Res.t(R.string.csv_32c65d8d74)) }, singleLine = true)
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(),
-                    label = { Text("说明（可选）") }, minLines = 3, maxLines = 8)
+                    label = { Text(Res.t(R.string.csv_87bd675f4b)) }, minLines = 3, maxLines = 8)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("创建为草稿", fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Text(Res.t(R.string.csv_25dff498e3), fontSize = 12.sp, modifier = Modifier.weight(1f))
                     Switch(checked = draft, onCheckedChange = { draft = it })
                 }
                 error?.let { Text(it, fontSize = 11.sp, color = GH.red) }
@@ -483,12 +485,12 @@ fun CreatePrDialog(owner: String, name: String, onDismiss: () -> Unit, onCreated
                         val pr = Api.createPull(owner, name, title.trim(), head, base.trim(), body.trim(), draft)
                         onCreated(pr)
                     } catch (e: Exception) {
-                        error = "创建失败：${e.message}"
+                        error = Res.t(R.string.dyn_d832132e6d, e.message)
                     }
                     busy = false
                 }
-            }) { Text(if (busy) "提交中…" else "提交合并请求", fontSize = 12.sp) }
+            }) { Text(if (busy) Res.t(R.string.csv_93134eeefe) else Res.t(R.string.csv_30509e2233), fontSize = 12.sp) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text("取消") } }
+        dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text(Res.t(R.string.csv_625fb26b4b)) } }
     )
 }

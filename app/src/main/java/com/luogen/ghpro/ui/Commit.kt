@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -53,7 +55,7 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
 
     fun copy(text: String, tip: String) {
         val cm = ctx.getSystemService(ClipboardManager::class.java)
-        cm?.setPrimaryClip(ClipData.newPlainText("复制", text))
+        cm?.setPrimaryClip(ClipData.newPlainText(Res.t(R.string.csv_79d3abe929), text))
         Toast.makeText(ctx, tip, Toast.LENGTH_SHORT).show()
     }
 
@@ -64,18 +66,18 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
             TopAppBar(
                 title = {
                     Column(Modifier.clickable { nav.navigate("repo/$owner/$name") }) {
-                        Text("提交 ${sha.take(7)}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Res.t(R.string.dyn_05285f795f, sha.take(7)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("$owner/$name", fontSize = 11.sp, color = GH.blue)
                             Spacer(Modifier.width(4.dp))
-                            Text("查看仓库 ›", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(Res.t(R.string.csv_7d3d28b5ff), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
-                    IconButton({ copy(sha, "已复制提交 SHA") }) { Icon(Icons.Filled.ContentCopy, "复制 SHA") }
-                    IconButton({ openUrl(ctx, c?.html_url) }) { Icon(Icons.Filled.OpenInNew, "浏览器打开") }
+                    IconButton({ copy(sha, Res.t(R.string.csv_f19234f10b)) }) { Icon(Icons.Filled.ContentCopy, Res.t(R.string.csv_ac51a4154c)) }
+                    IconButton({ openUrl(ctx, c?.html_url) }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_7caef7e098)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
@@ -84,13 +86,13 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
         when {
             loading -> LoadingBox()
             error != null -> ErrorBox(error) { scope.launch { load() } }
-            c == null -> EmptyBox("找不到这个提交")
+            c == null -> EmptyBox(Res.t(R.string.csv_eb39f6e3c5))
             else -> {
                 val cm = c!!
                 LazyColumn(Modifier.fillMaxSize().padding(pad)) {
                     item {
                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(14.dp)) {
-                            MdText(cm.commit?.message ?: "(无提交说明)", baseSize = 14)
+                            MdText(cm.commit?.message ?: Res.t(R.string.csv_951a339c52), baseSize = 14)
                             Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Avatar(cm.author?.avatar_url, 28)
@@ -108,7 +110,7 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
                         Divider1()
                     }
                     item {
-                        Text("改动文件（${cm.files?.size ?: 0}）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        Text(Res.t(R.string.dyn_0156e5a911, cm.files?.size ?: 0), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(14.dp, 10.dp))
                     }
                     items(cm.files ?: emptyList(), key = { it.filename }) { f ->
@@ -118,7 +120,7 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
                                 Text("+${f.additions}", fontSize = 10.sp, color = GH.green)
                                 Spacer(Modifier.width(5.dp))
                                 Text("-${f.deletions}", fontSize = 10.sp, color = GH.red)
-                                IconButton({ copy(f.raw_url ?: "", "已复制文件链接") }, modifier = Modifier.size(28.dp)) {
+                                IconButton({ copy(f.raw_url ?: "", Res.t(R.string.csv_b0ae0a07c1)) }, modifier = Modifier.size(28.dp)) {
                                     Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
@@ -134,7 +136,7 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
                                         lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurface)
                                 }
                             } else {
-                                Text("（二进制文件或无文本差异）", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(Res.t(R.string.csv_42464c3fe0), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         Divider1()

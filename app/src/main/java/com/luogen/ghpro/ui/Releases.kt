@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.net.Uri
@@ -143,7 +145,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
 
     fun copy(text: String, tip: String) {
         val cm = ctx.getSystemService(ClipboardManager::class.java)
-        cm?.setPrimaryClip(ClipData.newPlainText("复制", text))
+        cm?.setPrimaryClip(ClipData.newPlainText(Res.t(R.string.csv_79d3abe929), text))
         Toast.makeText(ctx, tip, Toast.LENGTH_SHORT).show()
     }
 
@@ -165,7 +167,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                 assetName = n
                 ctx.contentResolver.openInputStream(uri)?.use { input -> f.outputStream().use { input.copyTo(it) } }
                 assetTotal = f.length()
-                snackbar.showSnackbar("正在上传 $n …")
+                snackbar.showSnackbar(Res.t(R.string.dyn_df978d330f, n))
                 val ret = Api.uploadReleaseAsset(owner, name, rel.id, f, n) { sent, total ->
                     assetSent = sent; assetTotal = total
                     assetPct = if (total > 0) ((sent * 100) / total).toInt() else 0
@@ -179,11 +181,11 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                     if (r.id == rel.id) r.copy(assets = (r.assets ?: emptyList()) + Asset(id = id, name = n, size = sz, download_count = 0, browser_download_url = url)) else r
                 }
                 expanded = rel.id
-                snackbar.showSnackbar("已上传 $n")
-                Toast.makeText(ctx, "附件 $n 上传成功", Toast.LENGTH_SHORT).show()
+                snackbar.showSnackbar(Res.t(R.string.dyn_a7f8efe10b, n))
+                Toast.makeText(ctx, Res.t(R.string.dyn_e263964136, n), Toast.LENGTH_SHORT).show()
                 load(1, true, silent = true)
             } catch (e: Exception) {
-                snackbar.showSnackbar("上传失败：${e.message}")
+                snackbar.showSnackbar(Res.t(R.string.dyn_74cb342c92, e.message))
             } finally {
                 assetUploading = false
                 assetBarVisible = false
@@ -194,9 +196,9 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("发行版（${list.size}）", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(Res.t(R.string.dyn_98f5a3e1c5, list.size), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 TextButton(onClick = { showCreate = true }) {
-                    Icon(Icons.Filled.Add, null, Modifier.size(16.dp)); Text("新建发行版", fontSize = 12.sp)
+                    Icon(Icons.Filled.Add, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_90dd876e1b), fontSize = 12.sp)
                 }
             }
             if (assetUploading && assetBarVisible) {
@@ -204,14 +206,14 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                     modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("正在上传附件 ${assetName.ifBlank { "…" }}", fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(Res.t(R.string.release_uploading_asset, assetName.ifBlank { "…" }), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             LinearProgressIndicator(progress = { assetPct / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 3.dp))
                             Text(if (assetTotal > 0)
                                 "$assetPct% · ${humanSize(assetSent)} / ${humanSize(assetTotal)}"
-                            else "正在准备…", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            else Res.t(R.string.csv_3fceda21d4), fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        TextButton(onClick = { assetBarVisible = false; Toast.makeText(ctx, "进度已隐藏，上传仍在继续", Toast.LENGTH_SHORT).show() }) {
-                            Text("隐藏", fontSize = 11.sp)
+                        TextButton(onClick = { assetBarVisible = false; Toast.makeText(ctx, Res.t(R.string.csv_948677f437), Toast.LENGTH_SHORT).show() }) {
+                            Text(Res.t(R.string.csv_dce5379cb9), fontSize = 11.sp)
                         }
                     }
                 }
@@ -219,7 +221,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
             when {
                 loading && list.isEmpty() -> LoadingBox()
                 error != null && list.isEmpty() -> ErrorBox(error) { scope.launch { load(1, true) } }
-                list.isEmpty() -> EmptyBox("还没有发行版")
+                list.isEmpty() -> EmptyBox(Res.t(R.string.csv_fae576d3df))
                 else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     items(list, key = { it.id }) { rel ->
                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
@@ -229,15 +231,15 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(rel.name?.takeIf { it.isNotBlank() } ?: rel.tag_name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        if (rel.prerelease) { Spacer(Modifier.width(5.dp)); TinyTag("预发行", GH.purple) }
-                                        if (rel.draft) { Spacer(Modifier.width(5.dp)); TinyTag("草稿", GH.yellow) }
+                                        if (rel.prerelease) { Spacer(Modifier.width(5.dp)); TinyTag(Res.t(R.string.csv_1429c6f95b), GH.purple) }
+                                        if (rel.draft) { Spacer(Modifier.width(5.dp)); TinyTag(Res.t(R.string.csv_22b4334f91), GH.yellow) }
                                     }
                                     Spacer(Modifier.height(3.dp))
-                                    Text("${rel.tag_name} · ${timeAgo(rel.published_at ?: rel.created_at)} · ${rel.assets?.size ?: 0} 个文件 · ${rel.author?.login ?: ""}",
+                                    Text(Res.t(R.string.release_meta, rel.tag_name, timeAgo(rel.published_at ?: rel.created_at), rel.assets?.size ?: 0, rel.author?.login ?: ""),
                                         fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                IconButton({ copy(rel.html_url ?: "", "已复制发行版链接") }) {
-                                    Icon(Icons.Filled.ContentCopy, "复制链接", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                IconButton({ copy(rel.html_url ?: "", Res.t(R.string.csv_3095ed574c)) }) {
+                                    Icon(Icons.Filled.ContentCopy, Res.t(R.string.csv_879058ce06), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Icon(if (expanded == rel.id) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
@@ -260,7 +262,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                     )
                                 } else {
                                     Spacer(Modifier.height(6.dp))
-                                    Text("这个发行版没有填写说明", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(Res.t(R.string.csv_04e7ab009a), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 // 下载进度统一只显示在仓库头部 ActiveDownloadStrip。
@@ -274,29 +276,29 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                                 AssetTypeTag(a.name)
                                                 Spacer(Modifier.width(6.dp))
                                             }
-                                            Text(a.name.ifBlank { "未命名文件" }, fontSize = 12.sp, lineHeight = 16.sp,
+                                            Text(a.name.ifBlank { Res.t(R.string.csv_df5cbefc84) }, fontSize = 12.sp, lineHeight = 16.sp,
                                                 modifier = Modifier.weight(1f))
                                         }
                                         Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Text("${humanSize(a.size)} · GitHub 累计下载 ${a.download_count} 次",
+                                            Text(Res.t(R.string.dyn_6ff9b4326a, humanSize(a.size), a.download_count),
                                                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                             if (a.name in downloadedNames) {
-                                                TinyTag("已下载", GH.green)
+                                                TinyTag(Res.t(R.string.csv_9719fec8fe), GH.green)
                                                 Spacer(Modifier.width(2.dp))
                                             }
-                                            IconButton({ copy(a.browser_download_url ?: "", "已复制下载链接") }) {
+                                            IconButton({ copy(a.browser_download_url ?: "", Res.t(R.string.csv_c6c1f1ff15)) }) {
                                                 Icon(Icons.Filled.ContentCopy, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
                                             IconButton(onClick = {
                                                 val url = a.browser_download_url ?: return@IconButton
-                                                Toast.makeText(ctx, "开始下载 ${a.name}…", Toast.LENGTH_SHORT).show()
-                                                Downloader.startDownload(ctx, url, a.name, source = "发行版附件",
+                                                Toast.makeText(ctx, Res.t(R.string.dyn_99021a48c0, a.name), Toast.LENGTH_SHORT).show()
+                                                Downloader.startDownload(ctx, url, a.name, source = Res.t(R.string.csv_952b99cf2e),
                                                     repo = "$owner/$name", release = rel.tag_name,
                                                     expectedSize = a.size,
                                                     onDone = { /* 完成提示统一由白色系统通知 + 行内 100% 展示，不再弹黑色 Toast */ }, 
                                                     onError = { m ->
-                                                        Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show()
+                                                        Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show()
                                                     })
                                             }) { Icon(Icons.Filled.Download, null, Modifier.size(18.dp), tint = GH.blue) }
                                             if (repo.permissions?.push == true) {
@@ -305,9 +307,9 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                                         try {
                                                             Api.deleteAsset(owner, name, a.id)
                                                             list = list.map { r -> if (r.id == rel.id) r.copy(assets = r.assets?.filter { it.id != a.id }) else r }
-                                                            snackbar.showSnackbar("已删除附件")
+                                                            snackbar.showSnackbar(Res.t(R.string.csv_bb48d7f6bd))
                                                             load(1, true, silent = true)
-                                                        } catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                                     }
                                                 }) { Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red) }
                                             }
@@ -319,24 +321,24 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(enabled = !assetUploading, onClick = { uploadTargetId = rel.id; picker.launch("*/*") }) {
-                                        Icon(Icons.Filled.Upload, null, Modifier.size(15.dp)); Text("上传附件", fontSize = 11.sp)
+                                        Icon(Icons.Filled.Upload, null, Modifier.size(15.dp)); Text(Res.t(R.string.csv_0063c51e22), fontSize = 11.sp)
                                     }
-                                    OutlinedButton(onClick = { copy(rel.html_url ?: "", "已复制发行版链接") }) {
-                                        Icon(Icons.Filled.ContentCopy, null, Modifier.size(15.dp)); Text("复制链接", fontSize = 11.sp)
+                                    OutlinedButton(onClick = { copy(rel.html_url ?: "", Res.t(R.string.csv_3095ed574c)) }) {
+                                        Icon(Icons.Filled.ContentCopy, null, Modifier.size(15.dp)); Text(Res.t(R.string.csv_879058ce06), fontSize = 11.sp)
                                     }
-                                    OutlinedButton(onClick = { openUrl(ctx, rel.html_url) }) { Text("浏览器", fontSize = 11.sp) }
+                                    OutlinedButton(onClick = { openUrl(ctx, rel.html_url) }) { Text(Res.t(R.string.csv_912302cb02), fontSize = 11.sp) }
                                     if (repo.permissions?.push == true) {
-                                        OutlinedButton(onClick = { editTarget = rel }) { Text("编辑发行版", fontSize = 11.sp) }
+                                        OutlinedButton(onClick = { editTarget = rel }) { Text(Res.t(R.string.csv_a5354f9c6c), fontSize = 11.sp) }
                                         OutlinedButton(onClick = {
                                             scope.launch {
                                                 try {
                                                     Api.deleteRelease(owner, name, rel.id)
                                                     list = list.filter { it.id != rel.id }
-                                                    snackbar.showSnackbar("已删除发行版")
+                                                    snackbar.showSnackbar(Res.t(R.string.csv_bdb17e1e40))
                                                     load(1, true, silent = true)
-                                                } catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                                } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                             }
-                                        }) { Text("删除发行版", fontSize = 11.sp, color = GH.red) }
+                                        }) { Text(Res.t(R.string.csv_64907b4688), fontSize = 11.sp, color = GH.red) }
                                     }
                                 }
                             }
@@ -344,7 +346,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                         Divider1()
                     }
                     if (hasNext) item {
-                        TextButton(onClick = { scope.launch { load(page + 1, false) } }, modifier = Modifier.fillMaxWidth()) { Text("加载更多", fontSize = 12.sp) }
+                        TextButton(onClick = { scope.launch { load(page + 1, false) } }, modifier = Modifier.fillMaxWidth()) { Text(Res.t(R.string.csv_7728154995), fontSize = 12.sp) }
                     }
                 }
             }
@@ -361,18 +363,18 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
         var busy by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { if (!busy) showCreate = false },
-            title = { Text("新建发行版") },
+            title = { Text(Res.t(R.string.csv_90dd876e1b)) },
             text = {
                 Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                    OutlinedTextField(tag, { tag = it }, label = { Text("标签（如 v1.0.0）") }, singleLine = true)
+                    OutlinedTextField(tag, { tag = it }, label = { Text(Res.t(R.string.csv_8e293d430c)) }, singleLine = true)
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(rname, { rname = it }, label = { Text("标题") }, singleLine = true)
+                    OutlinedTextField(rname, { rname = it }, label = { Text(Res.t(R.string.csv_32c65d8d74)) }, singleLine = true)
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(body, { body = it }, label = { Text("说明（支持 Markdown）") }, minLines = 4)
+                    OutlinedTextField(body, { body = it }, label = { Text(Res.t(R.string.csv_c5acebf21e)) }, minLines = 4)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(draft, { draft = it }); Text("草稿", fontSize = 12.sp)
+                        Checkbox(draft, { draft = it }); Text(Res.t(R.string.csv_22b4334f91), fontSize = 12.sp)
                         Spacer(Modifier.width(8.dp))
-                        Checkbox(pre, { pre = it }); Text("预发行", fontSize = 12.sp)
+                        Checkbox(pre, { pre = it }); Text(Res.t(R.string.csv_1429c6f95b), fontSize = 12.sp)
                     }
                 }
             },
@@ -387,17 +389,17 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                             list = listOf(created) + list.filter { it.id != created.id }
                             expanded = created.id
                             showCreate = false
-                            Toast.makeText(ctx, "发行版 ${created.tag_name} 已创建", Toast.LENGTH_SHORT).show()
-                            snackbar.showSnackbar("发行版已创建")
+                            Toast.makeText(ctx, Res.t(R.string.dyn_6068892c88, created.tag_name), Toast.LENGTH_SHORT).show()
+                            snackbar.showSnackbar(Res.t(R.string.csv_4b130c3195))
                             Bus.poke()
                             load(1, true, silent = true)
                         } catch (e: Exception) {
-                            snackbar.showSnackbar("创建失败：${e.message}")
+                            snackbar.showSnackbar(Res.t(R.string.dyn_d832132e6d, e.message))
                         } finally { busy = false }
                     }
-                }) { Text(if (busy) "创建中…" else "创建") }
+                }) { Text(if (busy) Res.t(R.string.csv_d156b373ad) else Res.t(R.string.csv_d9ac9228e8)) }
             },
-            dismissButton = { TextButton({ if (!busy) showCreate = false }) { Text("取消") } }
+            dismissButton = { TextButton({ if (!busy) showCreate = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 
@@ -409,16 +411,16 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
         var ebusy by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { if (!ebusy) editTarget = null },
-            title = { Text("编辑发行版", fontSize = 15.sp) },
+            title = { Text(Res.t(R.string.csv_a5354f9c6c), fontSize = 15.sp) },
             text = {
                 Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                    OutlinedTextField(ename, { ename = it }, label = { Text("标题") }, singleLine = true)
+                    OutlinedTextField(ename, { ename = it }, label = { Text(Res.t(R.string.csv_32c65d8d74)) }, singleLine = true)
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(ebody, { ebody = it }, label = { Text("说明（Markdown）") }, minLines = 5)
+                    OutlinedTextField(ebody, { ebody = it }, label = { Text(Res.t(R.string.csv_fa6362d9b2)) }, minLines = 5)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(edraft, { edraft = it }); Text("草稿", fontSize = 12.sp)
+                        Checkbox(edraft, { edraft = it }); Text(Res.t(R.string.csv_22b4334f91), fontSize = 12.sp)
                         Spacer(Modifier.width(8.dp))
-                        Checkbox(epre, { epre = it }); Text("预发行", fontSize = 12.sp)
+                        Checkbox(epre, { epre = it }); Text(Res.t(R.string.csv_1429c6f95b), fontSize = 12.sp)
                     }
                 }
             },
@@ -433,13 +435,13 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                             list = list.map { if (it.id == rel.id) updated else it }
                             UiCache.repoReleases[cacheKey] = list
                             editTarget = null
-                            Toast.makeText(ctx, "发行版已更新", Toast.LENGTH_SHORT).show()
-                        } catch (e: Exception) { snackbar.showSnackbar("保存失败：${e.message}") }
+                            Toast.makeText(ctx, Res.t(R.string.csv_70b516446c), Toast.LENGTH_SHORT).show()
+                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_a1820dd95c, e.message)) }
                         finally { ebusy = false }
                     }
-                }) { Text(if (ebusy) "保存中…" else "保存") }
+                }) { Text(if (ebusy) Res.t(R.string.csv_9b5d32d18c) else Res.t(R.string.csv_be5fbbe34c)) }
             },
-            dismissButton = { TextButton({ if (!ebusy) editTarget = null }) { Text("取消") } }
+            dismissButton = { TextButton({ if (!ebusy) editTarget = null }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 

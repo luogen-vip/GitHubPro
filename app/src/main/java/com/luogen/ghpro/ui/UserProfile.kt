@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,7 +32,6 @@ import androidx.navigation.NavController
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
-import com.luogen.ghpro.data.Repo
 import com.luogen.ghpro.data.User
 import com.luogen.ghpro.data.UserStatus
 import kotlinx.coroutines.async
@@ -146,12 +147,12 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
         topBar = {
             TopAppBar(
                 title = { Text(login, fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton({ showProfileDetail = true }, enabled = u != null) {
-                        Icon(Icons.Filled.Info, "完整资料")
+                        Icon(Icons.Filled.Info, Res.t(R.string.csv_d96ae29bc4))
                     }
-                    IconButton({ openUrl(ctx, u?.html_url) }) { Icon(Icons.Filled.OpenInNew, "浏览器") }
+                    IconButton({ openUrl(ctx, u?.html_url) }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_912302cb02)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
@@ -202,7 +203,7 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                         UiCache.setFollow(login, target)
                                         if (target) u?.let { UiCache.userFollowSnap[login] = it }
                                         u = u?.copy(followers = (u!!.followers + if (target) 1 else -1).coerceAtLeast(0))
-                                        Toast.makeText(ctx, if (target) "已关注" else "已取消关注", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(ctx, if (target) Res.t(R.string.csv_f4f38064f7) else Res.t(R.string.csv_82005836e8), Toast.LENGTH_SHORT).show()
                                         ++followSeq
                                         if (followJob?.isActive == true) {
                                             // 有请求在飞：点击已经立刻改了按钮/数字，这里只标记“回来后再同步最新状态”。
@@ -244,37 +245,37 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                                         following = !sent
                                                         UiCache.setFollow(login, !sent)
                                                         u = u?.copy(followers = (u!!.followers + if (!sent) 1 else -1).coerceAtLeast(0))
-                                                        Toast.makeText(ctx, "操作失败：${e.message}", Toast.LENGTH_SHORT).show()
+                                                        Toast.makeText(ctx, Res.t(R.string.dyn_83acaecf63, e.message), Toast.LENGTH_SHORT).show()
                                                     }
                                                 }
                                             }
                                         }
                                     }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
-                                        Text(if (following) "已关注" else "关注", fontSize = 11.sp)
+                                        Text(if (following) Res.t(R.string.csv_f4f38064f7) else Res.t(R.string.csv_4c0a3ab48e), fontSize = 11.sp)
                                     }
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Text("${u!!.public_repos} 仓库", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    Text(Res.t(R.string.dyn_63d9883b9b, u!!.public_repos), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1, softWrap = false, modifier = Modifier.clickable { tab = 0 })
-                                    Text("${u!!.followers} 关注者", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    Text(Res.t(R.string.dyn_ca8cbc9333, u!!.followers), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1, softWrap = false, modifier = Modifier.clickable { peopleDialog = 0; showPeople = true })
-                                    Text("${u!!.following} 正在关注", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    Text(Res.t(R.string.dyn_9bc9b98070, u!!.following), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1, softWrap = false, modifier = Modifier.clickable { peopleDialog = 1; showPeople = true })
-                                    Text("GitHub 主页", fontSize = 11.sp, color = GH.blue,
+                                    Text(Res.t(R.string.csv_34e9d05799), fontSize = 11.sp, color = GH.blue,
                                         maxLines = 1, softWrap = false,
                                         modifier = Modifier.clickable { openUrl(ctx, u!!.html_url) })
-                                    Text("完整资料", fontSize = 11.sp, color = GH.blue,
+                                    Text(Res.t(R.string.csv_d96ae29bc4), fontSize = 11.sp, color = GH.blue,
                                         maxLines = 1, softWrap = false,
                                         modifier = Modifier.clickable { showProfileDetail = true })
                                 }
                                 val extras = listOfNotNull(
-                                    u!!.company?.takeIf { it.isNotBlank() }?.let { "公司：$it" },
-                                    u!!.location?.takeIf { it.isNotBlank() }?.let { "位置：$it" },
-                                    u!!.blog?.takeIf { it.isNotBlank() }?.let { "博客：$it" },
-                                    "加入于 ${fullTime(u!!.created_at)}"
+                                    u!!.company?.takeIf { it.isNotBlank() }?.let { Res.t(R.string.dyn_75bf66411c, it) },
+                                    u!!.location?.takeIf { it.isNotBlank() }?.let { Res.t(R.string.dyn_2f059af9f0, it) },
+                                    u!!.blog?.takeIf { it.isNotBlank() }?.let { Res.t(R.string.dyn_b1b8f730bb, it) },
+                                    Res.t(R.string.dyn_0438a9b57e, fullTime(u!!.created_at))
                                 )
                                 if (extras.isNotEmpty()) {
                                     Spacer(Modifier.height(4.dp))
@@ -284,25 +285,25 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                 }
                             }
                             TabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.surface) {
-                                Tab(tab == 0, { tab = 0 }, text = { Text("仓库 ${u!!.public_repos}", fontSize = 12.sp) })
-                                Tab(tab == 1, { tab = 1 }, text = { Text("动态", fontSize = 12.sp) })
+                                Tab(tab == 0, { tab = 0 }, text = { Text(Res.t(R.string.dyn_a7efb3c717, u!!.public_repos), fontSize = 12.sp) })
+                                Tab(tab == 1, { tab = 1 }, text = { Text(Res.t(R.string.csv_b1ff04b5a4), fontSize = 12.sp) })
                             }
                         }
                         if (tab == 0) {
-                            if (reposLoading && repos.isEmpty()) item { LoadingBox("正在加载仓库…") }
+                            if (reposLoading && repos.isEmpty()) item { LoadingBox(Res.t(R.string.csv_56a19307a6)) }
                             items(repos, key = { it.id }) { r ->
                                 RepoRow(r) { nav.navigate("repo/${r.owner?.login}/${r.name}") }
                                 Divider1()
                             }
-                            if (!reposLoading && repos.isEmpty()) item { EmptyBox("没有公开仓库") }
+                            if (!reposLoading && repos.isEmpty()) item { EmptyBox(Res.t(R.string.csv_8ff50762ba)) }
                         } else {
                             if (eventsLoading) item { LoadingBox() }
-                            else if (events.isEmpty()) item { EmptyBox("暂无公开动态") }
+                            else if (events.isEmpty()) item { EmptyBox(Res.t(R.string.csv_0a6d2cb2b5)) }
                             items(events, key = { it.id }) { e ->
                                 Column(Modifier.fillMaxWidth().clickable { selectedEvent = e }.padding(14.dp)) {
                                     Text(eventTitle(e.type), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text(e.repo?.full_name ?: "未知仓库", fontSize = 10.sp, color = GH.blue)
-                                    Text("${timeAgo(e.created_at)} · 点这条查看详情", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(e.repo?.full_name ?: Res.t(R.string.csv_043b3793f9), fontSize = 10.sp, color = GH.blue)
+                                    Text(Res.t(R.string.dyn_f6b651cbf9, timeAgo(e.created_at)), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Divider1()
                             }
@@ -338,12 +339,12 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
         }
         AlertDialog(
             onDismissRequest = { showPeople = false },
-            title = { Text(if (peopleDialog == 0) "关注者" else "正在关注", fontSize = 15.sp) },
+            title = { Text(if (peopleDialog == 0) Res.t(R.string.csv_17ecd48979) else Res.t(R.string.csv_bc354bf26e), fontSize = 15.sp) },
             text = {
                 Box(Modifier.fillMaxWidth().heightIn(max = 400.dp)) {
                     when {
                         loadingPeople -> LoadingBox()
-                        people.isEmpty() -> EmptyBox("暂无")
+                        people.isEmpty() -> EmptyBox(Res.t(R.string.csv_f61f4cf6d0))
                         else -> LazyColumn(Modifier.fillMaxSize()) {
                             // 懒加载：只请求屏幕内可见的头像，避免一次并发几十张后全部退回字母头像。
                             items(people, key = { it.id }) { p ->
@@ -362,7 +363,7 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                             UiCache.userData[login] = u!!
                                             UiCache.homeMe = u
                                             Bus.followChanged()
-                                            Toast.makeText(ctx, "已取消关注 ${p.login}", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(ctx, Res.t(R.string.dyn_734301ad96, p.login), Toast.LENGTH_SHORT).show()
                                             Bus.actions.launch {
                                                 try { Api.follow(p.login, false); Cfg.markFollow(p.login, false) }
                                                 catch (e: Exception) {
@@ -373,11 +374,11 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                                     UiCache.userData[login] = u!!
                                                     UiCache.homeMe = u
                                                     Bus.followChanged()
-                                                    Toast.makeText(ctx, "取消失败：${e.message}", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(ctx, Res.t(R.string.dyn_ecf2febe3d, e.message), Toast.LENGTH_SHORT).show()
                                                 }
                                             }
                                         }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 1.dp)) {
-                                            Text("取消关注", fontSize = 10.sp, color = GH.red)
+                                            Text(Res.t(R.string.csv_92bdc8b15d), fontSize = 10.sp, color = GH.red)
                                         }
                                     }
                                 }
@@ -398,14 +399,14 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                         peopleLoadingMore = false
                                     }
                                 }, modifier = Modifier.fillMaxWidth()) {
-                                    Text(if (peopleLoadingMore) "加载中…" else "加载更多", fontSize = 12.sp)
+                                    Text(if (peopleLoadingMore) Res.t(R.string.csv_fb4ca1cf1b) else Res.t(R.string.csv_7728154995), fontSize = 12.sp)
                                 }
                             }
                         }
                     }
                 }
             },
-            confirmButton = { TextButton({ showPeople = false }) { Text("关闭") } }
+            confirmButton = { TextButton({ showPeople = false }) { Text(Res.t(R.string.csv_b15d91274e)) } }
         )
     }
 
@@ -416,31 +417,31 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
         }
         AlertDialog(
             onDismissRequest = { showProfileDetail = false },
-            title = { Text("完整资料", fontSize = 15.sp) },
+            title = { Text(Res.t(R.string.csv_d96ae29bc4), fontSize = 15.sp) },
             text = {
                 Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
                     SelectionContainer {
                         Column(Modifier.fillMaxWidth()) {
-                            ProfileDetailRow("用户名", me.login)
-                            ProfileDetailRow("昵称", me.name?.takeIf { it.isNotBlank() } ?: "未填写")
-                            me.bio?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow("简介", it) }
-                            detailStatus?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow("状态", it) }
-                            me.company?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow("公司", it) }
-                            me.location?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow("位置", it) }
-                            me.blog?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow("博客", it) }
-                            me.email?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow("邮箱", it) }
+                            ProfileDetailRow(Res.t(R.string.csv_819767ada1), me.login)
+                            ProfileDetailRow(Res.t(R.string.csv_23eb0e6024), me.name?.takeIf { it.isNotBlank() } ?: Res.t(R.string.csv_5c6881399f))
+                            me.bio?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_e05dce83e5), it) }
+                            detailStatus?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_3fea7ca76c), it) }
+                            me.company?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_41716f87c3), it) }
+                            me.location?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_d4d2a66820), it) }
+                            me.blog?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_c50d13646e), it) }
+                            me.email?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_3bc5e602b2), it) }
                             me.twitter_username?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow("X / Twitter", "@$it") }
-                            ProfileDetailRow("加入时间", fullTime(me.created_at))
-                            ProfileDetailRow("仓库", "${me.public_repos} 个公开仓库")
-                            ProfileDetailRow("Gist", "${me.public_gists} 个公开 Gist")
-                            ProfileDetailRow("关注者", "${me.followers}")
-                            ProfileDetailRow("正在关注", "${me.following}")
-                            me.html_url?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow("主页", it) }
+                            ProfileDetailRow(Res.t(R.string.csv_8653cd3dfc), fullTime(me.created_at))
+                            ProfileDetailRow(Res.t(R.string.csv_c270fc6fc9), Res.t(R.string.dyn_844440e11e, me.public_repos))
+                            ProfileDetailRow("Gist", Res.t(R.string.dyn_db7847fea0, me.public_gists))
+                            ProfileDetailRow(Res.t(R.string.csv_17ecd48979), "${me.followers}")
+                            ProfileDetailRow(Res.t(R.string.csv_bc354bf26e), "${me.following}")
+                            me.html_url?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_b04ec75cde), it) }
                         }
                     }
                 }
             },
-            confirmButton = { TextButton({ showProfileDetail = false }) { Text("关闭") } }
+            confirmButton = { TextButton({ showProfileDetail = false }) { Text(Res.t(R.string.csv_b15d91274e)) } }
         )
     }
 
@@ -448,7 +449,7 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
         EventDetailDialog(ev, onOpenRepo = { full ->
             selectedEvent = null
             runCatching { nav.navigate("repo/$full") }.onFailure {
-                Toast.makeText(ctx, "打不开仓库：${it.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, Res.t(R.string.dyn_20472871f6, it.message), Toast.LENGTH_SHORT).show()
             }
         }, onClose = { selectedEvent = null })
     }
@@ -465,39 +466,6 @@ private fun ProfileDetailRow(label: String, value: String) {
 }
 
 @Composable
-fun EventsTab(login: String, nav: NavController) {
-    var events by remember { mutableStateOf<List<com.luogen.ghpro.data.GhEvent>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
-    var selectedEvent by remember { mutableStateOf<com.luogen.ghpro.data.GhEvent?>(null) }
-    val ctx = LocalContext.current
-    LaunchedEffect(login) {
-        events = runCatching { Api.userEvents(login) }.getOrDefault(emptyList())
-        loading = false
-    }
-    if (loading) { LoadingBox(); return }
-    if (events.isEmpty()) { EmptyBox("暂无公开动态"); return }
-    LazyColumn(Modifier.fillMaxSize()) {
-        items(events, key = { it.id }) { e ->
-            Column(Modifier.fillMaxWidth().clickable { selectedEvent = e }.padding(14.dp)) {
-                Text(eventTitle(e.type), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                Text(e.repo?.full_name ?: "未知仓库", fontSize = 10.sp, color = GH.blue)
-                Text("${timeAgo(e.created_at)} · 点这条查看详情", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Divider1()
-        }
-    }
-    selectedEvent?.let { ev ->
-        EventDetailDialog(ev, onOpenRepo = { full ->
-            selectedEvent = null
-            runCatching { nav.navigate("repo/$full") }.onFailure {
-                Toast.makeText(ctx, "打不开仓库：${it.message}", Toast.LENGTH_SHORT).show()
-            }
-        }, onClose = { selectedEvent = null })
-    }
-}
-
-
-@Composable
 private fun EventDetailDialog(
     e: com.luogen.ghpro.data.GhEvent,
     onOpenRepo: (String) -> Unit,
@@ -512,15 +480,15 @@ private fun EventDetailDialog(
     }.getOrDefault("")
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("动态详情", fontSize = 15.sp) },
+        title = { Text(Res.t(R.string.csv_4a830cdbea), fontSize = 15.sp) },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
                 Text(eventTitle(e.type), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text("${if (full.isNotBlank()) full else "未知仓库"} · ${timeAgo(e.created_at)}",
+                Text("${if (full.isNotBlank()) full else Res.t(R.string.csv_043b3793f9)} · ${timeAgo(e.created_at)}",
                     fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 if (details.isEmpty()) {
-                    Text("这条动态没有更多可展开的字段，下面保留原始数据，也可以打开仓库查看。",
+                    Text(Res.t(R.string.csv_ad151b97f8),
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     details.forEach { (k, v) ->
@@ -531,42 +499,42 @@ private fun EventDetailDialog(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("原始数据", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(Res.t(R.string.csv_f25c9fd285), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 SelectionContainer {
                     Text(json.take(8000), fontSize = 9.sp, fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (json.length > 8000) Text("（只显示前 8000 字符）", fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (json.length > 8000) Text(Res.t(R.string.csv_62fbd5f048), fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         confirmButton = {
-            TextButton(enabled = full.isNotBlank(), onClick = { onOpenRepo(full) }) { Text("打开仓库") }
+            TextButton(enabled = full.isNotBlank(), onClick = { onOpenRepo(full) }) { Text(Res.t(R.string.csv_6c8c045c59)) }
         },
         dismissButton = {
             Row {
-                if (external != null) TextButton(onClick = { openUrl(ctx, external); onClose() }) { Text("GitHub 打开", fontSize = 12.sp) }
-                TextButton(onClick = onClose) { Text("关闭") }
+                if (external != null) TextButton(onClick = { openUrl(ctx, external); onClose() }) { Text(Res.t(R.string.csv_4ef654c58b), fontSize = 12.sp) }
+                TextButton(onClick = onClose) { Text(Res.t(R.string.csv_b15d91274e)) }
             }
         }
     )
 }
 
 private fun eventTitle(type: String?): String = when (type) {
-    "PushEvent" -> "推送了代码"
-    "CreateEvent" -> "创建了分支 / 仓库 / 标签"
-    "IssuesEvent" -> "操作了议题"
-    "PullRequestEvent" -> "操作了拉取请求"
-    "PullRequestReviewEvent" -> "审查了拉取请求"
-    "PullRequestReviewCommentEvent" -> "评论了拉取请求审查"
-    "WatchEvent" -> "点了 Star"
-    "ForkEvent" -> "复刻了仓库"
-    "ReleaseEvent" -> "发布了发行版"
-    "IssueCommentEvent" -> "评论了议题"
-    "DeleteEvent" -> "删除了分支 / 标签"
-    "MemberEvent" -> "变更了协作者"
-    "PublicEvent" -> "仓库转为公开"
-    "CommitCommentEvent" -> "评论了提交"
-    else -> type ?: "动态"
+    "PushEvent" -> Res.t(R.string.csv_0c7a9dc7af)
+    "CreateEvent" -> Res.t(R.string.csv_ff40a42440)
+    "IssuesEvent" -> Res.t(R.string.csv_bfc99a5d5c)
+    "PullRequestEvent" -> Res.t(R.string.csv_381e256c19)
+    "PullRequestReviewEvent" -> Res.t(R.string.csv_040de08aa2)
+    "PullRequestReviewCommentEvent" -> Res.t(R.string.csv_a943b4cbae)
+    "WatchEvent" -> Res.t(R.string.csv_db0af9ed61)
+    "ForkEvent" -> Res.t(R.string.csv_38e1414590)
+    "ReleaseEvent" -> Res.t(R.string.csv_83fda10671)
+    "IssueCommentEvent" -> Res.t(R.string.csv_8db9fec2cf)
+    "DeleteEvent" -> Res.t(R.string.csv_607b1aa15b)
+    "MemberEvent" -> Res.t(R.string.csv_ca89c643bd)
+    "PublicEvent" -> Res.t(R.string.csv_95336760fb)
+    "CommitCommentEvent" -> Res.t(R.string.csv_59456b7514)
+    else -> type ?: Res.t(R.string.csv_b1ff04b5a4)
 }
 
 private fun payloadMap(p: Any?): Map<String, Any?>? =
@@ -586,78 +554,78 @@ private fun valueText(v: Any?): String? = when (v) {
 private fun payloadString(m: Map<String, Any?>?, key: String): String? = valueText(m?.get(key))
 
 private fun actionCn(action: String?): String = when (action) {
-    "opened" -> "打开"
-    "closed" -> "关闭"
-    "reopened" -> "重新打开"
-    "labeled" -> "添加标签"
-    "unlabeled" -> "移除标签"
-    "assigned" -> "指派"
-    "unassigned" -> "取消指派"
-    "edited" -> "编辑"
-    "created" -> "创建"
-    "deleted" -> "删除"
-    "merged" -> "合并"
-    "synchronize" -> "更新代码"
-    "review_requested" -> "请求审查"
-    "submitted" -> "提交审查"
-    "published" -> "发布"
-    else -> action ?: "更新"
+    "opened" -> Res.t(R.string.csv_d7098f5050)
+    "closed" -> Res.t(R.string.csv_b15d91274e)
+    "reopened" -> Res.t(R.string.csv_72db77a071)
+    "labeled" -> Res.t(R.string.csv_736eaaaec5)
+    "unlabeled" -> Res.t(R.string.csv_0fc61d536b)
+    "assigned" -> Res.t(R.string.csv_27957f8402)
+    "unassigned" -> Res.t(R.string.csv_ea2271e3a3)
+    "edited" -> Res.t(R.string.csv_95b351c862)
+    "created" -> Res.t(R.string.csv_d9ac9228e8)
+    "deleted" -> Res.t(R.string.csv_2f4aaddde3)
+    "merged" -> Res.t(R.string.csv_bd81577a6f)
+    "synchronize" -> Res.t(R.string.csv_228294a89c)
+    "review_requested" -> Res.t(R.string.csv_2d1d2eced9)
+    "submitted" -> Res.t(R.string.csv_9c0f4dda85)
+    "published" -> Res.t(R.string.csv_83611abd5f)
+    else -> action ?: Res.t(R.string.csv_32ac152be1)
 }
 
 private fun eventDetails(e: com.luogen.ghpro.data.GhEvent): List<Pair<String, String>> {
     val root = payloadMap(e.payload) ?: return emptyList()
     val out = ArrayList<Pair<String, String>>()
     val action = payloadString(root, "action")
-    if (action != null) out.add("操作" to actionCn(action))
+    if (action != null) out.add(Res.t(R.string.csv_2b6bc0f293) to actionCn(action))
     val issue = nestedMap(root, "issue")
     if (issue != null) {
         val title = payloadString(issue, "title")
         val num = payloadString(issue, "number")
-        if (title != null) out.add("议题" to (if (num != null) "$title (#$num)" else title))
-        payloadString(issue, "state")?.let { out.add("状态" to it) }
-        payloadString(issue, "html_url")?.let { out.add("议题链接" to it) }
+        if (title != null) out.add(Res.t(R.string.csv_7610aba076) to (if (num != null) "$title (#$num)" else title))
+        payloadString(issue, "state")?.let { out.add(Res.t(R.string.csv_3fea7ca76c) to it) }
+        payloadString(issue, "html_url")?.let { out.add(Res.t(R.string.csv_59a6f68a0c) to it) }
     }
     val pr = nestedMap(root, "pull_request")
     if (pr != null) {
         val title = payloadString(pr, "title")
         val num = payloadString(pr, "number")
-        if (title != null) out.add("拉取请求" to (if (num != null) "$title (#$num)" else title))
-        payloadString(pr, "state")?.let { out.add("状态" to it) }
-        valueText(pr["merged"])?.let { out.add("已合并" to if (it == "true") "是" else "否") }
-        payloadString(pr, "html_url")?.let { out.add("PR 链接" to it) }
+        if (title != null) out.add(Res.t(R.string.csv_42eebd7c9d) to (if (num != null) "$title (#$num)" else title))
+        payloadString(pr, "state")?.let { out.add(Res.t(R.string.csv_3fea7ca76c) to it) }
+        valueText(pr["merged"])?.let { out.add(Res.t(R.string.csv_1b613d3159) to if (it == "true") Res.t(R.string.csv_0a60ac8f02) else Res.t(R.string.csv_c9744f45e7)) }
+        payloadString(pr, "html_url")?.let { out.add(Res.t(R.string.csv_58b0f08468) to it) }
     }
     val comment = nestedMap(root, "comment")
     if (comment != null) {
-        payloadString(comment, "body")?.let { out.add("评论内容" to it.take(300)) }
-        payloadString(comment, "html_url")?.let { out.add("评论链接" to it) }
+        payloadString(comment, "body")?.let { out.add(Res.t(R.string.csv_0344849235) to it.take(300)) }
+        payloadString(comment, "html_url")?.let { out.add(Res.t(R.string.csv_84a3a7a018) to it) }
     }
     val release = nestedMap(root, "release")
     if (release != null) {
-        payloadString(release, "name")?.let { out.add("发行版" to it) }
-        payloadString(release, "tag_name")?.let { out.add("标签" to it) }
-        payloadString(release, "html_url")?.let { out.add("发行版链接" to it) }
+        payloadString(release, "name")?.let { out.add(Res.t(R.string.csv_e74989eb5c) to it) }
+        payloadString(release, "tag_name")?.let { out.add(Res.t(R.string.csv_14d342362f) to it) }
+        payloadString(release, "html_url")?.let { out.add(Res.t(R.string.csv_0fc4b3b5d0) to it) }
     }
     val forkee = nestedMap(root, "forkee")
-    if (forkee != null) payloadString(forkee, "full_name")?.let { out.add("复刻到" to it) }
+    if (forkee != null) payloadString(forkee, "full_name")?.let { out.add(Res.t(R.string.csv_12020e7aeb) to it) }
     val label = nestedMap(root, "label")
-    if (label != null) payloadString(label, "name")?.let { out.add("标签" to it) }
+    if (label != null) payloadString(label, "name")?.let { out.add(Res.t(R.string.csv_14d342362f) to it) }
     val assignee = nestedMap(root, "assignee")
-    if (assignee != null) payloadString(assignee, "login")?.let { out.add("指派给" to it) }
+    if (assignee != null) payloadString(assignee, "login")?.let { out.add(Res.t(R.string.csv_db22437a07) to it) }
     val review = nestedMap(root, "review")
-    if (review != null) payloadString(review, "state")?.let { out.add("审查状态" to it) }
-    payloadString(root, "ref")?.let { out.add("分支 / 标签" to it) }
-    payloadString(root, "ref_type")?.let { out.add("引用类型" to it) }
+    if (review != null) payloadString(review, "state")?.let { out.add(Res.t(R.string.csv_d7f894f017) to it) }
+    payloadString(root, "ref")?.let { out.add(Res.t(R.string.csv_e4d1fff6fa) to it) }
+    payloadString(root, "ref_type")?.let { out.add(Res.t(R.string.csv_7df6e743c2) to it) }
     val commits = root["commits"]
     if (commits is List<*>) {
-        out.add("提交数" to commits.size.toString())
+        out.add(Res.t(R.string.csv_94999457c5) to commits.size.toString())
         val first = payloadMap(commits.firstOrNull())
         payloadString(first, "message")?.let { msg ->
-            out.add("提交说明" to (msg.lineSequence().firstOrNull()?.take(200) ?: msg.take(200)))
+            out.add(Res.t(R.string.csv_93f959ef1b) to (msg.lineSequence().firstOrNull()?.take(200) ?: msg.take(200)))
         }
-        payloadString(first, "sha")?.let { out.add("提交 SHA" to it) }
+        payloadString(first, "sha")?.let { out.add(Res.t(R.string.csv_b9347efbeb) to it) }
     }
-    payloadString(root, "size_distinct")?.let { out.add("不同提交" to it) }
-    if (out.isEmpty()) out.add("类型" to (e.type ?: "动态"))
+    payloadString(root, "size_distinct")?.let { out.add(Res.t(R.string.csv_3d8494de11) to it) }
+    if (out.isEmpty()) out.add(Res.t(R.string.csv_226b091218) to (e.type ?: Res.t(R.string.csv_b1ff04b5a4)))
     return out
 }
 

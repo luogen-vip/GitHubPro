@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,6 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.res.stringResource
+import com.luogen.ghpro.R
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -119,7 +122,7 @@ fun HomeScreen(nav: NavController) {
                 (base + extra).distinctBy { it.login }
             } else pg.items
             peopleHasMore = pg.hasNext
-        }.onFailure { peopleError = it.message ?: "加载失败" }
+        }.onFailure { peopleError = it.message ?: ctx.resources.getString(R.string.error_unknown) }
         peopleLoading = false
     }
 
@@ -206,7 +209,7 @@ fun HomeScreen(nav: NavController) {
     }
     LaunchedEffect(tab, sort) {
         val snap = UiCache.homeSnaps["$tab|$sort"]
-        if (snap != null) {
+        if (snap != null && snap.repos.isNotEmpty()) {
             repos = snap.repos; page = snap.page; hasNext = snap.hasNext
             loading = false; loadingMore = false
             UiCache.homeLoaded = true; UiCache.homeTab = tab; UiCache.homeSort = sort
@@ -216,6 +219,10 @@ fun HomeScreen(nav: NavController) {
             repos = emptyList(); loading = true
             load(1, true)
         }
+    }
+    // 兜底：切换语言/重建后如果缓存快照为空且列表没有进入加载状态，必须重新拉取，避免页面只剩空白。
+    LaunchedEffect(tab, sort) {
+        if (repos.isEmpty() && !loading && error == null) load(1, true)
     }
 
     LaunchedEffect(tick) { if (tick > 0 && !safeMode && Cfg.autoRefresh) refreshSilently() }
@@ -300,14 +307,14 @@ fun HomeScreen(nav: NavController) {
     if (showStatusDetail) {
         AlertDialog(
             onDismissRequest = { showStatusDetail = false },
-            title = { Text("当前状态", fontWeight = FontWeight.SemiBold) },
+            title = { Text(stringResource(R.string.home_status_title), fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(
                     Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (statusLine(myStatus) == null) {
-                        Text("未设置状态", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.home_status_unset), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         StatusLine(
                             status = myStatus,
@@ -317,14 +324,14 @@ fun HomeScreen(nav: NavController) {
                         )
                         val exp = myStatus.expiresAt
                         if (!exp.isNullOrBlank()) {
-                            Text("结束时间：${fullTime(exp)}", fontSize = 12.sp,
+                            Text(stringResource(R.string.home_status_expires, fullTime(exp)), fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton({ showStatusDetail = false }) { Text("关闭") }
+                TextButton({ showStatusDetail = false }) { Text(stringResource(R.string.close)) }
             }
         )
     }
@@ -356,7 +363,7 @@ fun HomeScreen(nav: NavController) {
                                 onClick = { showStatusDetail = true }
                             )
                         }
-                        IconButton({ nav.navigate("settings") }) { Icon(Icons.Filled.Settings, "设置") }
+                        IconButton({ nav.navigate("settings") }) { Icon(Icons.Filled.Settings, stringResource(R.string.home_settings_desc)) }
                     }
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 8.dp),
@@ -364,24 +371,31 @@ fun HomeScreen(nav: NavController) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         listOf(
-                            HomeAction(Icons.Filled.Search, "搜索") { nav.navigate("search") },
-                            HomeAction(Icons.Filled.Explore, "精选") { nav.navigate("featured") },
-                            HomeAction(Icons.Filled.Download, "下载") { nav.navigate("downloads") },
-                            HomeAction(Icons.Filled.Bookmarks, "收藏") { nav.navigate("favorites") },
-                            HomeAction(Icons.Filled.Notifications, "通知") { nav.navigate("notifications") },
-                            HomeAction(Icons.Filled.Extension, "更多") { nav.navigate("more") }
+                            HomeAction(Icons.Filled.Search, stringResource(R.string.nav_search)) { nav.navigate("search") },
+                            HomeAction(Icons.Filled.Explore, stringResource(R.string.nav_featured)) { nav.navigate("featured") },
+                            HomeAction(Icons.Filled.Download, stringResource(R.string.nav_downloads)) { nav.navigate("downloads") },
+                            HomeAction(Icons.Filled.Bookmarks, stringResource(R.string.nav_favorites)) { nav.navigate("favorites") },
+                            HomeAction(Icons.Filled.Notifications, stringResource(R.string.nav_notifications)) { nav.navigate("notifications") },
+                            HomeAction(Icons.Filled.Extension, stringResource(R.string.nav_more)) { nav.navigate("more") }
                         ).forEach { a ->
                             Column(
                                 Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable { a.go() }.padding(vertical = 4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Icon(a.icon, a.label, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(a.label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    a.label,
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp),
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         FilterChip(selected = tab == 0, onClick = {
@@ -398,7 +412,7 @@ fun HomeScreen(nav: NavController) {
                                     listState.scrollToItem(0); UiCache.homeIndex = 0; UiCache.homeOffset = 0
                                 }
                             }
-                        }, label = { Text("我的仓库") })
+                        }, label = { Text(stringResource(R.string.nav_home)) })
                         Spacer(Modifier.width(8.dp))
                         FilterChip(selected = tab == 1, onClick = {
                             if (tab != 1) {
@@ -414,18 +428,23 @@ fun HomeScreen(nav: NavController) {
                                     listState.scrollToItem(0); UiCache.homeIndex = 0; UiCache.homeOffset = 0
                                 }
                             }
-                        }, label = { Text("已 Star") })
+                        }, label = { Text(stringResource(R.string.nav_starred)) })
                         Spacer(Modifier.weight(1f))
                         Box {
                             TextButton(onClick = { sortMenu = true }) {
                                 Text(
-                                    when (sort) { "updated" -> "最近更新"; "pushed" -> "最近推送"; "full_name" -> "名称"; else -> "Star 最多" },
+                                    when (sort) { "updated" -> stringResource(R.string.home_sort_updated); "pushed" -> stringResource(R.string.home_sort_pushed); "full_name" -> stringResource(R.string.home_sort_name); else -> stringResource(R.string.home_sort_stars) },
                                     fontSize = 12.sp
                                 )
                                 Icon(Icons.Filled.ArrowDropDown, null, Modifier.size(16.dp))
                             }
                             DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
-                                listOf("updated" to "最近更新", "pushed" to "最近推送", "full_name" to "名称", "stars" to "Star 最多").forEach { (k, v) ->
+                                listOf(
+                                    "updated" to stringResource(R.string.home_sort_updated),
+                                    "pushed" to stringResource(R.string.home_sort_pushed),
+                                    "full_name" to stringResource(R.string.home_sort_name),
+                                    "stars" to stringResource(R.string.home_sort_stars)
+                                ).forEach { (k, v) ->
                                     DropdownMenuItem(text = { Text(v) }, onClick = {
                                         sort = k; sortMenu = false
                                         UiCache.homeIndex = 0; UiCache.homeOffset = 0
@@ -436,11 +455,11 @@ fun HomeScreen(nav: NavController) {
                         }
                         Box {
                             TextButton(onClick = { langMenu = true }) {
-                                Text(lang ?: "语言", fontSize = 12.sp)
+                                Text(lang ?: stringResource(R.string.language), fontSize = 12.sp)
                                 Icon(Icons.Filled.ArrowDropDown, null, Modifier.size(16.dp))
                             }
                             DropdownMenu(expanded = langMenu, onDismissRequest = { langMenu = false }) {
-                                DropdownMenuItem(text = { Text("全部语言") }, onClick = { lang = null; langMenu = false })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.common_all_languages)) }, onClick = { lang = null; langMenu = false })
                                 languages.forEach { l ->
                                     DropdownMenuItem(text = { Text(l) }, onClick = { lang = l; langMenu = false })
                                 }
@@ -448,12 +467,12 @@ fun HomeScreen(nav: NavController) {
                         }
                     }
                     if (me != null) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                            Text("${me!!.public_repos} 个公开仓库", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("  ·  ${me!!.followers} 关注者", fontSize = 11.sp,
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
+                            Text(stringResource(R.string.home_public_repos, me!!.public_repos), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("  ·  " + stringResource(R.string.home_followers, me!!.followers), fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clickable { peopleKind = 0; showPeople = true })
-                            Text("  ·  ${me!!.following} 正在关注", fontSize = 11.sp,
+                            Text("  ·  " + stringResource(R.string.home_following, me!!.following), fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clickable { peopleKind = 1; showPeople = true })
                         }
@@ -467,7 +486,7 @@ fun HomeScreen(nav: NavController) {
                     SmallFab { scope.launch { listState.animateScrollToItem(0) } }
                 }
                 FloatingActionButton(onClick = { nav.navigate("create") }, containerColor = GH.blue, contentColor = Color.White) {
-                    Icon(Icons.Filled.Add, "新建仓库")
+                    Icon(Icons.Filled.Add, stringResource(R.string.home_new_repo_desc))
                 }
             }
         }
@@ -483,14 +502,14 @@ fun HomeScreen(nav: NavController) {
                         .padding(12.dp)
                 ) {
                     Column {
-                        Text("安全模式已开启", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = GH.yellow)
+                        Text(stringResource(R.string.home_safe_mode_on), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = GH.yellow)
                         Spacer(Modifier.height(3.dp))
-                        Text("已关闭头像加载与自动刷新。一切正常后可去「设置 → 诊断」关闭。",
+                        Text(stringResource(R.string.home_safe_mode_note),
                             fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp)
                     }
                 }
             }
-            if (loading && repos.isEmpty()) item { LoadingBox("正在加载仓库…") }
+            if (loading && repos.isEmpty()) item { LoadingBox(stringResource(R.string.home_loading_repos)) }
             error?.let { e -> item { ErrorBox(e) { scope.launch { load(1, true) } } } }
             items(shown, key = { "${it.id}-${it.full_name}" }) { repo ->
                 val isRecent = recent.firstOrNull() == repo.full_name
@@ -500,12 +519,12 @@ fun HomeScreen(nav: NavController) {
                 if (safeMode) SafeRepoRow(repo, isRecent, go) else RepoRow(repo, isRecent, go)
             }
             if (!loading && shown.isEmpty()) item {
-                EmptyBox(if (tab == 1) "还没有 Star 过的仓库" else "还没有仓库，点右下角新建一个吧")
+                EmptyBox(if (tab == 1) stringResource(R.string.home_empty_starred) else stringResource(R.string.home_empty_repos))
             }
-            if (loadingMore) item { LoadingBox("加载更多…") }
+            if (loadingMore) item { LoadingBox(stringResource(R.string.home_loading_more)) }
             if (!hasNext && repos.isNotEmpty()) item {
                 Box(Modifier.fillMaxWidth().padding(18.dp), contentAlignment = Alignment.Center) {
-                    Text("已经到底了 · 共 ${repos.size} 个", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.home_end_count, repos.size), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -517,7 +536,7 @@ fun HomeScreen(nav: NavController) {
         me = me?.copy(following = ((me?.following ?: 0) - 1).coerceAtLeast(0))
         UiCache.setFollow(p.login, false)
         Bus.followChanged()
-        Toast.makeText(ctx, "已取消关注 ${p.login}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, ctx.resources.getString(R.string.home_unfollowed, p.login), Toast.LENGTH_SHORT).show()
         scope.launch {
             try {
                 Api.follow(p.login, false)
@@ -529,7 +548,7 @@ fun HomeScreen(nav: NavController) {
                 me = me?.copy(following = ((me?.following ?: 0) + 1))
                 UiCache.setFollow(p.login, true)
                 Bus.followChanged()
-                Toast.makeText(ctx, "取消失败：${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, ctx.resources.getString(R.string.home_unfollow_failed, e.message ?: ""), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -537,13 +556,13 @@ fun HomeScreen(nav: NavController) {
     if (showPeople) {
         AlertDialog(
             onDismissRequest = { showPeople = false },
-            title = { Text(if (peopleKind == 0) "关注者" else "正在关注", fontSize = 15.sp) },
+            title = { Text(if (peopleKind == 0) stringResource(R.string.home_people_followers) else stringResource(R.string.home_people_following), fontSize = 15.sp) },
             text = {
                 Box(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                     when {
                         peopleLoading -> LoadingBox()
                         peopleError != null -> EmptyBox(peopleError!!)
-                        people.isEmpty() -> EmptyBox("暂无")
+                        people.isEmpty() -> EmptyBox(stringResource(R.string.home_none))
                         else -> LazyColumn(Modifier.fillMaxSize()) {
                             items(people, key = { it.id }) { p ->
                                 Row(Modifier.fillMaxWidth().clickable {
@@ -557,7 +576,7 @@ fun HomeScreen(nav: NavController) {
                                     if (peopleKind == 1) {
                                         TextButton(onClick = { unfollowFromHome(p) },
                                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 1.dp)) {
-                                            Text("取消关注", fontSize = 10.sp, color = GH.red)
+                                            Text(stringResource(R.string.home_unfollow), fontSize = 10.sp, color = GH.red)
                                         }
                                     }
                                 }
@@ -582,14 +601,14 @@ fun HomeScreen(nav: NavController) {
                                         peopleLoadingMore = false
                                     }
                                 }, modifier = Modifier.fillMaxWidth()) {
-                                    Text(if (peopleLoadingMore) "加载中…" else "加载更多", fontSize = 12.sp)
+                                    Text(if (peopleLoadingMore) stringResource(R.string.home_loading) else stringResource(R.string.home_loading_more), fontSize = 12.sp)
                                 }
                             }
                         }
                     }
                 }
             },
-            confirmButton = { TextButton({ showPeople = false }) { Text("关闭") } }
+            confirmButton = { TextButton({ showPeople = false }) { Text(stringResource(R.string.close)) } }
         )
     }
 }
@@ -628,10 +647,10 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
                         Text(if (repo.name.isNotBlank()) repo.name else repo.full_name,
                             fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                             overflow = TextOverflow.Ellipsis)
-                        if (repo.isPrivate) { Spacer(Modifier.width(6.dp)); TinyTag("私有", GH.yellow) }
-                        if (repo.fork) { Spacer(Modifier.width(4.dp)); TinyTag("复刻", MaterialTheme.colorScheme.onSurfaceVariant) }
-                        if (repo.archived) { Spacer(Modifier.width(4.dp)); TinyTag("归档", MaterialTheme.colorScheme.onSurfaceVariant) }
-                        if (recent) { Spacer(Modifier.width(4.dp)); TinyTag("最近", GH.blue) }
+                        if (repo.isPrivate) { Spacer(Modifier.width(6.dp)); TinyTag(stringResource(R.string.home_tag_private), GH.yellow) }
+                        if (repo.fork) { Spacer(Modifier.width(4.dp)); TinyTag(stringResource(R.string.home_tag_fork), MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (repo.archived) { Spacer(Modifier.width(4.dp)); TinyTag(stringResource(R.string.home_tag_archived), MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (recent) { Spacer(Modifier.width(4.dp)); TinyTag(stringResource(R.string.home_tag_recent), GH.blue) }
                     }
                     Text(repo.full_name, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -640,12 +659,12 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
                     onClick = {
                         if (favSaved) {
                             Favorites.remove(repo.full_name); favSaved = false
-                            Toast.makeText(ctx, "已取消收藏", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, ctx.resources.getString(R.string.home_favorite_removed), Toast.LENGTH_SHORT).show()
                         } else favPicker = true
                     },
                     modifier = Modifier.size(28.dp)
                 ) {
-                    Icon(if (favSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, "收藏",
+                    Icon(if (favSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, stringResource(R.string.home_favorite_desc),
                         Modifier.size(16.dp), tint = if (favSaved) GH.yellow else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.width(4.dp))
@@ -671,7 +690,7 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
                     }
                     if (desc.length > 46) {
                         Spacer(Modifier.width(6.dp))
-                        Text("全文", fontSize = 10.sp, color = GH.blue,
+                        Text(stringResource(R.string.home_full_text), fontSize = 10.sp, color = GH.blue,
                             modifier = Modifier.clickable { showDesc = true }.padding(bottom = 1.dp))
                     }
                 }
@@ -687,7 +706,7 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
                 Text("⑂ ${repo.forks_count}", fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(8.dp))
                 // 这一格负责吃掉所有剩余宽度，过长的“更新 x 分钟前”只会省略，不会把右边议题徽章挤成竖排
-                Text("更新 ${timeAgo(repo.pushed_at ?: repo.updated_at)}", fontSize = 11.sp,
+                Text(stringResource(R.string.home_updated, timeAgo(repo.pushed_at ?: repo.updated_at)), fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (issueCount > 0) {
@@ -697,7 +716,7 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
                             .background(GH.orange.copy(alpha = 0.14f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
-                        Text("$issueCount 议题", fontSize = 10.sp, color = GH.orange,
+                        Text(stringResource(R.string.home_issues, issueCount), fontSize = 10.sp, color = GH.orange,
                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -707,13 +726,13 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
     if (favPicker) {
         FavPickerDialog(fullName = repo.full_name, onDismiss = { favPicker = false }) { folderName ->
             favPicker = false; favSaved = true
-            Toast.makeText(ctx, "已收藏到「$folderName」", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, ctx.resources.getString(R.string.home_favorited_to, folderName), Toast.LENGTH_SHORT).show()
         }
     }
     if (showDesc) {
         AlertDialog(
             onDismissRequest = { showDesc = false },
-            title = { Text("${repo.full_name} 的仓库描述", fontSize = 14.sp) },
+            title = { Text(stringResource(R.string.home_desc_title, repo.full_name), fontSize = 14.sp) },
             text = {
                 SelectionContainer {
                     Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
@@ -721,8 +740,8 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
                     }
                 }
             },
-            confirmButton = { TextButton({ showDesc = false }) { Text("关闭") } },
-            dismissButton = { TextButton({ copyText(ctx, repo.description ?: "", "已复制仓库描述") }) { Text("复制") } }
+            confirmButton = { TextButton({ showDesc = false }) { Text(stringResource(R.string.close)) } },
+            dismissButton = { TextButton({ copyText(ctx, repo.description ?: "", ctx.resources.getString(R.string.home_copied_desc)) }) { Text(stringResource(R.string.home_copy)) } }
         )
     }
 }

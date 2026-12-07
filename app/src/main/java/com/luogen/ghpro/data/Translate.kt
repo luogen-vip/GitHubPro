@@ -1,5 +1,7 @@
 package com.luogen.ghpro.data
 
+import com.luogen.ghpro.R
+import com.luogen.ghpro.ui.Res
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -60,20 +62,7 @@ object TranslateApi {
     val langs = listOf(
         Lang("zh-CN", "简体中文", "zh-Hans", "zh-CN", "zh-CN"),
         Lang("zh-TW", "繁體中文", "zh-Hant", "zh-TW", "zh-TW"),
-        Lang("en", "English", "en", "en", "en"),
-        Lang("ja", "日本語", "ja", "ja", "ja"),
-        Lang("ko", "한국어", "ko", "ko", "ko"),
-        Lang("fr", "Français", "fr", "fr", "fr"),
-        Lang("de", "Deutsch", "de", "de", "de"),
-        Lang("es", "Español", "es", "es", "es"),
-        Lang("ru", "Русский", "ru", "ru", "ru"),
-        Lang("pt", "Português", "pt", "pt", "pt"),
-        Lang("it", "Italiano", "it", "it", "it"),
-        Lang("ar", "العربية", "ar", "ar", "ar"),
-        Lang("th", "ไทย", "th", "th", "th"),
-        Lang("vi", "Tiếng Việt", "vi", "vi", "vi"),
-        Lang("id", "Bahasa Indonesia", "id", "id", "id"),
-        Lang("tr", "Türkçe", "tr", "tr", "tr")
+        Lang("en", "English", "en", "en", "en")
     )
 
     fun lang(code: String): Lang = langs.firstOrNull { it.code == code } ?: langs[0]
@@ -283,8 +272,8 @@ object TranslateApi {
 
     suspend fun translate(text: String, target: String, onPartial: ((String) -> Unit)? = null): Result = withContext(Dispatchers.IO) {
         val source = text.trim().let { if (it.length > 100_000) it.take(100_000) else it }
-        if (source.isBlank()) return@withContext Result(source, null, "原文")
-        if (!isTranslatable(source)) return@withContext Result(source, null, "代码/符号，无需翻译")
+        if (source.isBlank()) return@withContext Result(source, null, Res.t(R.string.csv_e5729e9463))
+        if (!isTranslatable(source)) return@withContext Result(source, null, Res.t(R.string.csv_46f59cdcb5))
         val key = "$target\u0000$source"
         synchronized(cache) { cache[key] }?.let { return@withContext it }
         val parts = splitFenced(source)
@@ -309,21 +298,21 @@ object TranslateApi {
             if (r.provider !in providers) providers.add(r.provider)
             onPartial?.invoke(out.toString().trim())
         }
-        val result = Result(out.toString().trim(), detected, providers.joinToString(" + ").ifBlank { "原文" })
+        val result = Result(out.toString().trim(), detected, providers.joinToString(" + ").ifBlank { Res.t(R.string.csv_e5729e9463) })
         synchronized(cache) { cache[key] = result }
         result
     }
 
     private suspend fun translatePlain(text: String, target: String, onPartial: ((String) -> Unit)? = null): Result = withContext(Dispatchers.IO) {
         val source = text.trim().let { if (it.length > 100_000) it.take(100_000) else it }
-        if (source.isBlank()) return@withContext Result(source, null, "原文")
+        if (source.isBlank()) return@withContext Result(source, null, Res.t(R.string.csv_e5729e9463))
         if (!isTranslatable(source)) {
-            return@withContext Result(source, null, "代码/符号，无需翻译")
+            return@withContext Result(source, null, Res.t(R.string.csv_46f59cdcb5))
         }
         val t = lang(target)
         val guessed = guessLanguage(source)
         if (guessed != null && sameLanguage(source, target)) {
-            return@withContext Result(source, guessed, "原文已是${t.label}")
+            return@withContext Result(source, guessed, Res.t(R.string.translate_already, t.label))
         }
         val key = "$target\u0000$source"
         synchronized(cache) { cache[key] }?.let { return@withContext it }
@@ -375,13 +364,13 @@ object TranslateApi {
             }
         }
         val translated = out.toString().trim()
-        if (translated.isBlank()) throw IOException("所有翻译接口都返回空译文")
+        if (translated.isBlank()) throw IOException(Res.t(R.string.csv_b74b6cffb5))
         // 有些接口在目标语言不支持时会原样返回；不能把它当成功，否则界面显示“翻译中”结束后
         // 正文完全没变，用户会以为卡住。短词/专有名词允许相同，长正文必须真的变化。
         if (translated == source.trim() && source.length >= 12 && !sameLanguage(source, target)) {
-            throw IOException("接口没有真正翻译，请重试或切换目标语言")
+            throw IOException(Res.t(R.string.csv_ead31090e4))
         }
-        val result = Result(translated, detected, providers.joinToString(" + ").ifBlank { "翻译" })
+        val result = Result(translated, detected, providers.joinToString(" + ").ifBlank { Res.t(R.string.csv_8b3607d0f4) })
         synchronized(cache) { cache[key] = result }
         result
     }
@@ -435,15 +424,15 @@ object TranslateApi {
                     delay(500L)
                 }
             }
-            if (isSameOrUntranslated(out, chunk)) throw IOException("B站接口原样返回")
-            return Triple(out, null, "B站翻译")
+            if (isSameOrUntranslated(out, chunk)) throw IOException(Res.t(R.string.csv_fff18b120b))
+            return Triple(out, null, "Bilibili")
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) { errors.add("B站：${e.message}") }
         // 2. 彩云小译公开接口：国内可直连，自动识别源语言。公开 token 每分钟约 5 次，
         //    所以放在第二；短文本/单段通常直接成功，长文则由 B 站先分担。
         try {
             val out = caiyunTranslate(chunk, t)
-            if (isSameOrUntranslated(out.first, chunk)) throw IOException("彩云接口原样返回")
+            if (isSameOrUntranslated(out.first, chunk)) throw IOException(Res.t(R.string.csv_80a43f4064))
             return out
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) {
@@ -453,7 +442,7 @@ object TranslateApi {
         // 3. MyMemory：公开匿名接口，有每日额度；只作为最后兜底。
         try {
             val out = memoryTranslate(chunk, t, guessed)
-            if (isSameOrUntranslated(out.first, chunk)) throw IOException("MyMemory 原样返回")
+            if (isSameOrUntranslated(out.first, chunk)) throw IOException(Res.t(R.string.csv_2eb4a2b64a))
             return out
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) { errors.add("MyMemory：${e.message}") }
@@ -502,12 +491,12 @@ object TranslateApi {
             val text = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
             val obj = JsonParser.parseString(text).asJsonObject
-            val choices = obj.getAsJsonArray("choices") ?: throw IOException("返回为空")
-            val first = choices.firstOrNull()?.asJsonObject ?: throw IOException("返回为空")
+            val choices = obj.getAsJsonArray("choices") ?: throw IOException(Res.t(R.string.csv_9a1b8d78fb))
+            val first = choices.firstOrNull()?.asJsonObject ?: throw IOException(Res.t(R.string.csv_9a1b8d78fb))
             val content = first.getAsJsonObject("message")?.get("content")?.asString
-                ?: throw IOException("没有译文")
+                ?: throw IOException(Res.t(R.string.csv_12936d19b6))
             val out = content.trim()
-            if (out.isBlank()) throw IOException("译文为空")
+            if (out.isBlank()) throw IOException(Res.t(R.string.csv_d03fa2ef75))
             out
         }
     }
@@ -531,7 +520,7 @@ object TranslateApi {
 
     /** 彩云小译公开 token：无需注册、无需自己申请 key；失败会明确抛错。 */
     private fun caiyunTranslate(chunk: String, t: Lang): Triple<String, String?, String> {
-        if (!CaiyunGate.tryAcquire()) throw RateLimited("本机请求过快，已保护性跳过")
+        if (!CaiyunGate.tryAcquire()) throw RateLimited(Res.t(R.string.csv_e4c88253a6))
         val body = JsonObject().apply {
             add("source", JsonArray().apply { add(chunk) })
             addProperty("trans_type", caiyunType(t, chunk))
@@ -550,14 +539,14 @@ object TranslateApi {
             val obj = JsonParser.parseString(text).asJsonObject
             val rc = obj.get("rc")?.asInt ?: -1
             if (rc != 0) {
-                val msg = obj.get("message")?.asString ?: obj.get("error")?.asString ?: "错误码 $rc"
+                val msg = obj.get("message")?.asString ?: obj.get("error")?.asString ?: Res.t(R.string.dyn_http_error, rc)
                 if (msg.contains("rate limit", ignoreCase = true)) throw RateLimited(msg)
                 throw IOException(msg)
             }
-            val arr = obj.getAsJsonArray("target") ?: throw IOException("没有译文")
+            val arr = obj.getAsJsonArray("target") ?: throw IOException(Res.t(R.string.csv_12936d19b6))
             val out = StringBuilder()
             for (i in 0 until arr.size()) out.append(arr.get(i).asString)
-            if (out.isEmpty()) throw IOException("译文为空")
+            if (out.isEmpty()) throw IOException(Res.t(R.string.csv_d03fa2ef75))
             val tt = obj.get("trans_type")?.asString.orEmpty()
             val src = tt.substringBefore("2").takeIf { it.isNotBlank() }
             return Triple(out.toString(), src, "彩云")
@@ -577,12 +566,12 @@ object TranslateApi {
             val obj = JsonParser.parseString(text).asJsonObject
             val out = obj.getAsJsonObject("responseData")?.get("translatedText")?.asString.orEmpty()
             if (out.isBlank() || out.contains("MYMEMORY WARNING") || out.contains("QUERY LENGTH LIMIT")) {
-                throw IOException(if (out.contains("MYMEMORY WARNING")) "今日免费额度已用完" else "没有译文")
+                throw IOException(if (out.contains("MYMEMORY WARNING")) Res.t(R.string.csv_627ef6e854) else Res.t(R.string.csv_12936d19b6))
             }
             // 有些时段接口会原样返回英文（例如目标俄语却还是 Hello...），不能当成功。
             val targetGuess = if (t.code == "zh-CN" || t.code == "zh-TW") "zh" else t.code
             if (guessed != targetGuess && out.trim().equals(chunk.trim(), ignoreCase = true)) {
-                throw IOException("接口没有真正翻译")
+                throw IOException(Res.t(R.string.csv_b11c18dc34))
             }
             return Triple(out, guessed, "MyMemory")
         }

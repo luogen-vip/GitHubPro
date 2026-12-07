@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -41,8 +43,8 @@ private data class MoreFeature(
     val action: (suspend () -> String?)? = null,
     val link: String? = null,
     val note: String? = null,
-    val scope: String = "当前仓库",
-    val emptyText: String = "当前范围确实是空的（真实 0 条，不是权限失败）。",
+    val scope: String = Res.t(R.string.csv_c9d522fe73),
+    val emptyText: String = Res.t(R.string.csv_4fba1a220b),
     val errorHint: String? = null
 )
 
@@ -53,51 +55,51 @@ fun UserMoreScreen(nav: NavController) {
     var creatingGist by remember { mutableStateOf(false) }
     var gistVersion by remember { mutableStateOf(0) }
     val features = listOf(
-        MoreFeature("Gists 代码片段", "列出你的全部 Gist，点条目可复制/在浏览器查看", Icons.Filled.Code, {
+        MoreFeature(Res.t(R.string.csv_6c92bfdbf1), Res.t(R.string.csv_17228a71dc), Icons.Filled.Code, {
             Api.raw("/gists", query = mapOf("per_page" to "30"))
-        }, link = "https://gist.github.com/", scope = "账号级",
-            emptyText = "你的账号还没有公开/私密 Gist；点右上角 + 可以新建。",
-            errorHint = "403 表示 token 缺少 gist 权限；到 GitHub Settings→Applications 勾选 gist 后重新登录。"),
-        MoreFeature("组织 / 团队", "我加入的组织，以及每个组织里能看到的团队", Icons.Filled.Group, {
+        }, link = "https://gist.github.com/", scope = Res.t(R.string.csv_80829c35b1),
+            emptyText = Res.t(R.string.csv_77d29083e7),
+            errorHint = Res.t(R.string.csv_7f714d67a9)),
+        MoreFeature(Res.t(R.string.csv_8b496179d9), Res.t(R.string.csv_75ea59366a), Icons.Filled.Group, {
             orgsTeams()
-        }, link = "https://github.com/settings/organizations", scope = "账号级",
-            emptyText = "这个账号还没有加入任何组织；没有组织时这里就是 0 条。",
-            errorHint = "403 表示 token 缺少 read:org，或组织启用了 SSO 还没授权。"),
-        MoreFeature("Packages 包", "你账号可见的容器/依赖包（按类型逐个查询；需要 read:packages）", Icons.Filled.Storage, {
+        }, link = "https://github.com/settings/organizations", scope = Res.t(R.string.csv_80829c35b1),
+            emptyText = Res.t(R.string.csv_4fd0870c8d),
+            errorHint = Res.t(R.string.csv_1e7d238b0d)),
+        MoreFeature(Res.t(R.string.csv_5cc938c178), Res.t(R.string.csv_696d697659), Icons.Filled.Storage, {
             packages()
-        }, scope = "账号级",
-            emptyText = "这个账号目前没有可见的 Packages（容器/npm/Maven/RubyGems/NuGet 都查过了）；没有发布过包就是 0 条。",
-            errorHint = "403 表示 token 缺少 read:packages；空数组则是真的没有包，不是仓库问题。"),
-        MoreFeature("Marketplace / Apps", "真实 Marketplace 购买记录；GitHub App installations 接口只对 App 令牌开放，OAuth 令牌无法列，页面里保留官方入口。", Icons.Filled.Extension, {
+        }, scope = Res.t(R.string.csv_80829c35b1),
+            emptyText = Res.t(R.string.csv_d2b8c2c458),
+            errorHint = Res.t(R.string.csv_c6202c0e40)),
+        MoreFeature("Marketplace / Apps", Res.t(R.string.csv_5e16b66d12), Icons.Filled.Extension, {
             val purchases = runCatching { Api.raw("/user/marketplace_purchases", query = mapOf("per_page" to "30")) }.getOrElse { "[]" }
             JsonObject().apply {
                 add("marketplace_purchases", JsonParser.parseString(purchases))
-                addProperty("installations_api", "需要 GitHub App token；OAuth token 不能列 installations")
+                addProperty("installations_api", Res.t(R.string.csv_482cd54c08))
                 addProperty("manage_url", "https://github.com/settings/installations")
             }.toString()
-        }, link = "https://github.com/settings/installations", scope = "账号级",
-            emptyText = "没有 Marketplace 购买记录；GitHub App installations 接口只接受 App token，普通 OAuth token 查不到，这是官方限制。",
-            errorHint = "installations 的 403 是官方限制，不代表你的令牌坏了；购买记录为空表示确实没买。"),
-        MoreFeature("Codespaces 云端开发环境", "列出你的 Codespace，并显示状态/机器/仓库", Icons.Filled.Cloud, {
+        }, link = "https://github.com/settings/installations", scope = Res.t(R.string.csv_80829c35b1),
+            emptyText = Res.t(R.string.csv_b2988b42ba),
+            errorHint = Res.t(R.string.csv_a194972718)),
+        MoreFeature(Res.t(R.string.csv_7280cd81df), Res.t(R.string.csv_61120bf913), Icons.Filled.Cloud, {
             Api.raw("/user/codespaces", query = mapOf("per_page" to "30"))
-        }, link = "https://github.com/codespaces", scope = "账号级",
-            emptyText = "这个账号当前没有 Codespace；没有创建过就是 0 条。",
-            errorHint = "403/404 表示 token 缺少 codespace 权限，或账号没有启用 Codespaces。"),
-        MoreFeature("安全通告", "GitHub 全球安全通告（真实公开数据）", Icons.Filled.Security, {
+        }, link = "https://github.com/codespaces", scope = Res.t(R.string.csv_80829c35b1),
+            emptyText = Res.t(R.string.csv_06a4437eb6),
+            errorHint = Res.t(R.string.csv_10e85e3ab5)),
+        MoreFeature(Res.t(R.string.csv_1e28f1b2fa), Res.t(R.string.csv_61f24e7cc7), Icons.Filled.Security, {
             Api.raw("/advisories", query = mapOf("per_page" to "20"))
-        }, link = "https://github.com/advisories", scope = "全局",
-            emptyText = "GitHub 当前没有可展示的安全通告（很少见）。",
-            errorHint = "这是 GitHub 公共数据，403 通常是网络/网关拦截，不是仓库权限。")
+        }, link = "https://github.com/advisories", scope = Res.t(R.string.csv_2be75b1044),
+            emptyText = Res.t(R.string.csv_fd704a0367),
+            errorHint = Res.t(R.string.csv_804533f65e))
     )
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Column { Text("更多 GitHub 能力", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text("全部读取真实 GitHub API · 没有模拟数据", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                title = { Column { Text(Res.t(R.string.csv_1da479ee3f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(Res.t(R.string.csv_bddfce47b8), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
-                    IconButton({ creatingGist = true }) { Icon(Icons.Filled.Add, "新建 Gist") }
+                    IconButton({ creatingGist = true }) { Icon(Icons.Filled.Add, Res.t(R.string.csv_5092c7200a)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
@@ -106,7 +108,7 @@ fun UserMoreScreen(nav: NavController) {
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Text("这里是【账号级】能力，不绑定某个仓库：Gists、Packages、Codespaces、Marketplace、组织、安全通告都是你账号/全球范围的数据。显示 0 条通常就是账号确实还没有；不代表仓库坏了。",
+                Text(Res.t(R.string.csv_1463543d47),
                     fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
             }
@@ -119,11 +121,11 @@ fun UserMoreScreen(nav: NavController) {
                         Icon(Icons.Filled.Notifications, null, Modifier.size(24.dp), tint = GH.blue)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("订阅管理", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            Text("查看全部仓库订阅和用户关注 · 多选取消 · 可撤销 · 支持排序", fontSize = 10.sp,
+                            Text(Res.t(R.string.csv_2d1c66bdf3), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(Res.t(R.string.csv_fe168098bf), fontSize = 10.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
-                        Text("进入", fontSize = 11.sp, color = GH.blue)
+                        Text(Res.t(R.string.csv_84b2bd4a95), fontSize = 11.sp, color = GH.blue)
                     }
                 }
             }
@@ -137,14 +139,14 @@ fun UserMoreScreen(nav: NavController) {
         var busy by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { if (!busy) creatingGist = false },
-            title = { Text("新建 Gist") },
+            title = { Text(Res.t(R.string.csv_5092c7200a)) },
             text = {
                 Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                    OutlinedTextField(filename, { filename = it }, label = { Text("文件名（如 snippet.md）") }, singleLine = true)
+                    OutlinedTextField(filename, { filename = it }, label = { Text(Res.t(R.string.csv_77f12cc991)) }, singleLine = true)
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(desc, { desc = it }, label = { Text("说明（可空）") }, singleLine = true)
+                    OutlinedTextField(desc, { desc = it }, label = { Text(Res.t(R.string.csv_6591668f91)) }, singleLine = true)
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(body, { body = it }, label = { Text("内容") }, minLines = 5)
+                    OutlinedTextField(body, { body = it }, label = { Text(Res.t(R.string.csv_2d711b09bd)) }, minLines = 5)
                 }
             },
             confirmButton = { TextButton(enabled = !busy && filename.isNotBlank(), onClick = {
@@ -161,13 +163,13 @@ fun UserMoreScreen(nav: NavController) {
                         }
                         Api.raw("/gists", "POST", jo.toString())
                         creatingGist = false; gistVersion++
-                        Toast.makeText(ctx, "Gist 已创建", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, Res.t(R.string.csv_929df9c422), Toast.LENGTH_SHORT).show()
                     } catch (e: Exception) {
-                        Toast.makeText(ctx, "创建失败：${e.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(ctx, Res.t(R.string.dyn_d832132e6d, e.message), Toast.LENGTH_LONG).show()
                     } finally { busy = false }
                 }
-            }) { Text(if (busy) "创建中…" else "创建") } },
-            dismissButton = { TextButton({ if (!busy) creatingGist = false }) { Text("取消") } }
+            }) { Text(if (busy) Res.t(R.string.csv_d156b373ad) else Res.t(R.string.csv_d9ac9228e8)) } },
+            dismissButton = { TextButton({ if (!busy) creatingGist = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 }
@@ -185,15 +187,15 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
     }
     val base = "/repos/$owner/$repo"
     val features = listOf(
-        MoreFeature("Wiki 文档", "GitHub 官方没有开放 Wiki 的 REST 写入接口；这里提供真实 Wiki 入口和仓库 Wiki 地址，不用假页面糊弄。",
+        MoreFeature(Res.t(R.string.csv_68c84066a5), Res.t(R.string.csv_0c722ba785),
             Icons.Filled.Article, {
                 JsonObject().apply {
-                    addProperty("status", "GitHub REST 未提供 Wiki 读写接口")
+                    addProperty("status", Res.t(R.string.csv_fdd0360df6))
                     addProperty("url", "https://github.com/$owner/$repo/wiki")
                     addProperty("git_url", "https://github.com/$owner/$repo.wiki.git")
                 }.toString()
             }, link = "https://github.com/$owner/$repo/wiki"),
-        MoreFeature("Projects 项目", "仓库的 Projects V2（GraphQL 真实数据）", Icons.Filled.AccountTree, {
+        MoreFeature(Res.t(R.string.csv_3b9835e21c), Res.t(R.string.csv_4d635241a7), Icons.Filled.AccountTree, {
             val q = "query(\$owner:String!,\$repo:String!){repository(owner:\$owner,name:\$repo){projectsV2(first:30){totalCount nodes{id number title closed public shortDescription url}}}}"
             val body = JsonObject().apply {
                 addProperty("query", q)
@@ -201,37 +203,37 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
             }.toString()
             Api.raw("/graphql", "POST", body)
         }, link = "https://github.com/$owner/$repo/projects",
-            emptyText = "这个仓库还没有 Projects V2；没有创建过就是 0 条，不是 token 没权限。",
-            errorHint = "0 条是仓库没有项目；403 才看 project 权限。"),
-        MoreFeature("Packages 包", "你账号可见的包（Packages 属于用户/组织，不按仓库拆分；需要 read:packages）", Icons.Filled.Storage, {
+            emptyText = Res.t(R.string.csv_fd115557c9),
+            errorHint = Res.t(R.string.csv_f08f0213fb)),
+        MoreFeature(Res.t(R.string.csv_5cc938c178), Res.t(R.string.csv_8c5fb0ba11), Icons.Filled.Storage, {
             packages()
-        }, scope = "账号级",
-            emptyText = "Packages 是账号级数据，不属于这个仓库；账号没有发布过包就是 0 条。",
-            errorHint = "403 看 read:packages；空数组不是仓库没启用。"),
-        MoreFeature("Pages 静态站点", "查看 Pages 站点配置，并可触发一次真实构建", Icons.Filled.Web, {
+        }, scope = Res.t(R.string.csv_80829c35b1),
+            emptyText = Res.t(R.string.csv_c84a5547a3),
+            errorHint = Res.t(R.string.csv_3cddd6bde5)),
+        MoreFeature(Res.t(R.string.csv_8e04cdc38f), Res.t(R.string.csv_55d6fdc8f6), Icons.Filled.Web, {
             runCatching { Api.raw("$base/pages") }.getOrElse {
                 JsonObject().apply {
                     addProperty("enabled", false)
-                    addProperty("reason", "GitHub 返回 404：这个仓库没有启用 Pages，或 Pages 还没有发布。去 Settings→Pages 选择分支并保存。")
+                    addProperty("reason", Res.t(R.string.csv_e84c72f693))
                 }.toString()
             }
-        }, emptyText = "这个仓库还没有启用 Pages，所以接口返回 404；去 Settings→Pages 选择分支并保存后再回来。",
-            errorHint = "404 通常是 Pages 没启用；403 才看 token 的 repo 权限。",
-            actionLabel = "重新构建 Pages", action = {
+        }, emptyText = Res.t(R.string.csv_ab29c3abb7),
+            errorHint = Res.t(R.string.csv_227604fb47),
+            actionLabel = Res.t(R.string.csv_9f50a9b8c2), action = {
             Api.raw("$base/pages/builds", "POST", "{}")
-            "已提交 Pages 构建请求"
+            Res.t(R.string.csv_a27cbd55dc)
         }, link = "https://github.com/$owner/$repo/settings/pages"),
-        MoreFeature("Deployments 部署", "仓库的真实部署记录", Icons.Filled.RocketLaunch, {
+        MoreFeature(Res.t(R.string.csv_97124c116f), Res.t(R.string.csv_45c1bc02d0), Icons.Filled.RocketLaunch, {
             Api.raw("$base/deployments", query = mapOf("per_page" to "20"))
         }, link = "https://github.com/$owner/$repo/deployments",
-            emptyText = "这个仓库最近没有部署记录；空数组表示确实没部署过，不是权限。",
-            errorHint = "0 条是没部署；403 才看 deployments 权限。"),
-        MoreFeature("Environments 环境", "生产/预发等部署环境和保护规则", Icons.Filled.Dns, {
+            emptyText = Res.t(R.string.csv_6506206117),
+            errorHint = Res.t(R.string.csv_1da437c039)),
+        MoreFeature(Res.t(R.string.csv_8bb26d08f2), Res.t(R.string.csv_a0b9dc8818), Icons.Filled.Dns, {
             Api.raw("$base/environments", query = mapOf("per_page" to "20"))
         }, link = "https://github.com/$owner/$repo/settings/environments",
-            emptyText = "这个仓库还没有创建 Environment；0 个是真实状态。",
-            errorHint = "0 个是没建环境；403 才看环境权限。"),
-        MoreFeature("分支保护 / Rulesets", "查看分支保护与仓库规则集；只读展示真实配置", Icons.Filled.Security, {
+            emptyText = Res.t(R.string.csv_e125a457c7),
+            errorHint = Res.t(R.string.csv_eeaa85566b)),
+        MoreFeature(Res.t(R.string.csv_8f478b1aaa), Res.t(R.string.csv_6a27cc6a6f), Icons.Filled.Security, {
             val protection = runCatching { Api.raw("$base/branches/${Api.enc(branch)}/protection") }.getOrElse { "{\"error\":\"${it.message}\"}" }
             val rulesets = runCatching { Api.raw("$base/rulesets", query = mapOf("per_page" to "20")) }.getOrElse { "[]" }
             JsonObject().apply {
@@ -240,9 +242,9 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
                 add("rulesets", JsonParser.parseString(rulesets))
             }.toString()
         }, link = "https://github.com/$owner/$repo/settings/branches",
-            emptyText = "main 分支未设置保护规则；404 是 GitHub 的正常回答，不是权限失败。",
-            errorHint = "404=分支未保护；403=token 没有分支保护读取权限。"),
-        MoreFeature("Dependabot / 安全通告", "仓库 Dependabot 告警 + GitHub 全球安全通告；告警需要 security_events 权限", Icons.Filled.BugReport, {
+            emptyText = Res.t(R.string.csv_feb5b96d0d),
+            errorHint = Res.t(R.string.csv_eb94ec8f5f)),
+        MoreFeature(Res.t(R.string.csv_94a491a08e), Res.t(R.string.csv_a77d966c3f), Icons.Filled.BugReport, {
             val alerts = runCatching { Api.raw("$base/dependabot/alerts", query = mapOf("state" to "open", "per_page" to "20")) }
                 .getOrElse {
                     val msg = it.message?.replace('"', '\'') ?: "读取失败"
@@ -251,36 +253,36 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
             val advisories = runCatching { Api.raw("/advisories", query = mapOf("per_page" to "10")) }.getOrElse { "[]" }
             JsonObject().apply { add("dependabot_alerts", JsonParser.parseString(alerts)); add("advisories", JsonParser.parseString(advisories)) }.toString()
         }, link = "https://github.com/$owner/$repo/security",
-            emptyText = "Dependabot 告警为 0；如果显示 dependabot_error，说明仓库没有启用 Dependabot alerts，而不是令牌没勾权限。",
-            errorHint = "403 Dependabot alerts are disabled：去仓库 Settings→Code security and analysis 启用 Dependabot alerts。"),
-        MoreFeature("Checks / 提交状态", "当前分支最新提交的 check-runs 和 commit statuses", Icons.Filled.CheckCircle, {
+            emptyText = Res.t(R.string.csv_78913e58a5),
+            errorHint = Res.t(R.string.csv_74d9a8e4a4)),
+        MoreFeature(Res.t(R.string.csv_bcf6ea554f), Res.t(R.string.csv_f2e1952530), Icons.Filled.CheckCircle, {
             val checks = runCatching { Api.raw("$base/commits/${Api.enc(branch)}/check-runs", query = mapOf("per_page" to "20")) }.getOrElse { "{}" }
             val status = runCatching { Api.raw("$base/commits/${Api.enc(branch)}/status") }.getOrElse { "{}" }
             JsonObject().apply { add("check_runs", JsonParser.parseString(checks)); add("combined_status", JsonParser.parseString(status)) }.toString()
         }, link = "https://github.com/$owner/$repo/actions",
-            emptyText = "当前分支没有 check-runs / statuses；0 条表示没有 Actions 运行或检查，不是权限失败。",
-            errorHint = "0 条是没检查；403/404 才看 Actions/checks 权限。"),
-        MoreFeature("Labels 标签", "仓库全部标签；可查看颜色和描述", Icons.Filled.Label, {
+            emptyText = Res.t(R.string.csv_290d73143e),
+            errorHint = Res.t(R.string.csv_92095dc841)),
+        MoreFeature(Res.t(R.string.csv_a83a0059c0), Res.t(R.string.csv_5ece3cfde1), Icons.Filled.Label, {
             Api.raw("$base/labels", query = mapOf("per_page" to "50"))
         }, link = "https://github.com/$owner/$repo/labels",
-            emptyText = "这个仓库还没有标签；点上面“新建标签”可以创建。",
-            errorHint = "0 条表示没建标签；403 才看 issues 权限。"),
-        MoreFeature("Milestones 里程碑", "仓库里程碑和完成进度", Icons.Filled.Flag, {
+            emptyText = Res.t(R.string.csv_287629e0a8),
+            errorHint = Res.t(R.string.csv_82ac683e31)),
+        MoreFeature(Res.t(R.string.csv_380abfb808), Res.t(R.string.csv_2ee0e0b986), Icons.Filled.Flag, {
             Api.raw("$base/milestones", query = mapOf("state" to "all", "per_page" to "20"))
         }, link = "https://github.com/$owner/$repo/milestones",
-            emptyText = "这个仓库还没有里程碑；点上面“新建里程碑”可以创建。",
-            errorHint = "0 条表示没建里程碑；403 才看 issues 权限。"),
-        MoreFeature("Pull 审查 / Reviewer", "最近 PR 的 draft 状态、requested_reviewers 和真实 review 列表", Icons.Filled.RateReview, {
+            emptyText = Res.t(R.string.csv_79af439920),
+            errorHint = Res.t(R.string.csv_cf4c9d303c)),
+        MoreFeature(Res.t(R.string.csv_42ebc6f9a1), Res.t(R.string.csv_25fc33d913), Icons.Filled.RateReview, {
             prReviews(owner, repo)
         }, link = "https://github.com/$owner/$repo/pulls",
-            emptyText = "当前没有打开的 PR；0 条是真实状态，不是权限失败。",
-            errorHint = "0 条是没 PR；403/404 才看 pull request 权限。"),
-        MoreFeature("Reactions 表态", "最近议题/PR 的 reactions 真实统计", Icons.Filled.EmojiEmotions, {
+            emptyText = Res.t(R.string.csv_4af6046da3),
+            errorHint = Res.t(R.string.csv_66c2020081)),
+        MoreFeature(Res.t(R.string.csv_2799abc2f2), Res.t(R.string.csv_23ab206e0c), Icons.Filled.EmojiEmotions, {
             reactions(owner, repo)
         }, link = "https://github.com/$owner/$repo/issues",
-            emptyText = "最近 3 条议题/PR 还没有表态；0 条是真实状态。锁定议题不允许添加 reaction。",
-            errorHint = "0 条是没表态；403 常见于议题被锁定，或 token 没有 reactions 权限。"),
-        MoreFeature("Traffic 仓库流量", "最近 14 天的访问、克隆、热门路径和来源（需要 push 权限）", Icons.Filled.Traffic, {
+            emptyText = Res.t(R.string.csv_ff5f24ff7e),
+            errorHint = Res.t(R.string.csv_40b692f9c7)),
+        MoreFeature(Res.t(R.string.csv_b60b80775e), Res.t(R.string.csv_1bc4dfc41e), Icons.Filled.Traffic, {
             val views = runCatching { Api.raw("$base/traffic/views") }.getOrElse { "{}" }
             val clones = runCatching { Api.raw("$base/traffic/clones") }.getOrElse { "{}" }
             val paths = runCatching { Api.raw("$base/traffic/popular/paths") }.getOrElse { "[]" }
@@ -290,17 +292,17 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
                 add("popular_paths", JsonParser.parseString(paths)); add("referrers", JsonParser.parseString(refs))
             }.toString()
         }, link = "https://github.com/$owner/$repo/graphs/traffic",
-            emptyText = "最近 14 天没有访问/克隆数据；0 是真实流量，不代表没权限。",
-            errorHint = "0 是没流量；403 才看 repo push 权限。")
+            emptyText = Res.t(R.string.csv_9f73d735be),
+            errorHint = Res.t(R.string.csv_a7ae02a150))
     )
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Column { Text("更多能力 · $owner/$repo", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("真实 GitHub API · 点开卡片才会发请求", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
-                actions = { IconButton({ openUrl(ctx, "https://github.com/$owner/$repo") }) { Icon(Icons.Filled.OpenInNew, "浏览器") } },
+                title = { Column { Text(Res.t(R.string.dyn_ee919c5026, owner, repo), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(Res.t(R.string.csv_7065eaf9d3), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                actions = { IconButton({ openUrl(ctx, "https://github.com/$owner/$repo") }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_912302cb02)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
@@ -308,16 +310,16 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
         LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Text("这里是【当前仓库】$owner/$repo 的能力：Pages、Deployments、Environments、分支保护、Dependabot、Checks、Labels、Milestones、PR、Traffic 都只属于这个仓库。首页“更多”是账号级，两者不是同一套数据。",
+                Text(Res.t(R.string.dyn_161cb6ca1c, owner, repo),
                     fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { showLabel = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                        Icon(Icons.Filled.Label, null, Modifier.size(15.dp)); Spacer(Modifier.width(4.dp)); Text("新建标签", fontSize = 11.sp)
+                        Icon(Icons.Filled.Label, null, Modifier.size(15.dp)); Spacer(Modifier.width(4.dp)); Text(Res.t(R.string.csv_ef17979507), fontSize = 11.sp)
                     }
                     OutlinedButton(onClick = { showMilestone = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                        Icon(Icons.Filled.Flag, null, Modifier.size(15.dp)); Spacer(Modifier.width(4.dp)); Text("新建里程碑", fontSize = 11.sp)
+                        Icon(Icons.Filled.Flag, null, Modifier.size(15.dp)); Spacer(Modifier.width(4.dp)); Text(Res.t(R.string.csv_fdf2745e78), fontSize = 11.sp)
                     }
                 }
             }
@@ -331,14 +333,14 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
         var busy by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { if (!busy) showLabel = false },
-            title = { Text("新建标签", fontSize = 15.sp) },
+            title = { Text(Res.t(R.string.csv_ef17979507), fontSize = 15.sp) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    OutlinedTextField(lname, { lname = it }, label = { Text("名称") }, singleLine = true)
+                    OutlinedTextField(lname, { lname = it }, label = { Text(Res.t(R.string.csv_d7ec2d3fea)) }, singleLine = true)
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(lcolor, { lcolor = it }, label = { Text("颜色（6 位十六进制，如 1f6feb）") }, singleLine = true)
+                    OutlinedTextField(lcolor, { lcolor = it }, label = { Text(Res.t(R.string.csv_9d49737025)) }, singleLine = true)
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(ldesc, { ldesc = it }, label = { Text("描述（可空）") }, singleLine = true)
+                    OutlinedTextField(ldesc, { ldesc = it }, label = { Text(Res.t(R.string.csv_e83db65e83)) }, singleLine = true)
                 }
             },
             confirmButton = { TextButton(enabled = !busy && lname.isNotBlank(), onClick = {
@@ -347,12 +349,12 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
                     try {
                         Api.createLabel(owner, repo, lname.trim(), lcolor.trim(), ldesc.trim())
                         showLabel = false; dataVersion++
-                        Toast.makeText(ctx, "标签已创建", Toast.LENGTH_SHORT).show()
-                    } catch (e: Exception) { Toast.makeText(ctx, "创建失败：${e.message}", Toast.LENGTH_LONG).show() }
+                        Toast.makeText(ctx, Res.t(R.string.csv_e1b1fe7995), Toast.LENGTH_SHORT).show()
+                    } catch (e: Exception) { Toast.makeText(ctx, Res.t(R.string.dyn_d832132e6d, e.message), Toast.LENGTH_LONG).show() }
                     finally { busy = false }
                 }
-            }) { Text(if (busy) "创建中…" else "创建") } },
-            dismissButton = { TextButton({ if (!busy) showLabel = false }) { Text("取消") } }
+            }) { Text(if (busy) Res.t(R.string.csv_d156b373ad) else Res.t(R.string.csv_d9ac9228e8)) } },
+            dismissButton = { TextButton({ if (!busy) showLabel = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
     if (showMilestone) {
@@ -361,12 +363,12 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
         var busy by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { if (!busy) showMilestone = false },
-            title = { Text("新建里程碑", fontSize = 15.sp) },
+            title = { Text(Res.t(R.string.csv_fdf2745e78), fontSize = 15.sp) },
             text = {
                 Column {
-                    OutlinedTextField(mtitle, { mtitle = it }, label = { Text("标题") }, singleLine = true)
+                    OutlinedTextField(mtitle, { mtitle = it }, label = { Text(Res.t(R.string.csv_32c65d8d74)) }, singleLine = true)
                     Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(mdesc, { mdesc = it }, label = { Text("描述（可空）") }, minLines = 3)
+                    OutlinedTextField(mdesc, { mdesc = it }, label = { Text(Res.t(R.string.csv_e83db65e83)) }, minLines = 3)
                 }
             },
             confirmButton = { TextButton(enabled = !busy && mtitle.isNotBlank(), onClick = {
@@ -375,12 +377,12 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
                     try {
                         Api.createMilestone(owner, repo, mtitle.trim(), mdesc.trim())
                         showMilestone = false; dataVersion++
-                        Toast.makeText(ctx, "里程碑已创建", Toast.LENGTH_SHORT).show()
-                    } catch (e: Exception) { Toast.makeText(ctx, "创建失败：${e.message}", Toast.LENGTH_LONG).show() }
+                        Toast.makeText(ctx, Res.t(R.string.csv_4e622813cc), Toast.LENGTH_SHORT).show()
+                    } catch (e: Exception) { Toast.makeText(ctx, Res.t(R.string.dyn_d832132e6d, e.message), Toast.LENGTH_LONG).show() }
                     finally { busy = false }
                 }
-            }) { Text(if (busy) "创建中…" else "创建") } },
-            dismissButton = { TextButton({ if (!busy) showMilestone = false }) { Text("取消") } }
+            }) { Text(if (busy) Res.t(R.string.csv_d156b373ad) else Res.t(R.string.csv_d9ac9228e8)) } },
+            dismissButton = { TextButton({ if (!busy) showMilestone = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 }
@@ -478,7 +480,7 @@ private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(f.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(f.scope, fontSize = 9.sp, color = if (f.scope == "账号级") GH.purple else GH.blue,
+                        Text(f.scope, fontSize = 9.sp, color = if (f.scope == Res.t(R.string.csv_80829c35b1)) GH.purple else GH.blue,
                             modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp))
                     }
                     Text(f.desc, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -494,11 +496,11 @@ private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
                     when {
                         busy -> LoadingBox()
                         error != null -> Column {
-                            Text("读取失败：$error", fontSize = 11.sp, color = GH.red)
-                            Text(f.errorHint ?: "403 先看 token 是否勾选这项权限、组织 SSO 是否授权；404 先看仓库是否开启这个功能。下面按钮能直接去官方设置。",
+                            Text(Res.t(R.string.dyn_1af85e5459, error), fontSize = 11.sp, color = GH.red)
+                            Text(f.errorHint ?: Res.t(R.string.csv_e85e2c6219),
                                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             TextButton({ kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { load() } }) {
-                                Text("重试", fontSize = 11.sp)
+                                Text(Res.t(R.string.csv_132c5cdcce), fontSize = 11.sp)
                             }
                         }
                         text != null -> JsonBlock(text!!, f.emptyText)
@@ -509,18 +511,18 @@ private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
                             actionBusy = true
                             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                                 try {
-                                    val msg = f.action.invoke() ?: "操作已完成"
+                                    val msg = f.action.invoke() ?: Res.t(R.string.csv_f86c0ce250)
                                     Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
                                     text = null; error = null; load()
                                 } catch (e: Exception) {
-                                    Toast.makeText(ctx, "操作失败：${e.message}", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(ctx, Res.t(R.string.dyn_83acaecf63, e.message), Toast.LENGTH_LONG).show()
                                 } finally { actionBusy = false }
                             }
-                        }) { Text(if (actionBusy) "处理中…" else f.actionLabel, fontSize = 11.sp) }
+                        }) { Text(if (actionBusy) Res.t(R.string.csv_cf978c0252) else f.actionLabel, fontSize = 11.sp) }
                     }
                     if (f.link != null) {
                         TextButton({ openUrl(ctx, f.link) }) {
-                            Icon(Icons.Filled.OpenInNew, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)); Text("在浏览器打开", fontSize = 11.sp)
+                            Icon(Icons.Filled.OpenInNew, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)); Text(Res.t(R.string.csv_4758605fb3), fontSize = 11.sp)
                         }
                     }
                 }
@@ -540,7 +542,7 @@ private fun JsonBlock(raw: String, emptyText: String) {
     if (el.isJsonArray) {
         val arr = el.asJsonArray
         if (arr.size() == 0) { Text(emptyText, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant); return }
-        Text("共 ${arr.size()} 条", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(Res.t(R.string.dyn_4a7d84c725, arr.size()), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.fillMaxWidth()) {
             arr.take(25).forEach { item ->
                 val o = item.takeIf { it.isJsonObject }?.asJsonObject
@@ -550,13 +552,13 @@ private fun JsonBlock(raw: String, emptyText: String) {
                     val sub = subtitle(o)
                     val url = firstOf(o, "html_url", "url", "download_url")
                     Column(Modifier.fillMaxWidth().clickable { url?.let { openUrl(ctx, it) } }.padding(vertical = 4.dp)) {
-                        Text(title ?: "(无标题)", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(title ?: Res.t(R.string.csv_c59c58e97a), fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (sub.isNotBlank()) Text(sub, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
                     Divider1()
                 }
             }
-            if (arr.size() > 25) Text("只显示前 25 条，完整数据可复制原始 JSON", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (arr.size() > 25) Text(Res.t(R.string.csv_6b0695c4bf), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     } else if (el.isJsonObject) {
         val o = el.asJsonObject
@@ -579,8 +581,8 @@ private fun JsonBlock(raw: String, emptyText: String) {
         TextButton({
             val cm = ctx.getSystemService(ClipboardManager::class.java)
             cm?.setPrimaryClip(ClipData.newPlainText("JSON", raw))
-            Toast.makeText(ctx, "已复制原始 JSON", Toast.LENGTH_SHORT).show()
-        }) { Text("复制原始 JSON", fontSize = 10.sp) }
+            Toast.makeText(ctx, Res.t(R.string.csv_5420d70320), Toast.LENGTH_SHORT).show()
+        }) { Text(Res.t(R.string.csv_ed5726c627), fontSize = 10.sp) }
     }
 }
 
@@ -609,7 +611,7 @@ private fun firstOf(o: JsonObject, vararg keys: String): String? {
 private fun pretty(v: JsonElement): String = when {
     v.isJsonNull -> "null"
     v.isJsonPrimitive -> v.asString
-    v.isJsonArray -> "${v.asJsonArray.size()} 条"
+    v.isJsonArray -> Res.t(R.string.dyn_8671f49756, v.asJsonArray.size())
     v.isJsonObject -> v.asJsonObject.entrySet().take(5).joinToString(" · ") { "${it.key}=${pretty(it.value).take(60)}" }
     else -> v.toString()
 }
@@ -619,8 +621,8 @@ private fun subtitle(o: JsonObject): String {
     firstOf(o, "description", "body", "message", "shortDescription")?.takeIf { it.isNotBlank() }?.let { parts.add(it.replace("\n", " ").take(120)) }
     firstOf(o, "state", "status", "conclusion", "draft")?.let { parts.add(it) }
     firstOf(o, "stargazers_count", "download_count", "size", "open_issues_count")?.let { parts.add(it) }
-    o.get("reviews")?.takeIf { it.isJsonArray }?.let { parts.add("${it.asJsonArray.size()} 条 review") }
-    o.get("requested_reviewers")?.takeIf { it.isJsonArray }?.let { parts.add("${it.asJsonArray.size()} 位 reviewer") }
-    o.get("teams")?.takeIf { it.isJsonArray }?.let { parts.add("${it.asJsonArray.size()} 个团队") }
+    o.get("reviews")?.takeIf { it.isJsonArray }?.let { parts.add(Res.t(R.string.dyn_eba346be37, it.asJsonArray.size())) }
+    o.get("requested_reviewers")?.takeIf { it.isJsonArray }?.let { parts.add(Res.t(R.string.dyn_6b18c88b57, it.asJsonArray.size())) }
+    o.get("teams")?.takeIf { it.isJsonArray }?.let { parts.add(Res.t(R.string.dyn_733f28dbbb, it.asJsonArray.size())) }
     return parts.joinToString(" · ")
 }

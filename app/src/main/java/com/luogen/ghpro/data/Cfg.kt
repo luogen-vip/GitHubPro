@@ -59,6 +59,16 @@ object Cfg {
             Api.token = v
         }
 
+    /** 登录页尚未提交的令牌草稿；切换语言 / 重建界面后保留，成功登录后清空。 */
+    var loginTokenDraft: String
+        get() = sp.getString("login_token_draft", "") ?: ""
+        set(v) { sp.edit().putString("login_token_draft", v).apply() }
+
+    /** 登录页当前选中的标签；切换语言 / 重建界面后保持用户所在标签。 */
+    var loginTab: Int
+        get() = sp.getInt("login_tab", 0)
+        set(v) { sp.edit().putInt("login_tab", v).apply() }
+
     var login: String?
         get() = sp.getString("login", null)
         set(v) { sp.edit().putString("login", v).apply() }
@@ -170,6 +180,11 @@ object Cfg {
     var themeMode: Int   // 0 跟随系统 1 深色 2 浅色
         get() = sp.getInt("theme", 0)
         set(v) { sp.edit().putInt("theme", v).apply() }
+
+    /** 界面语言：system 表示跟随系统；其它值使用 AppLocales 中的语言代码。 */
+    var language: String
+        get() = sp.getString("ui_language", "system") ?: "system"
+        set(v) { sp.edit().putString("ui_language", v).apply() }
 
     /** 代码自动换行默认开启；关掉后恢复左右滑动，选择会保存在本地。 */
     var codeWrap: Boolean

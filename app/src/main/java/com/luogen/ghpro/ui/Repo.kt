@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.widget.Toast
 import androidx.navigation.NavController
+import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
@@ -133,7 +135,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
             if (!silent) error = if (e.message?.contains("404") == true || e.message?.contains("Not Found", true) == true)
-                "仓库不存在：作者可能已经删除、改名，或把它改成了私有仓库。\n如果它原本在你的 Star 列表里，会自动收到“仓库已消失”的通知。"
+                Res.t(R.string.csv_e543233b2a)
             else e.message
         } finally { loading = false }
     }
@@ -185,18 +187,18 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
         val fname = "${r.name}-$branch.zip"
         downloading = fname
         Cfg.touchRepo(r.full_name)
-        Toast.makeText(ctx, "开始下载源码 ZIP…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, Res.t(R.string.csv_835ace8a4d), Toast.LENGTH_SHORT).show()
         Downloader.startDownload(ctx, "https://github.com/${r.full_name}/archive/refs/heads/$branch.zip", fname,
-            source = "源码 ZIP", repo = r.full_name,
+            source = Res.t(R.string.csv_47415cb736), repo = r.full_name,
             onDone = { },
-            onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
+            onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
         downloading = null
     }
     if (showFavPicker) {
         FavPickerDialog(fullName = key, onDismiss = { showFavPicker = false }) { folderName ->
             showFavPicker = false
             favSaved = true
-            quickToast("已收藏到「$folderName」")
+            quickToast(Res.t(R.string.dyn_dd6d8cc21f, folderName))
         }
     }
     Scaffold(
@@ -210,16 +212,16 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                         Text(owner, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton(onClick = {
                         if (favSaved) {
                             Favorites.remove(key)
                             favSaved = false
-                            quickToast("已取消收藏")
+                            quickToast(Res.t(R.string.csv_3a906c714a))
                         } else showFavPicker = true
                     }) { Icon(if (favSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                        "收藏", tint = if (favSaved) GH.yellow else MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Res.t(R.string.csv_ae336cd047), tint = if (favSaved) GH.yellow else MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (!starReady) {
                         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
@@ -240,7 +242,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                             else UiCache.homeRepos.filter { it.full_name != key }
                             Bus.starChanged()
                         }
-                        quickToast(if (target) "已 Star" else "已取消 Star")
+                        quickToast(if (target) Res.t(R.string.csv_bac18fbcdf) else Res.t(R.string.csv_ce6136f3be))
                         statPending++
                         Bus.actions.launch {
                             try {
@@ -260,7 +262,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                                                       else (UiCache.homeRepos.filter { it.full_name != key } + base)
                                                 Bus.starChanged()
                                             }
-                                            quickToast("操作失败：${it.message}")
+                                            quickToast(Res.t(R.string.dyn_3c0649c5d2, it.message))
                                         }
                                     }
                             } finally { statPending = (statPending - 1).coerceAtLeast(0) }
@@ -276,7 +278,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                         val optimistic = base.copy(subscribers_count = (base.subscribers_count + if (target) 1 else -1).coerceAtLeast(0))
                         repo = optimistic
                         UiCache.repoData[key] = optimistic
-                        quickToast(if (target) "已订阅：仓库有动态会收到通知" else "已取消订阅")
+                        quickToast(if (target) Res.t(R.string.csv_0e9025a914) else Res.t(R.string.csv_aea5d3623e))
                         // 已有一个请求在飞：只记下“还要再同步一次”，绝不并发发出两个方向相反的请求。
                         // 等当前请求回来后再发最新状态，GitHub 最终状态才不会反序。
                         if (watchJob?.isActive == true) {
@@ -299,7 +301,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                             UiCache.repoWatchSnap[key] = base
                                             repo = base
                                             UiCache.repoData[key] = base
-                                            quickToast("操作失败：${result.exceptionOrNull()?.message}")
+                                            quickToast(Res.t(R.string.dyn_a66919e370, result.exceptionOrNull()?.message))
                                         }
                                         break
                                     }
@@ -321,11 +323,11 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                             }
                         }
                     }) { Icon(if (watching) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-                        if (watching) "取消订阅这个仓库" else "订阅这个仓库") }
+                        if (watching) Res.t(R.string.csv_2bd73ad9ca) else Res.t(R.string.csv_f9d91f296b)) }
                     Box {
-                        IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, "更多") }
+                        IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, Res.t(R.string.csv_0ec9eaf9c3)) }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                            DropdownMenuItem(text = { Text("刷新最新状态") }, leadingIcon = { Icon(Icons.Filled.Refresh, null) }, onClick = {
+                            DropdownMenuItem(text = { Text(Res.t(R.string.csv_7dc4b624ea)) }, leadingIcon = { Icon(Icons.Filled.Refresh, null) }, onClick = {
                                 showMenu = false
                                 Api.invalidateGetCache()
                                 Api.invalidateConditionalCache()
@@ -334,22 +336,22 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                 UiCache.codeListing.keys.filter { it.startsWith("$key|") }.forEach { UiCache.codeListing.remove(it) }
                                 UiCache.fileContent.keys.filter { it.startsWith("$key|") }.forEach { UiCache.fileContent.remove(it) }
                                 refreshSeq++
-                                scope.launch { load(); Toast.makeText(ctx, "已刷新当前页面", Toast.LENGTH_SHORT).show() }
+                                scope.launch { load(); Toast.makeText(ctx, Res.t(R.string.csv_ab175cad75), Toast.LENGTH_SHORT).show() }
                             })
-                            DropdownMenuItem(text = { Text("更多 GitHub 能力") }, leadingIcon = { Icon(Icons.Filled.Extension, null) }, onClick = {
+                            DropdownMenuItem(text = { Text(Res.t(R.string.csv_1da479ee3f)) }, leadingIcon = { Icon(Icons.Filled.Extension, null) }, onClick = {
                                 showMenu = false; nav.navigate("more/$owner/$name")
                             })
-                            DropdownMenuItem(text = { Text("订阅管理") }, leadingIcon = { Icon(Icons.Filled.Bookmark, null) }, onClick = {
+                            DropdownMenuItem(text = { Text(Res.t(R.string.csv_2d1c66bdf3)) }, leadingIcon = { Icon(Icons.Filled.Bookmark, null) }, onClick = {
                                 showMenu = false; nav.navigate("subs")
                             })
-                            DropdownMenuItem(text = { Text("在浏览器打开") }, leadingIcon = { Icon(Icons.Filled.OpenInNew, null) }, onClick = {
+                            DropdownMenuItem(text = { Text(Res.t(R.string.csv_4758605fb3)) }, leadingIcon = { Icon(Icons.Filled.OpenInNew, null) }, onClick = {
                                 showMenu = false; openUrl(ctx, repo?.html_url)
                             })
-                            DropdownMenuItem(text = { Text("下载源码 ZIP") }, leadingIcon = { Icon(Icons.Filled.Download, null) }, onClick = {
+                            DropdownMenuItem(text = { Text(Res.t(R.string.csv_f9e7e35bef)) }, leadingIcon = { Icon(Icons.Filled.Download, null) }, onClick = {
                                 showMenu = false
                                 startZipDownload()
                             })
-                            DropdownMenuItem(text = { Text("复刻 Fork 到我的账号") }, onClick = {
+                            DropdownMenuItem(text = { Text(Res.t(R.string.csv_a46cb460f9)) }, onClick = {
                                 showMenu = false
                                 Bus.actions.launch {
                                     runCatching { Api.fork(owner, name) }
@@ -357,24 +359,24 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                             Cfg.touchRepo(key)
                                             repo = repo?.copy(forks_count = (repo?.forks_count ?: 0) + 1)
                                             repo?.let { UiCache.repoData[key] = it }
-                                            snackbar.showSnackbar("已复刻到 ${it.full_name}"); msg = it.full_name
+                                            snackbar.showSnackbar(Res.t(R.string.dyn_a22f0e499d, it.full_name)); msg = it.full_name
                                         }
-                                        .onFailure { snackbar.showSnackbar("复刻失败：${it.message}") }
+                                        .onFailure { snackbar.showSnackbar(Res.t(R.string.dyn_0b1b0ce9ce, it.message)) }
                                 }
                             })
-                            DropdownMenuItem(text = { Text(if (Cfg.isRepoMuted(key)) "开启此仓库通知" else "关闭此仓库通知") }, onClick = {
+                            DropdownMenuItem(text = { Text(if (Cfg.isRepoMuted(key)) Res.t(R.string.csv_34c4a72a47) else Res.t(R.string.csv_2cd16cb46b)) }, onClick = {
                                 showMenu = false
                                 val muted = !Cfg.isRepoMuted(key)
                                 Cfg.setRepoMuted(key, muted)
-                                Toast.makeText(ctx, if (muted) "已关闭 $key 的通知" else "已开启 $key 的通知", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, if (muted) Res.t(R.string.dyn_fb64be31ed, key) else Res.t(R.string.dyn_1383d033e0, key), Toast.LENGTH_SHORT).show()
                             })
                             if (repo?.permissions?.push == true) {
-                                DropdownMenuItem(text = { Text("编辑仓库设置") }, leadingIcon = { Icon(Icons.Filled.Edit, null) }, onClick = {
+                                DropdownMenuItem(text = { Text(Res.t(R.string.csv_178ca9aaf9)) }, leadingIcon = { Icon(Icons.Filled.Edit, null) }, onClick = {
                                     showMenu = false; nav.navigate("edit/$owner/$name")
                                 })
                             }
                             if (repo?.permissions?.admin == true) {
-                                DropdownMenuItem(text = { Text("删除仓库") }, leadingIcon = { Icon(Icons.Filled.Delete, null, tint = GH.red) }, onClick = {
+                                DropdownMenuItem(text = { Text(Res.t(R.string.csv_fc1ba0e06e)) }, leadingIcon = { Icon(Icons.Filled.Delete, null, tint = GH.red) }, onClick = {
                                     showMenu = false; confirmDelete = true
                                 })
                             }
@@ -403,20 +405,20 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                             Text(r.full_name, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                                 .clickable { r.owner?.login?.let { nav.navigate("user/$it") } })
-                            if (r.isPrivate) { Spacer(Modifier.width(5.dp)); TinyTag("私有", GH.yellow) }
+                            if (r.isPrivate) { Spacer(Modifier.width(5.dp)); TinyTag(Res.t(R.string.csv_3dc5185d81), GH.yellow) }
                         }
                         val issueCount = IssueCounts.get(r.full_name) ?: r.open_issues_count
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                             verticalAlignment = Alignment.CenterVertically) {
-                            Text("作者 ${r.owner?.login ?: owner}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(Res.t(R.string.dyn_1fedcb67a8, r.owner?.login ?: owner), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clickable { r.owner?.login?.let { nav.navigate("user/$it") } })
                             Text(" · Star ${r.stargazers_count}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable { peopleDialog = 0 }.padding(horizontal = 2.dp))
-                            Text("· 复刻 ${r.forks_count}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(Res.t(R.string.dyn_dfecabdbb4, r.forks_count), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable { peopleDialog = 1 }.padding(horizontal = 2.dp))
-                            Text("· 关注 ${r.subscribers_count}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(Res.t(R.string.dyn_ac799746e1, r.subscribers_count), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable { peopleDialog = 2 }.padding(horizontal = 2.dp))
-                            Text("· 议题 $issueCount", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(Res.t(R.string.dyn_8245ac235d, issueCount), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -433,7 +435,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                         )
                         if (desc.length > 40) {
                             Spacer(Modifier.width(4.dp))
-                            Text("全文", fontSize = 10.sp, color = GH.blue,
+                            Text(Res.t(R.string.csv_42d39e0280), fontSize = 10.sp, color = GH.blue,
                                 modifier = Modifier.clickable { showDesc = true }.padding(2.dp))
                         }
                     }
@@ -445,7 +447,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                 if (langsShown.isNotEmpty()) {
                     LanguageBar(langsShown, legend = true)
                 } else {
-                    Text("这个仓库还没有语言统计", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Res.t(R.string.csv_503ff8bda9), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -456,8 +458,12 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                 edgePadding = 4.dp,
                 divider = { Divider1() }
             ) {
-                listOf("概览", "代码", "议题", "拉取", "工作流", "发行版", "提交", "讨论", "贡献").forEachIndexed { i, t ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t, fontSize = 12.sp) })
+                listOf(
+                    R.string.tab_overview, R.string.tab_code, R.string.tab_issues, R.string.tab_pulls,
+                    R.string.tab_workflows, R.string.tab_releases, R.string.tab_commits, R.string.tab_discussions,
+                    R.string.tab_contributors
+                ).forEachIndexed { i, resId ->
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(resId), fontSize = 12.sp) })
                 }
             }
 
@@ -487,23 +493,23 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
         var input by rememberSaveable { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("删除仓库") },
+            title = { Text(Res.t(R.string.csv_fc1ba0e06e)) },
             text = {
                 Column {
-                    Text("这会从 GitHub 服务器上真正删除 ${owner}/${name}，不可恢复。请输入仓库名确认：", fontSize = 13.sp)
+                    Text(Res.t(R.string.dyn_5d1866b2f9, owner, name), fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(input, { input = it }, label = { Text(name) }, singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         isError = input.isNotBlank() && input != name)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { input = name }) { Text("一键填入「$name」", fontSize = 12.sp) }
+                        TextButton(onClick = { input = name }) { Text(Res.t(R.string.dyn_aecbd47721, name), fontSize = 12.sp) }
                         TextButton(onClick = {
                             val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
                             val txt = cm?.primaryClip?.getItemAt(0)?.text?.toString()?.trim().orEmpty()
                             if (txt.isNotEmpty()) input = txt
-                        }) { Text("粘贴", fontSize = 12.sp) }
+                        }) { Text(Res.t(R.string.csv_eafbece101), fontSize = 12.sp) }
                         if (input.isNotBlank() && input != name) {
-                            Text("名称不一致，无法删除", fontSize = 11.sp, color = GH.red)
+                            Text(Res.t(R.string.csv_bf2db1f5c2), fontSize = 11.sp, color = GH.red)
                         }
                     }
                 }
@@ -518,14 +524,14 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                 UiCache.invalidateHome()
                                 UiCache.invalidateRepo("$owner/$name")
                                 Bus.poke()
-                                Toast.makeText(ctx, "仓库 $owner/$name 已删除", Toast.LENGTH_LONG).show()
+                                Toast.makeText(ctx, Res.t(R.string.dyn_f6d7b6047e, owner, name), Toast.LENGTH_LONG).show()
                                 nav.popBackStack()
                             }
-                            .onFailure { snackbar.showSnackbar("删除失败：${it.message}") }
+                            .onFailure { snackbar.showSnackbar(Res.t(R.string.dyn_c98304dcce, it.message)) }
                     }
-                }) { Text("确认删除", color = GH.red) }
+                }) { Text(Res.t(R.string.csv_631cd22018), color = GH.red) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } }
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 
@@ -536,7 +542,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
     if (showDesc) {
         AlertDialog(
             onDismissRequest = { showDesc = false },
-            title = { Text("仓库完整描述", fontSize = 14.sp) },
+            title = { Text(Res.t(R.string.csv_8e86492f87), fontSize = 14.sp) },
             text = {
                 SelectionContainer {
                     Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
@@ -545,17 +551,9 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                     }
                 }
             },
-            confirmButton = { TextButton({ showDesc = false }) { Text("关闭") } },
-            dismissButton = { TextButton({ copyText(ctx, repo?.description ?: "", "已复制仓库描述") }) { Text("复制") } }
+            confirmButton = { TextButton({ showDesc = false }) { Text(Res.t(R.string.csv_b15d91274e)) } },
+            dismissButton = { TextButton({ copyText(ctx, repo?.description ?: "", Res.t(R.string.csv_d4ede2a8f7)) }) { Text(Res.t(R.string.csv_79d3abe929)) } }
         )
-    }
-}
-
-@Composable
-fun StatCol(num: String, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.clickable { onClick() }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(num, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -632,7 +630,7 @@ fun OverviewTab(
         readmeJob = null
         readmeSeq++
         readmeTrLoading = false
-        Toast.makeText(ctx, "已取消 README 翻译", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, Res.t(R.string.csv_038b291633), Toast.LENGTH_SHORT).show()
     }
 
     fun startReadme(to: String) {
@@ -640,13 +638,13 @@ fun OverviewTab(
         if (src.isBlank()) return
         if (!TranslateApi.isTranslatable(src)) {
             readmeTrLoading = false
-            readmeError = "代码/符号，无需翻译"
+            readmeError = Res.t(R.string.csv_46f59cdcb5)
             Toast.makeText(ctx, readmeError, Toast.LENGTH_SHORT).show()
             return
         }
         if (TranslateApi.sameLanguage(src, to)) {
             readmeTrLoading = false
-            readmeError = "原文已经是${TranslateApi.label(to)}，不需要强行翻译"
+            readmeError = Res.t(R.string.dyn_d665280c61, TranslateApi.label(to))
             Toast.makeText(ctx, readmeError, Toast.LENGTH_SHORT).show()
             return
         }
@@ -661,7 +659,7 @@ fun OverviewTab(
             readmeTrTarget = to
             readmeTrSource = src
             readmeShowOriginal = false
-            Toast.makeText(ctx, "已读取上次翻译，秒开", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, Res.t(R.string.csv_fabab54bdf), Toast.LENGTH_SHORT).show()
             return
         }
         readmeTrLoading = true
@@ -694,7 +692,7 @@ fun OverviewTab(
             } catch (e: TimeoutCancellationException) {
                 if (seq == readmeSeq) {
                     readmeTr = null
-                    readmeError = "翻译超时：网络中断或接口太久没响应，点重试"
+                    readmeError = Res.t(R.string.csv_cb227bd937)
                     Toast.makeText(ctx, readmeError, Toast.LENGTH_LONG).show()
                 }
             } catch (e: CancellationException) {
@@ -702,8 +700,8 @@ fun OverviewTab(
             } catch (e: Exception) {
                 if (seq == readmeSeq) {
                     readmeTr = null
-                    readmeError = e.message ?: "翻译失败"
-                    Toast.makeText(ctx, "README 翻译失败：$readmeError", Toast.LENGTH_LONG).show()
+                    readmeError = e.message ?: Res.t(R.string.csv_032ee1e346)
+                    Toast.makeText(ctx, Res.t(R.string.dyn_5dd7f7b052, readmeError), Toast.LENGTH_LONG).show()
                 }
             } finally {
                 if (seq == readmeSeq) readmeTrLoading = false
@@ -742,16 +740,16 @@ fun OverviewTab(
 
     Column(Modifier.fillMaxSize().verticalScroll(scrollState).padding(14.dp)) {
         // 语言条已经固定在仓库头部，所有页签都能看到，这里不再重复一条
-        KeyValue("分支", r.default_branch ?: "main", onClick = { })
-        KeyValue("语言", r.language ?: "—")
-        KeyValue("许可", r.license?.name ?: "未声明")
-        KeyValue("创建", fullTime(r.created_at))
+        KeyValue(Res.t(R.string.csv_bfc04cfda7), r.default_branch ?: "main", onClick = { })
+        KeyValue(Res.t(R.string.csv_295bb704f5), r.language ?: "—")
+        KeyValue(Res.t(R.string.csv_e883fb0b02), r.license?.name ?: Res.t(R.string.csv_043bf21e4f))
+        KeyValue(Res.t(R.string.csv_d9ac9228e8), fullTime(r.created_at))
         // 分开显示：updated_at 只是仓库资料（描述/设置/Star 等）变化，pushed_at 才是真的有代码推送
-        KeyValue("仓库资料更新", timeAgo(r.updated_at))
-        KeyValue("最近代码推送", timeAgo(r.pushed_at))
-        latestReleaseAt?.let { KeyValue("最近发布", timeAgo(it)) }
-        KeyValue("体积", humanSize(r.size * 1024))
-        KeyValue("主页", r.homepage, onClick = { openUrl(ctx, r.homepage) })
+        KeyValue(Res.t(R.string.csv_0f5849c44b), timeAgo(r.updated_at))
+        KeyValue(Res.t(R.string.csv_c989d2dc24), timeAgo(r.pushed_at))
+        latestReleaseAt?.let { KeyValue(Res.t(R.string.csv_33318a4afa), timeAgo(it)) }
+        KeyValue(Res.t(R.string.csv_972d5f82f3), humanSize(r.size * 1024))
+        KeyValue(Res.t(R.string.csv_b04ec75cde), r.homepage, onClick = { openUrl(ctx, r.homepage) })
         r.topics?.takeIf { it.isNotEmpty() }?.let { ts ->
             Spacer(Modifier.height(6.dp))
             // 标签横向排列，仓库标签多时必须能左右滑，不能只显示前 6 个
@@ -764,17 +762,17 @@ fun OverviewTab(
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = {
                 nav.navigate("user/${r.owner?.login}")
-            }) { Text("作者主页", fontSize = 12.sp) }
+            }) { Text(Res.t(R.string.csv_1a8f1f1b9d), fontSize = 12.sp) }
             OutlinedButton(onClick = {
                 val branch = r.default_branch ?: "main"
                 val fname = "${r.name}-$branch.zip"
-                Toast.makeText(ctx, "开始下载源码 ZIP…", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, Res.t(R.string.csv_835ace8a4d), Toast.LENGTH_SHORT).show()
                 Downloader.startDownload(ctx, "https://github.com/${r.full_name}/archive/refs/heads/$branch.zip", fname,
-                    source = "源码 ZIP", repo = r.full_name,
+                    source = Res.t(R.string.csv_47415cb736), repo = r.full_name,
                     onDone = { },
-                    onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
-            }) { Text("下载源码", fontSize = 12.sp) }
-            OutlinedButton(onClick = { openUrl(ctx, r.html_url) }) { Text("浏览器", fontSize = 12.sp) }
+                    onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
+            }) { Text(Res.t(R.string.csv_ea0009993a), fontSize = 12.sp) }
+            OutlinedButton(onClick = { openUrl(ctx, r.html_url) }) { Text(Res.t(R.string.csv_912302cb02), fontSize = 12.sp) }
         }
         Spacer(Modifier.height(12.dp))
         Divider1()
@@ -786,13 +784,13 @@ fun OverviewTab(
                 val sameLang = readmeSame
                 val hasTr = readmeTr != null && readmeTrTarget == readmeTarget && readmeTrSource == readme!!.trim()
                 val action = when {
-                    !readmeTranslatable -> "代码/符号，无需翻译"
-                    sameLang -> "已是${TranslateApi.label(readmeTarget)}"
-                    readmeTrLoading -> "取消翻译"
-                    hasTr && readmeShowOriginal -> "显示译文"
-                    hasTr -> "显示原文"
-                    readmeError != null -> "重试"
-                    else -> "翻译"
+                    !readmeTranslatable -> Res.t(R.string.csv_46f59cdcb5)
+                    sameLang -> Res.t(R.string.dyn_67d73fb8f5, TranslateApi.label(readmeTarget))
+                    readmeTrLoading -> Res.t(R.string.csv_f3255c435b)
+                    hasTr && readmeShowOriginal -> Res.t(R.string.csv_284fd46cb5)
+                    hasTr -> Res.t(R.string.csv_7fa213f043)
+                    readmeError != null -> Res.t(R.string.csv_132c5cdcce)
+                    else -> Res.t(R.string.csv_8b3607d0f4)
                 }
                 Text(action, fontSize = 10.sp,
                     color = when { !readmeTranslatable || sameLang -> MaterialTheme.colorScheme.onSurfaceVariant; readmeTrLoading -> GH.red; else -> GH.blue },
@@ -804,11 +802,11 @@ fun OverviewTab(
                             else -> startReadme(readmeTarget)
                         }
                     }.padding(horizontal = 6.dp, vertical = 2.dp))
-                Text("目标：${TranslateApi.label(readmeTarget)} ▾", fontSize = 9.sp, color = GH.blue,
+                Text(Res.t(R.string.dyn_30540d3aac, TranslateApi.label(readmeTarget)), fontSize = 9.sp, color = GH.blue,
                     maxLines = 1, softWrap = false,
                     modifier = Modifier.clickable { readmePicker = true }.padding(horizontal = 6.dp, vertical = 2.dp))
             }
-            Text("编辑", fontSize = 11.sp, color = GH.blue, maxLines = 1, softWrap = false,
+            Text(Res.t(R.string.csv_95b351c862), fontSize = 11.sp, color = GH.blue, maxLines = 1, softWrap = false,
                 modifier = Modifier.clickable {
                     editText = readme ?: ""
                     showEdit = true
@@ -830,17 +828,17 @@ fun OverviewTab(
             }, onDismiss = { readmePicker = false })
         }
         if (readmeTrLoading && (readme?.length ?: 0) > 3_000) {
-            Text("正在分段翻译，已出来的部分可以直接读；全文会自动继续补齐", fontSize = 9.sp,
+            Text(Res.t(R.string.csv_f7869367f8), fontSize = 9.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (readmeError != null && !TranslateApi.sameLanguage(readme.orEmpty(), readmeTarget)) {
-            Text("翻译失败：$readmeError", fontSize = 9.sp, color = GH.red,
+            Text(Res.t(R.string.dyn_8ab14b7df3, readmeError), fontSize = 9.sp, color = GH.red,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(6.dp))
         when {
             readmeLoading -> LoadingBox()
-            readme.isNullOrBlank() -> EmptyBox("这个仓库还没有 README，点右上角「编辑」可以直接创建")
+            readme.isNullOrBlank() -> EmptyBox(Res.t(R.string.csv_5ed8b3d0a3))
             else -> MdText(
                 if (readmeShowOriginal || readmeSame || readmeTr == null || readmeTrTarget != readmeTarget || readmeTrSource != readme!!.trim())
                     readme!!.take(100_000)
@@ -854,13 +852,13 @@ fun OverviewTab(
     if (showEdit) {
         AlertDialog(
             onDismissRequest = { if (!saving) showEdit = false },
-            title = { Text(if (readme.isNullOrBlank()) "创建 README" else "编辑 README", fontSize = 15.sp) },
+            title = { Text(if (readme.isNullOrBlank()) Res.t(R.string.csv_9821c9676d) else Res.t(R.string.csv_db75bc2548), fontSize = 15.sp) },
             text = {
                 Column {
                     OutlinedTextField(editText, { editText = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 360.dp),
-                        label = { Text("支持 Markdown") }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace))
+                        label = { Text(Res.t(R.string.csv_379cda60d8)) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontFamily = FontFamily.Monospace))
                     Spacer(Modifier.height(6.dp))
-                    Text("保存后会直接提交到 ${r.default_branch ?: "main"} 分支，刷新即可看到效果。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Res.t(R.string.repo_commit_branch, r.default_branch ?: "main"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {
@@ -878,20 +876,20 @@ fun OverviewTab(
                             UiCache.repoReadme[key] = editText
                             UiCache.repoReadmeLoaded.add(key)
                             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                Toast.makeText(ctx, "README 已保存", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, Res.t(R.string.csv_64bceb848a), Toast.LENGTH_SHORT).show()
                                 showEdit = false
                             }
                         } catch (e: Exception) {
                             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                Toast.makeText(ctx, "保存失败：${e.message}", Toast.LENGTH_LONG).show()
+                                Toast.makeText(ctx, Res.t(R.string.dyn_a1820dd95c, e.message), Toast.LENGTH_LONG).show()
                             }
                         } finally {
                             saving = false
                         }
                     }
-                }) { Text(if (saving) "保存中…" else "保存") }
+                }) { Text(if (saving) Res.t(R.string.csv_9b5d32d18c) else Res.t(R.string.csv_be5fbbe34c)) }
             },
-            dismissButton = { TextButton({ showEdit = false }) { Text("取消") } }
+            dismissButton = { TextButton({ showEdit = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 }
@@ -947,12 +945,12 @@ fun CommitsTab(nav: NavController, owner: String, name: String, repo: Repo) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text("${list.size} 条提交", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Res.t(R.string.dyn_5de5c16886, list.size), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         when {
             loading && list.isEmpty() -> LoadingBox()
             error != null -> ErrorBox(error) { scope.launch { load(1, true) } }
-            list.isEmpty() -> EmptyBox("没有提交记录")
+            list.isEmpty() -> EmptyBox(Res.t(R.string.csv_3ba63d4da6))
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 items(list, key = { it.sha }) { c ->
                     Row(Modifier.fillMaxWidth().clickable {
@@ -961,7 +959,7 @@ fun CommitsTab(nav: NavController, owner: String, name: String, repo: Repo) {
                         Avatar(c.author?.avatar_url ?: c.committer?.avatar_url, 26)
                         Spacer(Modifier.width(9.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(c.commit?.message?.lineSequence()?.firstOrNull() ?: "(无提交说明)",
+                            Text(c.commit?.message?.lineSequence()?.firstOrNull() ?: Res.t(R.string.csv_951a339c52),
                                 fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text("${c.author?.login ?: c.commit?.author?.name ?: ""} · ${timeAgo(c.commit?.author?.date)} · ${c.sha.take(7)}",
                                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -970,7 +968,7 @@ fun CommitsTab(nav: NavController, owner: String, name: String, repo: Repo) {
                     Divider1()
                 }
                 if (hasNext) item {
-                    TextButton(onClick = { scope.launch { load(page + 1, false) } }, modifier = Modifier.fillMaxWidth()) { Text("加载更多", fontSize = 12.sp) }
+                    TextButton(onClick = { scope.launch { load(page + 1, false) } }, modifier = Modifier.fillMaxWidth()) { Text(Res.t(R.string.csv_7728154995), fontSize = 12.sp) }
                 }
             }
         }
@@ -994,14 +992,14 @@ fun ContributorsTab(nav: NavController, owner: String, name: String) {
         }
     }
     if (loading) { LoadingBox(); return }
-    if (list.isEmpty()) { EmptyBox("暂无贡献者数据"); return }
+    if (list.isEmpty()) { EmptyBox(Res.t(R.string.csv_31760bfcc5)); return }
     LazyColumn(Modifier.fillMaxSize()) {
         items(list, key = { it.id }) { u ->
             Row(Modifier.fillMaxWidth().clickable { nav.navigate("user/${u.login}") }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Avatar(u.avatar_url, 34)
                 Spacer(Modifier.width(10.dp))
                 Text(u.login, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                Text("${u.contributions} 次提交", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(Res.t(R.string.dyn_c89a315da2, u.contributions), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Divider1()
         }
@@ -1049,12 +1047,12 @@ fun PeopleDialog(nav: NavController, owner: String, name: String, kind: Int, onC
         loading = false
     }
 
-    val title = when (kind) { 0 -> "点过 Star 的人"; 1 -> "复刻过的仓库"; 2 -> "关注这个仓库的人"; else -> "贡献者" }
+    val title = when (kind) { 0 -> Res.t(R.string.csv_d60825c7a7); 1 -> Res.t(R.string.csv_23a5bcc71d); 2 -> Res.t(R.string.csv_a99c715907); else -> Res.t(R.string.csv_5584b3522a) }
     val emptyText = when (kind) {
-        0 -> "GitHub 没有公开这个仓库的 Star 名单（官方接口受限），自己的仓库通常可以查看"
-        1 -> "还没有人复刻这个仓库"
-        2 -> "还没有人关注这个仓库（关注数可能为 0）"
-        else -> "暂无贡献者数据"
+        0 -> Res.t(R.string.csv_9424720512)
+        1 -> Res.t(R.string.csv_208527b9e4)
+        2 -> Res.t(R.string.csv_08e930ff4a)
+        else -> Res.t(R.string.csv_31760bfcc5)
     }
     AlertDialog(
         onDismissRequest = onClose,
@@ -1064,14 +1062,14 @@ fun PeopleDialog(nav: NavController, owner: String, name: String, kind: Int, onC
                 when {
                     loading -> LoadingBox()
                     err != null -> EmptyBox(when {
-                        kind == 2 -> "GitHub 只允许仓库管理员查看“关注者”名单，别人的仓库看不到具体是谁；关注人数仍然会显示。"
-                        kind == 0 -> "GitHub 没有公开这个仓库的 Star 名单（接口返回受限）。这不是网络问题，自己的仓库通常可以正常查看。"
-                        else -> "读取失败：$err"
+                        kind == 2 -> Res.t(R.string.csv_5a0abcc25b)
+                        kind == 0 -> Res.t(R.string.csv_7e72f235a8)
+                        else -> Res.t(R.string.dyn_0a3d124c8f, err)
                     })
                     list.isEmpty() -> EmptyBox(emptyText)
                     else -> LazyColumn(Modifier.fillMaxSize()) {
                         item {
-                            Text("已加载 ${list.size} 个" + if (hasMore) "（还有更多，可继续加载）" else "（已全部显示）",
+                            Text(Res.t(R.string.dyn_d71994e064, list.size) + if (hasMore) Res.t(R.string.csv_b4a8397e15) else Res.t(R.string.csv_9c60d55f49),
                                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp))
                         }
@@ -1080,7 +1078,7 @@ fun PeopleDialog(nav: NavController, owner: String, name: String, kind: Int, onC
                         items(list) { item ->
                             val (login, avatar, extra) = when (item) {
                                 is User -> Triple(item.login, item.avatar_url,
-                                    if (kind == 3) "${item.contributions} 次贡献" else if (kind == 2) "关注者" else "Star 用户")
+                                    if (kind == 3) Res.t(R.string.dyn_ba18a80f9f, item.contributions) else if (kind == 2) Res.t(R.string.csv_17ecd48979) else Res.t(R.string.csv_9c562b9086))
                                 is Repo -> Triple(item.full_name, item.owner?.avatar_url, "${item.stargazers_count} star")
                                 else -> Triple("", null, "")
                             }
@@ -1104,7 +1102,7 @@ fun PeopleDialog(nav: NavController, owner: String, name: String, kind: Int, onC
                                         loadingMore = false
                                     }
                                 }, modifier = Modifier.fillMaxWidth()) {
-                                    Text(if (loadingMore) "加载中…" else "加载更多", fontSize = 12.sp)
+                                    Text(if (loadingMore) Res.t(R.string.csv_fb4ca1cf1b) else Res.t(R.string.csv_7728154995), fontSize = 12.sp)
                                 }
                             }
                         }
@@ -1112,7 +1110,7 @@ fun PeopleDialog(nav: NavController, owner: String, name: String, kind: Int, onC
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("关闭") } }
+        confirmButton = { TextButton(onClick = onClose) { Text(Res.t(R.string.csv_b15d91274e)) } }
     )
 }
 
@@ -1142,19 +1140,19 @@ fun ActiveDownloadStrip(repoFilter: String? = null) {
                 if (d.status == "已完成") {
                     TextButton(onClick = { d.localPath?.let { PreviewBus.open(ctx, java.io.File(it)) } },
                         contentPadding = PaddingValues(horizontal = 6.dp)) {
-                        Text("打开", fontSize = 11.sp, color = GH.blue)
+                        Text(Res.t(R.string.csv_d7098f5050), fontSize = 11.sp, color = GH.blue)
                     }
                     IconButton({ Downloader.clearState(d.fileName) }, modifier = Modifier.size(26.dp)) {
-                        Icon(Icons.Filled.Close, "收起", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Filled.Close, Res.t(R.string.csv_def9e98b60), Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     Text(if (d.total > 0) "${d.percent}%" else d.status, fontSize = 11.sp, color = GH.blue)
                     IconButton({ Downloader.cancelDownload(d.fileName) }, modifier = Modifier.size(26.dp)) {
-                        Icon(Icons.Filled.Close, "取消下载", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Filled.Close, Res.t(R.string.csv_84fac4675b), Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-            if (d.status != "已完成") {
+            if (d.status != Res.t(R.string.csv_fad5222ca0)) {
                 LinearProgressIndicator(
                     progress = { if (d.total > 0) d.percent / 100f else 0f },
                     modifier = Modifier.fillMaxWidth().padding(top = 3.dp)
@@ -1162,7 +1160,7 @@ fun ActiveDownloadStrip(repoFilter: String? = null) {
                 Text(downloadAmountText(d), fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (d.total <= 0) Text(d.status, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
-                Text("已完成 · ${humanSize(d.total)} · ${d.publicPath ?: ""}", fontSize = 10.sp, color = GH.green)
+                Text(Res.t(R.string.repo_download_done, humanSize(d.total), d.publicPath ?: ""), fontSize = 10.sp, color = GH.green)
             }
         }
     }

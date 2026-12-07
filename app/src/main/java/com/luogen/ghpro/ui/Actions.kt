@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,20 +13,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -34,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Bus
-import com.luogen.ghpro.data.Artifact
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Job
 import com.luogen.ghpro.data.Repo
@@ -97,11 +94,11 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton({ scope.launch { load() } }) { Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp)) }
-            Text(if (lastSync == 0L) "同步中" else "${(System.currentTimeMillis() - lastSync) / 1000} 秒前同步 · 每 2 秒自动刷新",
+            Text(if (lastSync == 0L) Res.t(R.string.csv_2b76972cd5) else Res.t(R.string.dyn_644ae2fff7, (System.currentTimeMillis() - lastSync) / 1000),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text("自动", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Res.t(R.string.csv_3aed2c11e9), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Switch(checked = autoOn, onCheckedChange = { autoOn = it }, modifier = Modifier.height(28.dp))
-            IconButton({ showWf = !showWf }) { Text("工作流", fontSize = 10.sp, color = GH.blue) }
+            IconButton({ showWf = !showWf }) { Text(Res.t(R.string.csv_228526dc65), fontSize = 10.sp, color = GH.blue) }
         }
 
         if (showWf && workflows.isNotEmpty()) {
@@ -111,7 +108,7 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
                         Text(w.name, fontSize = 11.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         TinyTag(w.state, if (w.state == "active") GH.green else MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(6.dp))
-                        Text("运行", fontSize = 10.sp, color = GH.blue,
+                        Text(Res.t(R.string.csv_4c763bb67e), fontSize = 10.sp, color = GH.blue,
                             modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable {
                                 scope.launch {
                                     try { Api.dispatch(owner, name, w.id, repo.default_branch ?: "main"); Cfg.touchRepo("$owner/$name"); load() }
@@ -126,9 +123,9 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
         when {
             loading && runs.isEmpty() -> LoadingBox()
             error != null -> ErrorBox(error) { scope.launch { load() } }
-            runs.isEmpty() -> EmptyBox("这个仓库还没有工作流运行记录")
+            runs.isEmpty() -> EmptyBox(Res.t(R.string.csv_8a46f14afd))
             else -> LazyColumn(Modifier.fillMaxSize()) {
-                items(runs, key = { it.id }) { run ->
+                items(runs, key = { "${it.id}-${it.run_number}" }) { run ->
                     RunRow(run) { nav.navigate("run/$owner/$name/${run.id}") }
                     Divider1()
                 }
@@ -143,7 +140,7 @@ fun RunRow(run: Run, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(9.dp).clip(RoundedCornerShape(5.dp)).background(GH.statusColor(run.status, run.conclusion)))
             Spacer(Modifier.width(7.dp))
-            Text(run.display_title ?: run.name ?: "运行 #${run.run_number}",
+            Text(run.display_title ?: run.name ?: Res.t(R.string.dyn_92f60133ac, run.run_number),
                 fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f))
             Text("#${run.run_number}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -166,7 +163,7 @@ fun RunRow(run: Run, onClick: () -> Unit) {
                 active = runLive,
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                prefix = if (runLive) "已运行 " else "耗时 "
+                prefix = if (runLive) Res.t(R.string.csv_1d79b3a758) else Res.t(R.string.csv_3495b58d2e)
             )
         }
         Spacer(Modifier.height(3.dp))
@@ -176,7 +173,7 @@ fun RunRow(run: Run, onClick: () -> Unit) {
                 Text(it.login, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.weight(1f))
-            Text("${timeAgo(run.created_at)} · 第 ${run.run_attempt ?: 1} 次", fontSize = 9.sp,
+            Text(Res.t(R.string.dyn_8b8274889e, timeAgo(run.created_at), run.run_attempt ?: 1), fontSize = 9.sp,
                 maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -212,17 +209,19 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                 val a = if (includeArtifacts) async { Api.runArtifacts(owner, name, runId) } else null
                 Triple(r.await(), j.await(), a?.await())
             }
-            run = fresh.first
+            val freshRun = fresh.first
+            if (freshRun == null) throw java.io.IOException(Res.t(R.string.csv_228526dc65))
+            run = freshRun
             jobs = fresh.second
             fresh.third?.let { artifacts = it }
-            UiCache.runData[runId] = run!!
+            UiCache.runData[runId] = freshRun
             UiCache.runJobs[runId] = jobs
             if (includeArtifacts) UiCache.runArtifacts[runId] = artifacts
             error = null
-            if (showToast) Toast.makeText(ctx, "已刷新运行状态", Toast.LENGTH_SHORT).show()
+            if (showToast) Toast.makeText(ctx, Res.t(R.string.csv_a108864a93), Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             error = e.message
-            if (showToast) Toast.makeText(ctx, "刷新失败：${e.message}", Toast.LENGTH_LONG).show()
+            if (showToast) Toast.makeText(ctx, Res.t(R.string.dyn_3a45878802, e.message), Toast.LENGTH_LONG).show()
         } finally {
             loading = false
             if (showToast) refreshing = false
@@ -256,12 +255,12 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("工作流运行 #${run?.run_number ?: runId}", fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                title = { Text(Res.t(R.string.dyn_9a86b27d7e, run?.run_number ?: runId), fontSize = 15.sp) },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton(enabled = !refreshing, onClick = { scope.launch { load(showToast = true) } }) {
                         if (refreshing) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        else Icon(Icons.Filled.Refresh, "刷新")
+                        else Icon(Icons.Filled.Refresh, Res.t(R.string.csv_694fc5efa9))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -281,7 +280,7 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(r.display_title ?: r.name ?: "工作流", fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            Text(r.display_title ?: r.name ?: Res.t(R.string.csv_228526dc65), fontSize = 14.sp, fontWeight = FontWeight.Bold,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 StateChip(null, r.status, r.conclusion)
@@ -293,43 +292,43 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                             }
                         }
                         Box {
-                            IconButton({ more = true }) { Icon(Icons.Filled.MoreVert, "更多操作") }
+                            IconButton({ more = true }) { Icon(Icons.Filled.MoreVert, Res.t(R.string.csv_fff96edebc)) }
                             DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
-                                DropdownMenuItem(text = { Text("重新运行", fontSize = 13.sp) }, onClick = {
+                                DropdownMenuItem(text = { Text(Res.t(R.string.csv_b1fcee5378), fontSize = 13.sp) }, onClick = {
                                     more = false
                                     scope.launch {
-                                        try { Api.rerun(owner, name, runId); Cfg.touchRepo("$owner/$name"); snackbar.showSnackbar("已重新发起"); delay(1500); load() }
-                                        catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                        try { Api.rerun(owner, name, runId); Cfg.touchRepo("$owner/$name"); snackbar.showSnackbar(Res.t(R.string.csv_2528424bc8)); delay(1500); load() }
+                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                     }
                                 })
-                                DropdownMenuItem(text = { Text("取消运行", fontSize = 13.sp) }, onClick = {
+                                DropdownMenuItem(text = { Text(Res.t(R.string.csv_db1096dce8), fontSize = 13.sp) }, onClick = {
                                     more = false
                                     scope.launch {
-                                        try { Api.cancelRun(owner, name, runId); snackbar.showSnackbar("已取消"); delay(1500); load() }
-                                        catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                        try { Api.cancelRun(owner, name, runId); snackbar.showSnackbar(Res.t(R.string.csv_2111ccbb19)); delay(1500); load() }
+                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                     }
                                 })
-                                DropdownMenuItem(text = { Text("复制运行链接", fontSize = 13.sp) }, onClick = {
+                                DropdownMenuItem(text = { Text(Res.t(R.string.csv_02fd9d5615), fontSize = 13.sp) }, onClick = {
                                     more = false
                                     val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                                    cm?.setPrimaryClip(android.content.ClipData.newPlainText("链接", r.html_url ?: ""))
-                                    Toast.makeText(ctx, "已复制链接", Toast.LENGTH_SHORT).show()
+                                    cm?.setPrimaryClip(android.content.ClipData.newPlainText(Res.t(R.string.csv_bfe68d5844), r.html_url ?: ""))
+                                    Toast.makeText(ctx, Res.t(R.string.csv_2eac575ee8), Toast.LENGTH_SHORT).show()
                                 })
-                                DropdownMenuItem(text = { Text("下载本次日志", fontSize = 13.sp) }, onClick = {
+                                DropdownMenuItem(text = { Text(Res.t(R.string.csv_74fe1d81eb), fontSize = 13.sp) }, onClick = {
                                     more = false
-                                    Toast.makeText(ctx, "开始下载本次日志…", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(ctx, Res.t(R.string.csv_4b4181067f), Toast.LENGTH_SHORT).show()
                                     Downloader.startDownload(ctx,
                                         "https://api.github.com/repos/$owner/$name/actions/runs/$runId/logs",
                                         "logs-$runId.log", Cfg.token, useMirror = false,
-                                        source = "工作流日志", repo = "$owner/$name",
+                                        source = Res.t(R.string.csv_b68a831e2d), repo = "$owner/$name",
                                         onDone = { },
-                                        onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
+                                        onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
                                 })
-                                DropdownMenuItem(text = { Text("删除这次运行", fontSize = 13.sp, color = GH.red) }, onClick = {
+                                DropdownMenuItem(text = { Text(Res.t(R.string.csv_c9b2b78830), fontSize = 13.sp, color = GH.red) }, onClick = {
                                     more = false
                                     scope.launch {
-                                        try { Api.deleteRun(owner, name, runId); snackbar.showSnackbar("已删除运行记录"); nav.popBackStack() }
-                                        catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                        try { Api.deleteRun(owner, name, runId); snackbar.showSnackbar(Res.t(R.string.csv_af21d1368e)); nav.popBackStack() }
+                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                     }
                                 })
                             }
@@ -338,54 +337,54 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                     LazyColumn(Modifier.weight(1f)) {
                         item {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-                                KeyValue("发起人", r.actor?.login ?: r.triggering_actor?.login)
-                                KeyValue("开始时间", fullTime(r.run_started_at ?: r.created_at))
+                                KeyValue(Res.t(R.string.csv_d4285acb6d), r.actor?.login ?: r.triggering_actor?.login)
+                                KeyValue(Res.t(R.string.csv_592c595891), fullTime(r.run_started_at ?: r.created_at))
                                 val runLive = isLiveStatus(r.status)
                                 KeyValueLiveDuration(
-                                    label = "耗时",
+                                    label = Res.t(R.string.csv_39f1374d36),
                                     startIso = r.run_started_at ?: r.created_at,
                                     endIso = r.updated_at,
                                     active = runLive,
-                                    prefix = if (runLive) "已运行 " else "总耗时 "
+                                    prefix = if (runLive) Res.t(R.string.csv_1d79b3a758) else Res.t(R.string.csv_c6a9271c51)
                                 )
-                                KeyValue("提交", r.head_sha?.take(7))
-                                KeyValue("提交说明", r.head_commit?.message?.lineSequence()?.firstOrNull())
+                                KeyValue(Res.t(R.string.csv_939d5345ad), r.head_sha?.take(7))
+                                KeyValue(Res.t(R.string.csv_93f959ef1b), r.head_commit?.message?.lineSequence()?.firstOrNull())
                             }
                             Divider1()
                         }
                         if (artifacts.isNotEmpty()) {
                             item {
-                                Text("产物（${artifacts.size}）· 官方原地址下载", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                Text(Res.t(R.string.dyn_3c44eed13c, artifacts.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.padding(14.dp, 8.dp))
                             }
-                            items(artifacts, key = { it.id }) { a ->
+                            items(artifacts, key = { "${it.id}-${it.name}" }) { a ->
                                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(a.name, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text("${humanSize(a.size_in_bytes)} · ${timeAgo(a.created_at)} · ${if (a.expired) "已过期" else "有效"}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("${humanSize(a.size_in_bytes)} · ${timeAgo(a.created_at)} · ${if (a.expired) Res.t(R.string.artifact_expired) else Res.t(R.string.artifact_valid)}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         val ast = dlStates[Downloader.sanitize("${a.name}.zip")]
                                         if (ast != null && ast.active) {
-                                            Text("${ast.status} · ${ast.percent}% · ${humanSize(ast.speed)}/s",
+                                            Text("${downloadStatusText(ast.status)} · ${ast.percent}% · ${humanSize(ast.speed)}/s",
                                                 fontSize = 10.sp, color = GH.blue)
                                             Text(downloadAmountText(ast), fontSize = 10.sp, color = GH.blue)
                                         }
                                     }
                                     IconButton({
                                         val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("链接", a.archive_download_url ?: ""))
-                                        scope.launch { snackbar.showSnackbar("已复制产物链接（需登录令牌）") }
+                                        cm?.setPrimaryClip(android.content.ClipData.newPlainText(Res.t(R.string.csv_bfe68d5844), a.archive_download_url ?: ""))
+                                        scope.launch { snackbar.showSnackbar(Res.t(R.string.csv_2eb4d1e46b)) }
                                     }) { Icon(Icons.Filled.ContentCopy, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                                     IconButton(onClick = {
-                                        Toast.makeText(ctx, "开始下载产物 ${a.name}…", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(ctx, Res.t(R.string.dyn_7aa3428464, a.name), Toast.LENGTH_SHORT).show()
                                         Downloader.startDownload(ctx, a.archive_download_url ?: return@IconButton, "${a.name}.zip", Cfg.token, useMirror = false,
                                             expectedSize = a.size_in_bytes,
                                             onDone = { },
-                                            onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
+                                            onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
                                     }) { Icon(Icons.Filled.Download, null, Modifier.size(18.dp), tint = GH.blue) }
                                     IconButton(onClick = {
                                         scope.launch {
                                             try { Api.deleteArtifact(owner, name, a.id); load() }
-                                            catch (e: Exception) { snackbar.showSnackbar("删除失败：${e.message}") }
+                                            catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_fc4d4c7bed, e.message)) }
                                         }
                                     }) { Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red) }
                                 }
@@ -393,9 +392,9 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                             }
                         }
                         item {
-                            Text("任务（${jobs.size}）", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(14.dp, 8.dp))
+                            Text(Res.t(R.string.dyn_41a4961897, jobs.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(14.dp, 8.dp))
                         }
-                        items(jobs, key = { it.id }) { job ->
+                        items(jobs, key = { "${it.id}-${it.name}" }) { job ->
                             Column(Modifier.fillMaxWidth().clickable { expanded = if (expanded == job.id) null else job.id }.padding(14.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(Modifier.size(9.dp).clip(RoundedCornerShape(5.dp)).background(GH.statusColor(job.status, job.conclusion)))
@@ -409,7 +408,7 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                                         active = jobLive,
                                         fontSize = 10.sp,
                                         color = if (jobLive) GH.yellow else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        prefix = if (jobLive) "已运行 " else ""
+                                        prefix = if (jobLive) Res.t(R.string.csv_1d79b3a758) else ""
                                     )
                                 }
                                 Spacer(Modifier.height(3.dp))
@@ -442,24 +441,24 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                                             )
                                         }
                                     }
-                                    if (job.steps.isNullOrEmpty()) Text("这个任务没有步骤信息", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    if (job.steps.isNullOrEmpty()) Text(Res.t(R.string.csv_b898b7ca22), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Spacer(Modifier.height(6.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         OutlinedButton(onClick = {
-                                            Toast.makeText(ctx, "开始下载任务日志…", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(ctx, Res.t(R.string.csv_7300b5df80), Toast.LENGTH_SHORT).show()
                                             Downloader.startDownload(ctx,
                                                 "https://api.github.com/repos/$owner/$name/actions/jobs/${job.id}/logs",
                                                 "job-${job.id}-${job.name.take(12)}.log", Cfg.token, useMirror = false,
-                                                source = "工作流日志", repo = "$owner/$name",
+                                                source = Res.t(R.string.csv_b68a831e2d), repo = "$owner/$name",
                                                 onDone = { },
-                                                onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
-                                        }) { Icon(Icons.Filled.Download, null, Modifier.size(14.dp)); Text("下载日志", fontSize = 10.sp) }
+                                                onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
+                                        }) { Icon(Icons.Filled.Download, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_4be7726f46), fontSize = 10.sp) }
                                         OutlinedButton(onClick = {
                                             val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                                            cm?.setPrimaryClip(android.content.ClipData.newPlainText("日志链接",
+                                            cm?.setPrimaryClip(android.content.ClipData.newPlainText(Res.t(R.string.csv_34b4c5acb1),
                                                 "https://api.github.com/repos/$owner/$name/actions/jobs/${job.id}/logs"))
-                                            scope.launch { snackbar.showSnackbar("已复制任务日志链接（需登录令牌访问）") }
-                                        }) { Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp)); Text("复制链接", fontSize = 10.sp) }
+                                            scope.launch { snackbar.showSnackbar(Res.t(R.string.csv_0c5e400948)) }
+                                        }) { Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_879058ce06), fontSize = 10.sp) }
                                     }
                                 }
                             }
@@ -475,21 +474,23 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
     stepSel?.let { (job, step) ->
         AlertDialog(
             onDismissRequest = { stepSel = null },
-            title = { Text("步骤 ${step.number} · ${step.name}", fontSize = 14.sp) },
+            title = { Text(Res.t(R.string.dyn_1641fb8199, step.number, step.name), fontSize = 14.sp) },
             text = {
                 Column(Modifier.heightIn(max = 420.dp)) {
                     Text("${step.status}${step.conclusion?.let { " · $it" } ?: ""} · ${durationText(step.started_at, step.completed_at)}",
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
                     when {
-                        stepLogLoading -> LoadingBox("正在读取这一步的日志…")
+                        stepLogLoading -> LoadingBox(Res.t(R.string.csv_a894a2b760))
                         stepLogError != null -> {
                             val em = messageOf(stepLogError)
-                            val expired = em.contains("90 天") || em.contains("清理") || em.contains("410")
-                            Text(if (expired) em else "读取失败：$em", fontSize = 11.sp,
+                            val expired = em.contains("410") || em.contains("90 天") || em.contains("清理") ||
+                                em.contains("90 days", true) || em.contains("cleaned", true) ||
+                                em.contains("expired", true) || em.contains("gone", true)
+                            Text(if (expired) em else Res.t(R.string.dyn_d458be7285, em), fontSize = 11.sp,
                                 color = if (expired) MaterialTheme.colorScheme.onSurfaceVariant else GH.red)
                         }
-                        stepLog.isBlank() -> Text("这一步没有日志输出", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        stepLog.isBlank() -> Text(Res.t(R.string.csv_5efa66f681), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         else -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                             Text(stepLog, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
                         }
@@ -498,16 +499,16 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
             },
             confirmButton = {
                 TextButton(onClick = {
-                    Toast.makeText(ctx, "开始下载任务日志…", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, Res.t(R.string.csv_7300b5df80), Toast.LENGTH_SHORT).show()
                     Downloader.startDownload(ctx,
                         "https://api.github.com/repos/$owner/$name/actions/jobs/${job.id}/logs",
                         "job-${job.id}-${job.name.take(12)}.log", Cfg.token, useMirror = false,
-                                                source = "工作流日志", repo = "$owner/$name",
+                                                source = Res.t(R.string.csv_b68a831e2d), repo = "$owner/$name",
                         onDone = { },
-                        onError = { m -> Toast.makeText(ctx, "下载失败：$m", Toast.LENGTH_LONG).show() })
-                }) { Text("下载完整日志", fontSize = 12.sp) }
+                        onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
+                }) { Text(Res.t(R.string.csv_8d01610144), fontSize = 12.sp) }
             },
-            dismissButton = { TextButton({ stepSel = null }) { Text("关闭") } }
+            dismissButton = { TextButton({ stepSel = null }) { Text(Res.t(R.string.csv_b15d91274e)) } }
         )
     }
 }

@@ -11,6 +11,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
@@ -18,6 +19,7 @@ import com.luogen.ghpro.data.GhEvent
 import com.luogen.ghpro.data.LocalNotice
 import com.luogen.ghpro.data.Repo
 import com.luogen.ghpro.data.Run
+import com.luogen.ghpro.ui.Res
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -141,17 +143,17 @@ object SyncEngine {
                         }
                     }
                     val title = when {
-                        n.reason == "review_requested" && subjectType == "PullRequest" -> "👀 有人请你审查 PR"
-                        subjectType == "PullRequest" && prMerged -> "✅ Pull Request 已合并"
-                        subjectType == "PullRequest" && n.reason == "state_change" && prState == "closed" -> "Pull Request 已关闭"
-                        subjectType == "PullRequest" && n.reason == "state_change" -> "Pull Request 状态更新"
-                        subjectType == "PullRequest" && n.reason == "subscribed" -> "新 Pull Request"
-                        subjectType == "Issue" -> "新议题"
-                        subjectType == "Discussion" -> "新讨论"
-                        subjectType == "Release" -> "新发行版"
-                        subjectType == "WorkflowRun" -> "工作流通知"
-                        subjectType == "RepositoryVulnerabilityAlert" -> "安全提醒"
-                        else -> "GitHub 通知"
+                        n.reason == "review_requested" && subjectType == "PullRequest" -> Res.t(R.string.csv_8e5cd51c77)
+                        subjectType == "PullRequest" && prMerged -> Res.t(R.string.csv_0e45282cc3)
+                        subjectType == "PullRequest" && n.reason == "state_change" && prState == "closed" -> Res.t(R.string.csv_bfb67046d4)
+                        subjectType == "PullRequest" && n.reason == "state_change" -> Res.t(R.string.csv_dd5b672beb)
+                        subjectType == "PullRequest" && n.reason == "subscribed" -> Res.t(R.string.csv_7ff9866cd3)
+                        subjectType == "Issue" -> Res.t(R.string.csv_c994eb26ee)
+                        subjectType == "Discussion" -> Res.t(R.string.csv_8b183b7a68)
+                        subjectType == "Release" -> Res.t(R.string.csv_f142dbd801)
+                        subjectType == "WorkflowRun" -> Res.t(R.string.csv_6d2142ebff)
+                        subjectType == "RepositoryVulnerabilityAlert" -> Res.t(R.string.csv_84777ebf8b)
+                        else -> Res.t(R.string.csv_2dfa2a6481)
                     }
                     val body = "${n.subject?.title ?: ""}\n$repo  ·  ${com.luogen.ghpro.ui.reasonCn(n.reason)}"
                     val route = notificationRoute(n)
@@ -205,6 +207,7 @@ object SyncEngine {
         val runSnap = root.getAsJsonObject("runs") ?: JsonObject().also { root.add("runs", it) }
         val repoChecked = root.getAsJsonObject("repoChecked") ?: JsonObject().also { root.add("repoChecked", it) }
         val runChecked = root.getAsJsonObject("runChecked") ?: JsonObject().also { root.add("runChecked", it) }
+        val eventSnap = root.getAsJsonObject("events") ?: JsonObject().also { root.add("events", it) }
         val myReposNow = HashSet<String>()
         // 服务端真实订阅仓库；全量扫描独立请求，不依赖通知流程。
         val serverWatchNames = runCatching { Api.watchedRepos(1).items.map { it.full_name } }.getOrNull()
@@ -230,14 +233,14 @@ object SyncEngine {
                         if (still.isSuccess) {
                             val fresh = still.getOrNull()
                             if (fresh?.full_name != null && fresh.full_name != gone) {
-                                val body = "$gone 已改名为 ${fresh.full_name}"
-                                if (notify) Notifier.generic(ctx, "仓库改名了", body, repoRoute(fresh?.full_name ?: gone))
-                                changes.add(Change("仓库改名了", body, "repo_rename", repoRoute(fresh?.full_name ?: gone)))
+                                val body = Res.t(R.string.repo_rename_body, gone, fresh.full_name)
+                                if (notify) Notifier.generic(ctx, Res.t(R.string.csv_a56799449f), body, repoRoute(fresh?.full_name ?: gone))
+                                changes.add(Change(Res.t(R.string.csv_a56799449f), body, "repo_rename", repoRoute(fresh?.full_name ?: gone)))
                             }
                         } else if (e != null && (e.message?.contains("404") == true || e.message?.contains("Not Found", true) == true)) {
-                            val body = "$gone 已经不在 GitHub 上了（被作者删除或改成了私有仓库），已从 Star 列表移除"
-                            if (notify && !Cfg.isRepoMuted(gone)) Notifier.generic(ctx, "Star 的仓库已消失", body)
-                            if (!Cfg.isRepoMuted(gone)) changes.add(Change("Star 的仓库已消失", body, "repo_gone"))
+                            val body = Res.t(R.string.repo_gone_body, gone)
+                            if (notify && !Cfg.isRepoMuted(gone)) Notifier.generic(ctx, Res.t(R.string.csv_8e2c95a28e), body)
+                            if (!Cfg.isRepoMuted(gone)) changes.add(Change(Res.t(R.string.csv_8e2c95a28e), body, "repo_gone"))
                         }
                     }
                 }
@@ -263,19 +266,19 @@ object SyncEngine {
                 if (old != null) {
                     val oldStars = old.get("stars")?.asInt ?: 0
                     if (r.stargazers_count > oldStars) {
-                        val body = "${r.full_name} 收到新的 Star，现在共 ${r.stargazers_count} 个"
+                        val body = Res.t(R.string.star_body, r.full_name, r.stargazers_count)
                         if (!Cfg.isRepoMuted(r.full_name)) {
-                            if (notify) Notifier.generic(ctx, "⭐ 新增 ${r.stargazers_count - oldStars} 个 Star", body, repoRoute(r.full_name))
-                            changes.add(Change("⭐ 新增 Star", body, "star", repoRoute(r.full_name)))
+                            if (notify) Notifier.generic(ctx, Res.t(R.string.star_title_count, r.stargazers_count - oldStars), body, repoRoute(r.full_name))
+                            changes.add(Change(Res.t(R.string.csv_c8807ac295), body, "star", repoRoute(r.full_name)))
                         }
                     }
                     val oldPushed = old.get("pushed")?.asString
                     if (oldPushed != null && r.pushed_at != null && oldPushed != r.pushed_at) {
-                        val body = "${r.full_name} 有新提交推送到 ${r.default_branch ?: "main"}"
+                        val body = Res.t(R.string.push_body, r.full_name, r.default_branch ?: "main")
                         val route = commitRoute(r.full_name, r.default_branch)
                         if (!Cfg.isRepoMuted(r.full_name)) {
-                            if (notify) Notifier.generic(ctx, "仓库有更新", body, route)
-                            changes.add(Change("仓库有更新", body, "push", route))
+                            if (notify) Notifier.generic(ctx, Res.t(R.string.csv_e3cfcb6519), body, route)
+                            changes.add(Change(Res.t(R.string.csv_e3cfcb6519), body, "push", route))
                         }
                     }
                 }
@@ -300,15 +303,16 @@ object SyncEngine {
             val firstSeenFinished = old == null && finished && recentIso(run.created_at, 30 * 60_000L)
             if (justFinished || firstSeenFinished) {
                 val ok = run.conclusion == "success"
-                val title = if (ok) "✅ 工作流成功 · $full" else "❌ 工作流${cnConclusion(run.conclusion)} · $full"
-                val body = "${run.display_title ?: run.name ?: ""}\n分支 ${run.head_branch ?: "-"} · 耗时 ${com.luogen.ghpro.ui.durationText(run.run_started_at, run.updated_at)}"
+                val conclusionLabel = conclusionRes(run.conclusion)
+                val title = if (ok) Res.t(R.string.run_success_title, full) else Res.t(R.string.run_failure_title, conclusionLabel, full)
+                val body = Res.t(R.string.run_body, run.display_title ?: run.name ?: "", run.head_branch ?: "-", com.luogen.ghpro.ui.durationText(run.run_started_at, run.updated_at))
                 val route = "run/$full/${run.id}"
                 val muted = Cfg.isRepoMuted(full)
                 if (notify && !muted) Notifier.actionDone(ctx, title, body, full, run.html_url, route)
                 if (!muted) changes.add(Change(title, body, "run", route))
             } else if (old == null && (run.status == "in_progress" || run.status == "queued") && recentIso(run.created_at, 2 * 60 * 60_000L)) {
-                val title = "🚀 工作流开始 · $full"
-                val body = "${run.display_title ?: run.name ?: ""} 已开始运行"
+                val title = Res.t(R.string.run_start_title, full)
+                val body = Res.t(R.string.run_start_body, run.display_title ?: run.name ?: "")
                 val route = "run/$full/${run.id}"
                 if (!Cfg.isRepoMuted(full)) {
                     changes.add(Change(title, body, "run_start", route))
@@ -353,11 +357,11 @@ object SyncEngine {
                             apiReleaseRoutes.add(latestRoute)
                             Cfg.markReleaseNotified(latestRoute)
                             val fileNames = rel.assets?.mapNotNull { it.name?.takeIf { n -> n.isNotBlank() } } ?: emptyList()
-                            val body = "$full 发布了新发行版 ${rel.tag_name}" +
-                                if (fileNames.isEmpty()) "" else "\n文件：" + fileNames.take(5).joinToString("、")
+                            val fileLine = if (fileNames.isEmpty()) "" else "\n${Res.t(R.string.release_files_line, fileNames.take(5).joinToString("、"))}"
+                            val body = Res.t(R.string.release_backfill_body, full, rel.tag_name) + fileLine
                             Cfg.addLocalNotice(LocalNotice(
                                 id = "local:release-backfill:${rel.id}",
-                                title = "新发行版 ${rel.tag_name} · $full",
+                                title = Res.t(R.string.release_new_title, rel.tag_name, full),
                                 body = body,
                                 route = latestRoute,
                                 kind = "release",
@@ -369,10 +373,10 @@ object SyncEngine {
                     if (repo != null && oldRepo != null) {
                         val oldPushed = oldRepo.get("pushed")?.asString
                         if (oldPushed != null && repo.pushed_at != null && oldPushed != repo.pushed_at) {
-                            val body = "$full 有新的代码推送到 ${repo.default_branch ?: "main"}"
+                            val body = Res.t(R.string.push_body, full, repo.default_branch ?: "main")
                             val route = commitRoute(full, repo.default_branch)
-                            Notifier.generic(ctx, "仓库代码有更新", body, route)
-                            changes.add(Change("仓库代码有更新", body, "push", route))
+                            Notifier.generic(ctx, Res.t(R.string.csv_fd52cfff1a), body, route)
+                            changes.add(Change(Res.t(R.string.csv_fd52cfff1a), body, "push", route))
                         }
                         val oldTag = oldRepo.get("release")?.asString
                         val newTag = rel?.tag_name ?: ""
@@ -380,18 +384,18 @@ object SyncEngine {
                         if (oldTag != null && oldTag != newTag && newTag.isNotBlank()) {
                             val apk = assets.firstOrNull { it.endsWith(".apk", true) }
                             val fileLine = when {
-                                apk != null -> "\nAPK 文件：$apk" + if (assets.size > 1) " 等 ${assets.size} 个文件" else ""
-                                assets.isNotEmpty() -> "\n文件：" + assets.take(4).joinToString("、")
+                                apk != null -> "\n${Res.t(R.string.release_files_line, apk)}"
+                                assets.isNotEmpty() -> "\n${Res.t(R.string.release_files_line, assets.take(4).joinToString("、"))}"
                                 else -> ""
                             }
-                            val body = "$full 发布了新发行版 $newTag$fileLine"
+                            val body = Res.t(R.string.release_body, full, newTag, fileLine)
                             val route = rel?.id?.takeIf { it > 0 }?.let { "release/$full/$it" } ?: repoRoute(full)
                             if (notify && route !in apiReleaseRoutes && route !in Cfg.releaseNotifiedRoutes) {
                                 Notifier.release(ctx, full, newTag, rel?.name, rel?.assets ?: emptyList(), route)
                                 apiReleaseRoutes.add(route)
                                 Cfg.markReleaseNotified(route)
                             }
-                            changes.add(Change("新发行版 $newTag · $full", body, "release", route))
+                            changes.add(Change(Res.t(R.string.release_new_title, newTag, full), body, "release", route))
                         } else {
                             // 同一个发行版后来又传附件：也要提醒，并点名新增文件
                             val hadAssets = oldRepo.has("assets")
@@ -401,9 +405,9 @@ object SyncEngine {
                                 val oldList = oldAssets.split("|").filter { it.isNotBlank() }
                                 val added = assets.filter { it !in oldList }
                                 val body = if (added.isEmpty()) {
-                                    "$full 的发行版 $newTag 附件有变化"
+                                    Res.t(R.string.release_asset_body_changed, full, newTag)
                                 } else {
-                                    "$full 的发行版 $newTag 新增文件：" + added.take(5).joinToString("、")
+                                    Res.t(R.string.release_asset_body_added, full, newTag, added.take(5).joinToString("、"))
                                 }
                                 val route = rel?.id?.takeIf { it > 0 }?.let { "release/$full/$it" } ?: repoRoute(full)
                                 if (notify && route !in apiReleaseRoutes && route !in Cfg.releaseNotifiedRoutes) {
@@ -413,8 +417,8 @@ object SyncEngine {
                                     apiReleaseRoutes.add(route)
                                     Cfg.markReleaseNotified(route)
                                 }
-                                val title = if (added.isEmpty()) "发行版 $newTag 文件有变化 · $full"
-                                else "发行版 $newTag 新增文件 · $full"
+                                val title = if (added.isEmpty()) Res.t(R.string.release_asset_title_changed, newTag, full)
+                                else Res.t(R.string.release_asset_title_added, newTag, full)
                                 changes.add(Change(title, body, "release_asset", route))
                             }
                         }
@@ -446,6 +450,65 @@ object SyncEngine {
                     runs.take(3).forEach { run -> handleRun(full, run) }
                 }
             }
+
+            // 4. Fork / Watch / Follow 事件：GitHub 通知接口不一定覆盖复刻、订阅仓库和被关注。
+            try {
+                val firstEventRun = eventSnap.size() == 0
+                val seenEventIds = HashSet<String>()
+                fun handleEvent(e: GhEvent) {
+                    if (e.id.isBlank()) return
+                    seenEventIds.add(e.id)
+                    if (eventSnap.has(e.id)) return
+                    val actor = e.actor?.login?.takeIf { it.isNotBlank() } ?: return
+                    if (actor.equals(Cfg.login, true)) return
+                    val repo = e.repo?.full_name.orEmpty()
+                    var title = ""
+                    var body = ""
+                    var route: String? = null
+                    var kind = ""
+                    when (e.type) {
+                        "ForkEvent" -> {
+                            if (repo.isBlank()) return
+                            title = Res.t(R.string.fork_notify_title)
+                            body = Res.t(R.string.fork_notify_body, actor, repo)
+                            route = repoRoute(repo)
+                            kind = "fork"
+                        }
+                        "WatchEvent" -> {
+                            if (repo.isBlank()) return
+                            title = Res.t(R.string.watch_notify_title)
+                            body = Res.t(R.string.watch_notify_body, actor, repo)
+                            route = repoRoute(repo)
+                            kind = "watch"
+                        }
+                        "FollowEvent" -> {
+                            val target = eventTargetLogin(e) ?: return
+                            if (!target.equals(Cfg.login, true)) return
+                            title = Res.t(R.string.follow_notify_title)
+                            body = Res.t(R.string.follow_notify_body, actor)
+                            route = "user/$actor"
+                            kind = "follow"
+                        }
+                        else -> return
+                    }
+                    if (!firstEventRun && !Cfg.isRepoMuted(repo)) {
+                        if (notify) Notifier.generic(ctx, title, body, route)
+                        changes.add(Change(title, body, kind, route))
+                    }
+                }
+                watch.distinct().take(5).forEach { full ->
+                    val parts = full.split("/")
+                    if (parts.size == 2) {
+                        runCatching { Api.repoEvents(parts[0], parts[1]) }
+                            .getOrDefault(emptyList()).take(10).forEach(::handleEvent)
+                    }
+                }
+                if (!Cfg.login.isNullOrBlank()) {
+                    runCatching { Api.receivedEvents(Cfg.login!!) }
+                        .getOrDefault(emptyList()).take(20).forEach(::handleEvent)
+                }
+                eventSnap.entrySet().filter { it.key !in seenEventIds }.forEach { eventSnap.remove(it.key) }
+            } catch (e: Exception) { }
         } catch (e: Exception) { }
 
         if (notify && changes.isNotEmpty()) {
@@ -470,6 +533,14 @@ object SyncEngine {
         return changes
     }
 
+    private fun eventPayloadMap(e: GhEvent): Map<String, Any?>? =
+        (e.payload as? Map<*, *>)?.entries?.associate { (k, v) -> (k?.toString() ?: "") to v }
+
+    private fun eventTargetLogin(e: GhEvent): String? {
+        val target = eventPayloadMap(e)?.get("target") as? Map<*, *>
+        return target?.get("login")?.toString()?.takeIf { it.isNotBlank() }
+    }
+
     private fun recentIso(iso: String?, windowMs: Long): Boolean {
         if (iso.isNullOrBlank()) return false
         return try {
@@ -478,14 +549,14 @@ object SyncEngine {
         } catch (e: Exception) { false }
     }
 
-    fun cnConclusion(c: String?): String = when (c) {
-        "success" -> "成功"
-        "failure" -> "失败"
-        "cancelled" -> "已取消"
-        "timed_out" -> "超时"
-        "skipped" -> "跳过"
-        "startup_failure" -> "启动失败"
-        else -> c ?: "完成"
+    private fun conclusionRes(c: String?): String = when (c) {
+        "success" -> Res.t(R.string.success)
+        "failure" -> Res.t(R.string.failure)
+        "cancelled" -> Res.t(R.string.cancelled)
+        "timed_out" -> Res.t(R.string.timed_out)
+        "skipped" -> Res.t(R.string.skipped)
+        "startup_failure" -> Res.t(R.string.startup_failure)
+        else -> c ?: Res.t(R.string.completed)
     }
 
     suspend fun events(login: String): List<GhEvent> = try { Api.userEvents(login) } catch (e: Exception) { emptyList() }

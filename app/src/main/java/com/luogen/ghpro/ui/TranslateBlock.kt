@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -80,21 +82,21 @@ fun TranslateBlock(
         job = null
         reqSeq++
         loading = false
-        error = "已取消翻译"
+        error = Res.t(R.string.csv_846bfefe10)
     }
 
     fun start(to: String) {
         val src = text.trim()
         if (src.isBlank()) return
         if (!TranslateApi.isTranslatable(src)) {
-            error = "代码/符号，无需翻译"
+            error = Res.t(R.string.csv_46f59cdcb5)
             loading = false
             return
         }
         if (TranslateApi.sameLanguage(src, to)) {
             result = null
             resultTarget = null
-            error = "原文已经是${TranslateApi.label(to)}，不需要强行翻译"
+            error = Res.t(R.string.dyn_d665280c61, TranslateApi.label(to))
             loading = false
             return
         }
@@ -112,7 +114,7 @@ fun TranslateBlock(
                         // 不等整段翻完：第一段出来就先替换正文，长文可以边翻边读。
                         scope.launch {
                             if (seq == reqSeq && partial.isNotBlank()) {
-                                result = TranslateApi.Result(partial, null, "翻译中")
+                                result = TranslateApi.Result(partial, null, Res.t(R.string.csv_b23f68cb6f))
                                 resultTarget = to
                                 showOriginal = false
                             }
@@ -129,16 +131,16 @@ fun TranslateBlock(
                 if (seq == reqSeq) {
                     result = null
                     resultTarget = null
-                    error = "翻译超时：网络中断或接口太久没响应，点重试"
+                    error = Res.t(R.string.csv_cb227bd937)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
-                if (seq == reqSeq) error = "已取消翻译"
+                if (seq == reqSeq) error = Res.t(R.string.csv_846bfefe10)
                 throw e
             } catch (e: Exception) {
                 if (seq == reqSeq) {
                     result = null
                     resultTarget = null
-                    error = e.message ?: "翻译失败"
+                    error = e.message ?: Res.t(R.string.csv_032ee1e346)
                 }
             } finally {
                 if (seq == reqSeq) loading = false
@@ -166,9 +168,9 @@ fun TranslateBlock(
     Column(modifier) {
         val detectedNow = if (hasResult) result?.detected?.let { TranslateApi.labelOrNull(it) } else null
         val sourceLabel = when {
-            !translatable -> "代码/符号"
+            !translatable -> Res.t(R.string.csv_001f28364a)
             detectedNow != null -> detectedNow
-            else -> TranslateApi.detectedLabel(text) ?: "自动识别"
+            else -> TranslateApi.detectedLabel(text) ?: Res.t(R.string.csv_0375083d8d)
         }
         val controls: @Composable () -> Unit = {
             Row(
@@ -179,13 +181,13 @@ fun TranslateBlock(
                 val actionSize = if (compact) 9.sp else 10.sp
                 val metaSize = if (compact) 8.sp else 9.sp
                 val action = when {
-                    !translatable -> "代码/符号，无需翻译"
-                    same -> "已是${TranslateApi.label(target)}"
-                    loading -> "翻译中…"
-                    hasResult && showOriginal -> "显示译文"
-                    hasResult -> "显示原文"
-                    error != null -> "重试"
-                    else -> "翻译"
+                    !translatable -> Res.t(R.string.csv_46f59cdcb5)
+                    same -> Res.t(R.string.dyn_fdef69f170, TranslateApi.label(target))
+                    loading -> Res.t(R.string.csv_b8bb8388b2)
+                    hasResult && showOriginal -> Res.t(R.string.csv_284fd46cb5)
+                    hasResult -> Res.t(R.string.csv_7fa213f043)
+                    error != null -> Res.t(R.string.csv_132c5cdcce)
+                    else -> Res.t(R.string.csv_8b3607d0f4)
                 }
                 Text(action, fontSize = actionSize,
                     color = if (same || !translatable) MaterialTheme.colorScheme.onSurfaceVariant else GH.blue,
@@ -194,19 +196,19 @@ fun TranslateBlock(
                         if (hasResult) showOriginal = !showOriginal else start(target)
                     }.padding(horizontal = 1.dp, vertical = 2.dp))
                 if (loading) {
-                    Text("取消", fontSize = actionSize, color = GH.red, maxLines = 1, softWrap = false,
+                    Text(Res.t(R.string.csv_625fb26b4b), fontSize = actionSize, color = GH.red, maxLines = 1, softWrap = false,
                         modifier = Modifier.clickable { cancel() }.padding(horizontal = 1.dp, vertical = 2.dp))
                 }
-                Text("原文：$sourceLabel",
+                Text(Res.t(R.string.dyn_54f2cf9aaf, sourceLabel),
                     fontSize = metaSize, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
-                Text("目标：${TranslateApi.label(target)} ▾", fontSize = metaSize, color = GH.blue,
+                Text(Res.t(R.string.dyn_f685f1c099, TranslateApi.label(target)), fontSize = metaSize, color = GH.blue,
                     maxLines = 1, softWrap = false, modifier = Modifier.clickable {
                         job?.cancel()
                         picker = true
                     })
                 if (!compact && hasResult && !same) result?.let { r ->
                     val det = TranslateApi.labelOrNull(r.detected)
-                    Text((det?.let { "译自 $it · " } ?: "") + r.provider, fontSize = metaSize,
+                    Text((det?.let { Res.t(R.string.dyn_765b662b1a, it) } ?: "") + r.provider, fontSize = metaSize,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                 }
             }
@@ -216,7 +218,7 @@ fun TranslateBlock(
         if (compact && showControls && text.isNotBlank()) {
             controls()
             if (loading && text.length > 3_000) {
-                Text("长文分段翻译中，完成前请勿退出；点“取消”可停止", fontSize = 8.sp,
+                Text(Res.t(R.string.csv_d25f650744), fontSize = 8.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(5.dp))
@@ -235,7 +237,7 @@ fun TranslateBlock(
                 Modifier.fillMaxWidth().padding(top = 4.dp).height(2.dp),
                 color = GH.blue
             )
-            Text("还在翻译后面的段落，下面会自动补全…", fontSize = if (compact) 8.sp else 9.sp,
+            Text(Res.t(R.string.csv_04caaba557), fontSize = if (compact) 8.sp else 9.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 3.dp))
         }
@@ -243,12 +245,12 @@ fun TranslateBlock(
             Spacer(Modifier.height(3.dp))
             controls()
             if (loading && text.length > 3_000) {
-                Text("长文分段翻译中，完成前请勿退出；点“取消”可停止", fontSize = 9.sp,
+                Text(Res.t(R.string.csv_d25f650744), fontSize = 9.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (showControls && error != null && error != "已取消翻译" && !same && translatable) {
-            Text("失败：$error", fontSize = if (compact) 8.sp else 9.sp, color = GH.red,
+        if (showControls && error != null && error != Res.t(R.string.csv_846bfefe10) && !same && translatable) {
+            Text(Res.t(R.string.dyn_e9e9580237, error), fontSize = if (compact) 8.sp else 9.sp, color = GH.red,
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -258,7 +260,7 @@ fun TranslateBlock(
 fun LanguagePickerDialog(selected: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("翻译成哪种语言", fontSize = 15.sp) },
+        title = { Text(Res.t(R.string.csv_d2d62694c1), fontSize = 15.sp) },
         text = {
             LazyColumn(Modifier.heightIn(max = 420.dp)) {
                 items(TranslateApi.langs, key = { it.code }) { l ->
@@ -273,6 +275,6 @@ fun LanguagePickerDialog(selected: String, onPick: (String) -> Unit, onDismiss: 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("关闭", fontSize = 12.sp) } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(Res.t(R.string.csv_b15d91274e), fontSize = 12.sp) } }
     )
 }

@@ -1,7 +1,11 @@
 package com.luogen.ghpro
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import java.io.File
@@ -16,15 +20,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.luogen.ghpro.data.Api
+import com.luogen.ghpro.data.AppLocales
+import com.luogen.ghpro.ui.Res
+import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.UserStatus
+import com.luogen.ghpro.sync.WatchService
 import com.luogen.ghpro.ui.GHTheme
 import com.luogen.ghpro.ui.NavRoot
 import com.luogen.ghpro.ui.FilePreviewDialog
 import com.luogen.ghpro.ui.PreviewBus
 import com.luogen.ghpro.ui.DeepLinkBus
 import com.luogen.ghpro.ui.NetworkPromptHost
+import com.luogen.ghpro.ui.LocaleCompat
 import com.luogen.ghpro.data.NetworkTools
 import com.luogen.ghpro.data.NetPrompts
 import com.luogen.ghpro.download.Downloader
@@ -42,6 +51,8 @@ class MainActivity : ComponentActivity() {
     private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val statusScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var statusJob: Job? = null
+    private var browseNetworkCallback: ConnectivityManager.NetworkCallback? = null
+    private var lastBrowseKind: NetworkTools.Kind? = null
 
     private fun openRouteFromRepo(repo: String?): String? {
         if (!repo.isNullOrBlank()) return "repo/${repo.trim('/')}"
@@ -73,6 +84,33 @@ class MainActivity : ComponentActivity() {
         return null
     }
 
+    private fun registerBrowseNetworkCallback() {
+        unregisterBrowseNetworkCallback()
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                val info = NetworkTools.info(this@MainActivity, true)
+                if (info.kind == NetworkTools.Kind.CELLULAR && lastBrowseKind != NetworkTools.Kind.CELLULAR) {
+                    NetPrompts.showBrowse()
+                }
+                lastBrowseKind = info.kind
+            }
+
+            override fun onLost(network: Network) {
+                lastBrowseKind = null
+            }
+        }
+        browseNetworkCallback = cb
+        runCatching { cm.registerDefaultNetworkCallback(cb) }
+    }
+
+    private fun unregisterBrowseNetworkCallback() {
+        browseNetworkCallback?.let { cb ->
+            runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
+        }
+        browseNetworkCallback = null
+    }
+
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
         val file = intent.getStringExtra("open_file")
@@ -81,7 +119,7 @@ class MainActivity : ComponentActivity() {
             val opened = PreviewBus.open(this, f)
             if (!opened) {
                 Notifier.clearDownload(this, f.name)
-                android.widget.Toast.makeText(this, "文件已被删除或下载已取消，无法打开", android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(this, Res.t(R.string.open_failed_deleted), android.widget.Toast.LENGTH_LONG).show()
             }
             intent.removeExtra("open_file")
             return
@@ -93,10 +131,10 @@ class MainActivity : ComponentActivity() {
             val release = intent.getStringExtra("notif_download_release")
             Downloader.startDownload(
                 this, dlUrl, name, Cfg.token, useMirror = true,
-                source = "发行版通知", repo = repo, release = release
+                source = Res.t(R.string.csv_952b99cf2e), repo = repo, release = release
             )
             DeepLinkBus.open("downloads")
-            android.widget.Toast.makeText(this, "已开始下载 $name", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, Res.t(R.string.download_started, name), android.widget.Toast.LENGTH_SHORT).show()
             intent.removeExtra("notif_download_url")
             intent.removeExtra("notif_download_name")
             intent.removeExtra("notif_download_repo")
@@ -117,6 +155,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        if (Cfg.watchEnabled && !Cfg.token.isNullOrBlank()) WatchService.start(this)
+        registerBrowseNetworkCallback()
+        if (Cfg.mobileBrowseWarn && NetworkTools.info(this, true).kind == NetworkTools.Kind.CELLULAR) {
+            NetPrompts.showBrowse()
+        }
         // 只要 App 在前台就轻量轮询“我的状态”：外部 GitHub 改/清除后，首页和设置最多约 2 秒内同步。
         statusJob?.cancel()
         statusJob = statusScope.launch {
@@ -141,6 +184,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         statusJob?.cancel()
         statusJob = null
+        unregisterBrowseNetworkCallback()
         super.onStop()
     }
 
@@ -156,6 +200,11 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
+    override fun attachBaseContext(base: Context) {
+        Cfg.init(base)
+        super.attachBaseContext(LocaleCompat.wrap(base, AppLocales.resolvedCode(base)))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         handleIntent(intent)
@@ -164,6 +213,14 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             var themeMode by remember { mutableStateOf(Cfg.themeMode) }
+            fun applyLanguage(code: String) {
+                Cfg.language = code
+                val translateCode = AppLocales.translateCodeFor(code)
+                if (Cfg.translateAuto && translateCode != null) Cfg.translateTarget = translateCode
+                Notifier.refreshServiceNotification(this@MainActivity)
+                // 先让语言选择弹窗完成关闭，再在下一帧重建界面，避免重建打断弹窗退场动画。
+                window.decorView.post { recreate() }
+            }
             GHTheme(themeMode) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxSize()) {
@@ -173,7 +230,7 @@ class MainActivity : ComponentActivity() {
                                 if (info.kind == NetworkTools.Kind.CELLULAR) NetPrompts.showBrowse()
                             }
                         }
-                        NavRoot(onThemeChange = { themeMode = Cfg.themeMode })
+                        NavRoot(onThemeChange = { themeMode = Cfg.themeMode }, onLanguageChange = ::applyLanguage)
                         val preview by PreviewBus.target.collectAsState()
                         preview?.let { file ->
                             FilePreviewDialog(file) { PreviewBus.target.value = null }

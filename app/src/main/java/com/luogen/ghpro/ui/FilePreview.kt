@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import android.net.Uri
 import android.view.ViewGroup
 import android.widget.Toast
@@ -103,7 +105,7 @@ fun FilePreviewDialog(file: File, onDismiss: () -> Unit) {
                             overflow = TextOverflow.Ellipsis)
                         Text(humanSize(file.length()), color = Color.White.copy(alpha = 0.65f), fontSize = 10.sp)
                     }
-                    IconButton(onDismiss) { Icon(Icons.Filled.Close, "关闭预览", tint = Color.White) }
+                    IconButton(onDismiss) { Icon(Icons.Filled.Close, Res.t(R.string.csv_2f3a89be04), tint = Color.White) }
                 }
             }
         }
@@ -197,7 +199,7 @@ private fun VideoPreview(file: File) {
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                Toast.makeText(ctx, "视频播放失败：${error.errorCodeName}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, Res.t(R.string.dyn_00bbb6c475, error.errorCodeName), Toast.LENGTH_SHORT).show()
                 prepared = false
                 playing = false
             }
@@ -312,7 +314,7 @@ private fun VideoPreview(file: File) {
             ) {
                 Icon(
                     if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    if (playing) "正在播放" else "已暂停",
+                    if (playing) Res.t(R.string.csv_acf254fcb7) else Res.t(R.string.csv_a2d930fd03),
                     tint = Color.White,
                     modifier = Modifier.size(40.dp)
                 )
@@ -327,7 +329,7 @@ private fun VideoPreview(file: File) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 IconButton(onClick = { togglePlayPause() }) {
                     Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        if (playing) "暂停" else "播放", tint = Color.White, modifier = Modifier.size(25.dp))
+                        if (playing) Res.t(R.string.csv_8d63ef388e) else Res.t(R.string.csv_b85270cd3c), tint = Color.White, modifier = Modifier.size(25.dp))
                 }
                 Text(formatVideoTime(if (dragging != null) (dragging!! * duration).toInt() else position),
                     color = Color.White, fontSize = 11.sp)
@@ -357,7 +359,7 @@ private fun VideoPreview(file: File) {
                 )
                 Text(formatVideoTime(duration), color = Color.White, fontSize = 11.sp)
             }
-            Text("点播放/暂停，拖动进度条快进或快退", color = Color.White.copy(alpha = 0.55f),
+            Text(Res.t(R.string.csv_6a6af6da87), color = Color.White.copy(alpha = 0.55f),
                 fontSize = 9.sp, modifier = Modifier.padding(start = 4.dp, bottom = 2.dp))
         }
     }
@@ -373,10 +375,10 @@ private fun formatVideoTime(ms: Int): String {
 
 @Composable
 private fun TextPreview(file: File) {
-    var text by remember(file.absolutePath) { mutableStateOf("正在读取…") }
+    var text by remember(file.absolutePath) { mutableStateOf(Res.t(R.string.csv_62a33abd9b)) }
     LaunchedEffect(file.absolutePath) {
         text = withContext(Dispatchers.IO) {
-            runCatching { file.readText().take(2_000_000) }.getOrElse { "读取失败：${it.message}" }
+            runCatching { file.readText().take(2_000_000) }.getOrElse { Res.t(R.string.dyn_88d03edef8, it.message) }
         }
     }
     SelectionContainer {

@@ -1,5 +1,7 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -62,7 +64,7 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
             list = page.items
             if (page.enabled) UiCache.repoDiscussions[dk] = list else UiCache.repoDiscussions.remove(dk)
             error = null
-            msg = if (!page.enabled) "GitHub 返回：这个仓库还没有开启 Discussions" else null
+            msg = if (!page.enabled) Res.t(R.string.csv_3aa31b4ff4) else null
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
             // 静默轮询失败时保留当前列表；只有首屏没有数据才把错误铺满页面。
@@ -87,16 +89,16 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
     when {
         !canDiscuss -> Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("这个仓库还没有开启 Discussions", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(Res.t(R.string.csv_2646e04063), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
-            Text("开启后，讨论会显示在这里；和“议题”不是同一个功能。议题用来报 Bug / 提需求，讨论更像论坛帖子。",
+            Text(Res.t(R.string.csv_bf3bef3156),
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             Button({ openUrl(ctx, (repo.html_url ?: "https://github.com/$dk") + "/settings") }) {
-                Text("去网页端开启", fontSize = 12.sp)
+                Text(Res.t(R.string.csv_5c274f2635), fontSize = 12.sp)
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton({ scope.launch { load() } }) { Text("我已开启，重新检查", fontSize = 12.sp) }
+            OutlinedButton({ scope.launch { load() } }) { Text(Res.t(R.string.csv_8a1e7b42e2), fontSize = 12.sp) }
             msg?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(it, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -109,15 +111,15 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
         }
         list.isEmpty() -> Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("还没有讨论", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(Res.t(R.string.csv_ee4f0c07f3), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
-            Text("Discussions 已开启，只是还没有人发帖。网页端新建的讨论刷新后会出现在这里。",
+            Text(Res.t(R.string.csv_a2b384db36),
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
-            OutlinedButton({ scope.launch { load() } }) { Text("刷新讨论", fontSize = 12.sp) }
+            OutlinedButton({ scope.launch { load() } }) { Text(Res.t(R.string.csv_4eae2e2c25), fontSize = 12.sp) }
             Spacer(Modifier.height(8.dp))
             TextButton({ openUrl(ctx, (repo.html_url ?: "https://github.com/$dk") + "/discussions") }) {
-                Text("去网页端看讨论区", fontSize = 12.sp)
+                Text(Res.t(R.string.csv_920611a377), fontSize = 12.sp)
             }
             msg?.let {
                 Spacer(Modifier.height(8.dp))
@@ -142,7 +144,7 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
                     }
                     if (d.answerChosenAt != null) {
                         Spacer(Modifier.height(3.dp))
-                        TinyTag("已有采纳的回答", GH.green)
+                        TinyTag(Res.t(R.string.csv_3e46c6ac1b), GH.green)
                     }
                 }
                 Divider1()
@@ -180,7 +182,7 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
     suspend fun load(silent: Boolean = false) {
         try {
             d = Api.discussionDetail(owner, name, number)
-            error = if (d == null) "没有找到这个讨论" else null
+            error = if (d == null) Res.t(R.string.csv_4a126da5ac) else null
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
             // 已有内容时轮询失败不能把正文清成错误页。
@@ -201,8 +203,8 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("讨论 #$number", fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, "返回") } },
+                title = { Text(Res.t(R.string.dyn_5f386382a1, number), fontSize = 15.sp) },
+                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
@@ -251,7 +253,7 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
                             )
                         }
                         Spacer(Modifier.height(14.dp))
-                        Text("回复（${d!!.comments?.totalCount ?: 0}）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(Res.t(R.string.dyn_e8950fae93, d!!.comments?.totalCount ?: 0), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         d!!.comments?.nodes?.forEach { c ->
                             val commentAuthor = c.author?.login.orEmpty()
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
@@ -273,7 +275,7 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
                                         )
                                         Spacer(Modifier.width(5.dp))
                                         Text(timeAgo(c.createdAt), fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        if (c.isAnswer) { Spacer(Modifier.width(5.dp)); TinyTag("答案", GH.green) }
+                                        if (c.isAnswer) { Spacer(Modifier.width(5.dp)); TinyTag(Res.t(R.string.csv_7671debae7), GH.green) }
                                     }
                                     val commentBody = c.body.orEmpty()
                                     if (commentBody.isNotBlank()) {
@@ -287,7 +289,7 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("回复讨论…") }, minLines = 2)
+                        OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_f2f51e16e7)) }, minLines = 2)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(enabled = text.isNotBlank(), onClick = {
                                 scope.launch {
@@ -295,10 +297,10 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
                                         Api.addDiscussionComment(owner, name, number, text)
                                         text = ""
                                         load()
-                                        snackbar.showSnackbar("已回复")
-                                    } catch (e: Exception) { snackbar.showSnackbar("失败：${e.message}") }
+                                        snackbar.showSnackbar(Res.t(R.string.csv_4bea887d8d))
+                                    } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                 }
-                            }) { Icon(Icons.Filled.Send, null, Modifier.size(16.dp)); Text("发送") }
+                            }) { Icon(Icons.Filled.Send, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_1535fcfa4c)) }
                         }
                         Spacer(Modifier.height(24.dp))
                     }

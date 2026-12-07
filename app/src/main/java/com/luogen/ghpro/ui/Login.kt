@@ -13,7 +13,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Key
@@ -26,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,6 +41,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.luogen.ghpro.R
 import com.google.gson.JsonObject
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Cfg
@@ -55,7 +58,7 @@ private class DeviceState(
     val interval: Int
 )
 
-/** 自定义输入框：完全按 GitHub 深浅色规范绘制，避免默认 Material 样式和应用内部不搭。 */
+/** 固定高度的自定义输入框：不使用 Material 输入框的内部测量/图标槽位，避免输入后把下方布局撑开。 */
 @Composable
 private fun GhField(
     value: String,
@@ -65,35 +68,49 @@ private fun GhField(
     keyboardType: KeyboardType = KeyboardType.Text,
     password: Boolean = false,
     showPassword: Boolean = false,
-    onTogglePassword: (() -> Unit)? = null,
-    singleLine: Boolean = true
+    onTogglePassword: (() -> Unit)? = null
 ) {
     var focused by remember { mutableStateOf(false) }
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        singleLine = singleLine,
-        textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp),
-        cursorBrush = SolidColor(GH.blue),
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        visualTransformation = if (password && !showPassword) PasswordVisualTransformation() else VisualTransformation.None,
-        modifier = Modifier.fillMaxWidth()
-    ) { inner ->
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(54.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.background)
+            .border(1.dp, if (focused) GH.blue else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+    ) {
         Row(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.background)
-                .border(1.dp, if (focused) GH.blue else MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+            Modifier.fillMaxSize().padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leading != null) {
-                Icon(leading, null, Modifier.size(17.dp), tint = if (focused) GH.blue else MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(leading, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(10.dp))
             }
-            Box(Modifier.weight(1f)) {
-                if (value.isEmpty()) Text(placeholder, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                inner()
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                if (value.isEmpty()) {
+                    Text(
+                        placeholder,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp),
+                    cursorBrush = SolidColor(GH.blue),
+                    singleLine = true,
+                    maxLines = 1,
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                    visualTransformation = if (password && !showPassword) PasswordVisualTransformation() else VisualTransformation.None,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .onFocusChanged { focused = it.isFocused }
+                )
             }
             if (onTogglePassword != null) {
                 Spacer(Modifier.width(8.dp))
@@ -102,7 +119,9 @@ private fun GhField(
                 ) {
                     Icon(
                         if (showPassword) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        "显示或隐藏", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        Res.t(R.string.csv_3f5f8aa882),
+                        Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -111,15 +130,25 @@ private fun GhField(
 }
 
 @Composable
-private fun FeaturePill(text: String) {
+private fun FeaturePill(text: String, modifier: Modifier = Modifier) {
     Box(
-        Modifier
+        modifier
+            .height(34.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Text(text, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text,
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
     }
 }
 
@@ -140,22 +169,22 @@ private fun PrimaryButton(text: String, enabled: Boolean, busy: Boolean, onClick
 }
 
 @Composable
-fun LoginScreen(onLoggedIn: (User) -> Unit) {
+fun LoginScreen(onLoggedIn: (User) -> Unit, onLanguageChange: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var token by remember { mutableStateOf("") }
+    var token by remember { mutableStateOf(Cfg.loginTokenDraft) }
     var showPwd by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf("") }
     var cid by remember { mutableStateOf(Cfg.oauthClientId ?: "") }
-    var tab by remember { mutableStateOf(if (cid.isNotBlank()) 1 else 0) }
+    var tab by remember { mutableStateOf(Cfg.loginTab) }
     var device by remember { mutableStateOf<DeviceState?>(null) }
     var polling by remember { mutableStateOf(false) }
 
     fun finish(t: String) {
         scope.launch {
-            busy = true; err = null; status = "正在校验令牌…"
+            busy = true; err = null; status = ctx.resources.getString(R.string.login_checking)
             try {
                 val u = Api.checkToken(t)
                 Api.token = t
@@ -164,6 +193,7 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                 Cfg.userName = u.name
                 Cfg.avatar = u.avatar_url
                 status = ""
+                Cfg.loginTokenDraft = ""
                 onLoggedIn(u)
             } catch (e: Exception) {
                 err = e.message
@@ -210,28 +240,29 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                 Column {
                     Text("GitHub Pro", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(2.dp))
-                    Text("罗根版 · 客户端", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.login_subtitle), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
             Spacer(Modifier.height(18.dp))
-            Row {
-                FeaturePill("仓库与代码")
-                Spacer(Modifier.width(8.dp))
-                FeaturePill("工作流")
-                Spacer(Modifier.width(8.dp))
-                FeaturePill("议题与 PR")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FeaturePill(stringResource(R.string.login_feature_repos), Modifier.weight(1f))
+                FeaturePill(stringResource(R.string.login_feature_workflows), Modifier.weight(1f))
+                FeaturePill(stringResource(R.string.login_feature_issues_prs), Modifier.weight(1f))
             }
             Spacer(Modifier.height(8.dp))
-            Row {
-                FeaturePill("发行版")
-                Spacer(Modifier.width(8.dp))
-                FeaturePill("讨论")
-                Spacer(Modifier.width(8.dp))
-                FeaturePill("通知")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FeaturePill(stringResource(R.string.login_feature_releases), Modifier.weight(1f))
+                FeaturePill(stringResource(R.string.login_feature_discussions), Modifier.weight(1f))
+                FeaturePill(stringResource(R.string.login_feature_notifications), Modifier.weight(1f))
             }
 
-            Spacer(Modifier.height(26.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.language), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(10.dp))
+                LanguagePicker(current = Cfg.language, onSelect = onLanguageChange)
+            }
+            Spacer(Modifier.height(18.dp))
 
             // 分段切换
             Row(
@@ -240,7 +271,7 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(4.dp)
             ) {
-                listOf("访问令牌", "网页授权").forEachIndexed { i, label ->
+                listOf(stringResource(R.string.login_token_tab), stringResource(R.string.login_oauth_tab)).forEachIndexed { i, label ->
                     val on = tab == i
                     Box(
                         Modifier.weight(1f).height(38.dp)
@@ -248,6 +279,7 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                             .background(if (on) GH.blue else Color.Transparent)
                             .clickable {
                                 tab = i
+                                Cfg.loginTab = i
                                 err = null
                                 if (i == 1) status = ""
                             },
@@ -256,7 +288,11 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                         Text(
                             label, fontSize = 13.sp,
                             fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
                 }
@@ -266,25 +302,31 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
 
             // 内容卡片
             Column(
-                Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
-                    .padding(18.dp)
+                Modifier.fillMaxWidth().wrapContentHeight(),
+                verticalArrangement = Arrangement.Top
             ) {
                 if (tab == 0) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Key, null, Modifier.size(15.dp), tint = GH.blue)
                         Spacer(Modifier.width(6.dp))
-                        Text("个人访问令牌登录", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                        Spacer(Modifier.weight(1f))
-                        Text("推荐", fontSize = 10.sp, color = GH.green)
+                        Text(
+                            stringResource(R.string.login_token_title),
+                            modifier = Modifier.weight(1f),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.login_recommended), fontSize = 10.sp, color = GH.green)
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(8.dp))
                     GhField(
                         value = token,
-                        onValueChange = { token = it.trim() },
-                        placeholder = "ghp_… 或 github_pat_…",
+                        onValueChange = { token = it.trim(); Cfg.loginTokenDraft = token },
+                        placeholder = stringResource(R.string.login_token_hint),
                         leading = Icons.Filled.Lock,
                         keyboardType = KeyboardType.Password,
                         password = true,
@@ -293,7 +335,7 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "已预置 repo / workflow / notifications / user / delete_repo / write:discussion 权限",
+                        stringResource(R.string.login_token_scope),
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp
                     )
                     Spacer(Modifier.height(6.dp))
@@ -308,37 +350,32 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Filled.OpenInNew, null, Modifier.size(13.dp), tint = GH.blue)
                                 Spacer(Modifier.width(5.dp))
-                                Text("去 GitHub 生成令牌", fontSize = 12.sp, color = GH.blue)
+                                Text(stringResource(R.string.login_generate_token), fontSize = 12.sp, color = GH.blue)
                             }
                         }
                         Spacer(Modifier.weight(1f))
-                        if (token.isNotBlank()) {
-                            Icon(Icons.Filled.Check, null, Modifier.size(13.dp), tint = GH.green)
-                            Spacer(Modifier.width(4.dp))
-                            Text("已填写", fontSize = 11.sp, color = GH.green)
-                        }
                     }
                     Spacer(Modifier.height(16.dp))
-                    PrimaryButton("登录", token.isNotBlank(), busy) { finish(token) }
+                    PrimaryButton(stringResource(R.string.sign_in), token.isNotBlank(), busy) { finish(token) }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Key, null, Modifier.size(15.dp), tint = GH.purple)
                         Spacer(Modifier.width(6.dp))
-                        Text("网页授权登录", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(R.string.login_oauth_title), modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "先在 GitHub 建一个 OAuth App，勾选 Enable Device Flow，把 Client ID 填到下面（不需要 Client Secret）。之后点“获取设备码”，浏览器会打开授权页，代码已自动带过去，点授权就能登录；换任何浏览器/电脑都能用。",
+                        stringResource(R.string.login_oauth_intro),
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 17.sp
                     )
                     TextButton({ openUrl(ctx, "https://github.com/settings/applications/new") }, contentPadding = PaddingValues(0.dp)) {
-                        Text("还没有 Client ID？点这里创建 OAuth App →", fontSize = 11.sp, color = GH.blue)
+                        Text(stringResource(R.string.login_create_oauth), fontSize = 11.sp, color = GH.blue)
                     }
                     Spacer(Modifier.height(14.dp))
                     GhField(
                         value = cid,
                         onValueChange = { cid = it.trim(); Cfg.oauthClientId = it.trim() },
-                        placeholder = "OAuth App Client ID",
+                        placeholder = stringResource(R.string.login_client_id),
                         keyboardType = KeyboardType.Text
                     )
                     Spacer(Modifier.height(14.dp))
@@ -364,8 +401,8 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                                         device = d
                                         polling = true
                                         val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
-                                        cm?.setPrimaryClip(ClipData.newPlainText("GitHub 设备码", d.userCode))
-                                        android.widget.Toast.makeText(ctx, "设备码已复制：${d.userCode}", android.widget.Toast.LENGTH_LONG).show()
+                                        cm?.setPrimaryClip(ClipData.newPlainText(Res.t(R.string.csv_02ea8bab77), d.userCode))
+                                        android.widget.Toast.makeText(ctx, ctx.resources.getString(R.string.device_code_copied, d.userCode), android.widget.Toast.LENGTH_LONG).show()
                                         openUrl(ctx, d.uri)
                                     } catch (e: Exception) { polling = false; err = e.message }
                                 }
@@ -373,7 +410,7 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            if (polling) "重新生成设备码（当前等待中）" else "获取设备码并打开授权页",
+                            if (polling) stringResource(R.string.login_regenerate) else stringResource(R.string.login_get_device),
                             fontSize = 13.sp,
                             color = if (cid.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -388,7 +425,7 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
                                 .padding(14.dp)
                         ) {
-                            Text("在网页里输入这个代码", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.login_enter_code), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -399,19 +436,19 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                                 IconButton(onClick = {
                                     val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
                                     cm.setPrimaryClip(ClipData.newPlainText("code", d.userCode))
-                                }) { Icon(Icons.Filled.ContentCopy, "复制", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                }) { Icon(Icons.Filled.ContentCopy, Res.t(R.string.csv_79d3abe929), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                             Spacer(Modifier.height(6.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "打开授权页", fontSize = 12.sp, color = GH.blue,
+                                    stringResource(R.string.login_open_auth), fontSize = 12.sp, color = GH.blue,
                                     modifier = Modifier.clip(RoundedCornerShape(6.dp))
                                         .clickable { openUrl(ctx, d.uri) }
                                         .padding(vertical = 4.dp, horizontal = 2.dp)
                                 )
                                 Spacer(Modifier.weight(1f))
                                 Text(
-                                    "取消", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    stringResource(R.string.login_cancel), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.clip(RoundedCornerShape(6.dp))
                                         .clickable { polling = false; device = null }
                                         .padding(vertical = 4.dp, horizontal = 2.dp)
@@ -471,12 +508,12 @@ fun LoginScreen(onLoggedIn: (User) -> Unit) {
                 Icon(Icons.Filled.Lock, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "令牌仅保存在本机应用私有目录，不会上传；加速镜像只用于下载文件。",
+                    stringResource(R.string.login_security_note),
                     fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp
                 )
             }
             Spacer(Modifier.height(8.dp))
-            Text("v1.0.2 · 让 GitHub 尽在掌握", fontSize = 10.sp, color = MaterialTheme.colorScheme.outline)
+            Text(stringResource(R.string.app_version), fontSize = 10.sp, color = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.height(36.dp))
         }
     }

@@ -42,12 +42,6 @@ object IssueCounts {
         map[full]?.let { map[full] = (it + delta).coerceAtLeast(0) }
     }
 
-    fun invalidate(full: String) {
-        map.remove(full)
-        tried.remove(full)
-        lastAt.remove(full)
-    }
-
     suspend fun ensure(full: String) {
         if (!full.contains("/")) return
         val fresh = map.containsKey(full) && System.currentTimeMillis() - (lastAt[full] ?: 0L) <= FRESH_MS
