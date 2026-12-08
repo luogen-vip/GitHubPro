@@ -1,12 +1,134 @@
 package com.luogen.ghpro.ui
 
+import com.luogen.ghpro.data.Api
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** 通知点击统一入口：MainActivity 写入目标路由，NavRoot 负责真正跳转。 */
+/** 通知点击 / 外部链接统一入口：MainActivity 写入目标路由，NavRoot 负责真正跳转。 */
 object DeepLinkBus {
     val target = MutableStateFlow<String?>(null)
+    /** 打开仓库前可预选的标签页（见 Repo.kt 的 tab 索引）。 */
+    val targetTab = MutableStateFlow<Map<String, Int>>(emptyMap())
 
-    fun open(route: String?) {
-        if (!route.isNullOrBlank()) target.value = route
+    fun open(route: String?, repoTab: Pair<String, Int>? = null) {
+        if (route.isNullOrBlank()) return
+        target.value = route
+        if (repoTab != null) targetTab.value = mapOf(repoTab)
+    }
+}
+
+/** 深链解析结果：站内路由 / 直接入下载队列 / 暂不支持。 */
+sealed class DeepLinkOutcome {
+    /** 站内页面路由；repoTab 非空时先预选仓库标签页。 */
+    data class Route(val route: String, val repoTab: Pair<String, Int>? = null) : DeepLinkOutcome()
+    /** 附件 / 源码包直链，直接加入下载队列。 */
+    data class Download(val url: String, val name: String) : DeepLinkOutcome()
+    /** 非 GitHub 链接或当前版本暂不支持的类型。 */
+    data class Unsupported(val reason: String?) : DeepLinkOutcome()
+}
+
+object DeepLinkResolver {
+    private val githubHosts = setOf(
+        "github.com", "www.github.com", "api.github.com",
+        "raw.githubusercontent.com", "codeload.github.com",
+        "objects.githubusercontent.com", "gist.github.com"
+    )
+
+    // Repo.kt 标签页索引
+    private const val TAB_CODE = 1
+    private const val TAB_ISSUES = 2
+    private const val TAB_PULLS = 3
+    private const val TAB_WORKFLOWS = 4
+    private const val TAB_RELEASES = 5
+    private const val TAB_COMMITS = 6
+    private const val TAB_DISCUSSIONS = 7
+
+    private fun enc(seg: String): String = Api.enc(seg)
+
+    fun resolve(raw: String?): DeepLinkOutcome {
+        if (raw.isNullOrBlank()) return DeepLinkOutcome.Unsupported(null)
+        val uri = runCatching { java.net.URI(raw.trim()) }.getOrNull()
+            ?: return DeepLinkOutcome.Unsupported(null)
+        val host = uri.host?.lowercase() ?: return DeepLinkOutcome.Unsupported(null)
+        if (host !in githubHosts) return DeepLinkOutcome.Unsupported(null)
+
+        var path = uri.path.trim('/')
+        if (path.endsWith(".git")) path = path.removeSuffix(".git")
+        val segs = path.split('/').filter { it.isNotBlank() }
+
+        // 附件 / 源码包直链：直接入下载队列
+        if (isDirectDownload(host, path)) return resolveDownload(raw, segs)
+
+        // Gist 当前版本没有独立详情页
+        if (host == "gist.github.com") return DeepLinkOutcome.Unsupported("gist")
+
+        if (segs.isEmpty()) return DeepLinkOutcome.Unsupported(null)
+        if (segs.size == 1) return DeepLinkOutcome.Route("user/${enc(segs[0])}")
+
+        val owner = enc(segs[0])
+        val repo = enc(segs[1])
+        val full = "$owner/$repo"
+        if (segs.size == 2) return DeepLinkOutcome.Route("repo/$owner/$repo")
+
+        val kind = segs[2]
+        fun repoRoute(tab: Int? = null) =
+            DeepLinkOutcome.Route("repo/$owner/$repo", tab?.let { full to it })
+
+        return when (kind) {
+            "issues" -> {
+                if (segs.size >= 4) DeepLinkOutcome.Route("issue/$owner/$repo/${segs[3]}")
+                else repoRoute(TAB_ISSUES)
+            }
+            "pull", "pulls" -> {
+                if (kind == "pull" && segs.size >= 4) DeepLinkOutcome.Route("pr/$owner/$repo/${segs[3]}")
+                else repoRoute(TAB_PULLS)
+            }
+            "commit", "commits" -> {
+                if (segs.size >= 4) DeepLinkOutcome.Route("commit/$owner/$repo/${segs[3]}")
+                else repoRoute(TAB_COMMITS)
+            }
+            "actions", "workflows", "runs" -> {
+                if (kind == "runs" && segs.size >= 4) DeepLinkOutcome.Route("run/$owner/$repo/${segs[3]}")
+                else repoRoute(TAB_WORKFLOWS)
+            }
+            "discussions" -> {
+                if (segs.size >= 4) DeepLinkOutcome.Route("discussion/$owner/$repo/${segs[3]}")
+                else repoRoute(TAB_DISCUSSIONS)
+            }
+            "releases" -> when {
+                segs.size >= 5 && segs[3] == "tag" ->
+                    DeepLinkOutcome.Route("releaseTag/$owner/$repo/${enc(segs[4])}")
+                segs.size >= 4 && segs[3] == "download" -> resolveDownload(raw, segs)
+                segs.size >= 4 -> {
+                    val id = segs[3].toLongOrNull() ?: 0L
+                    if (id > 0) DeepLinkOutcome.Route("release/$owner/$repo/$id")
+                    else repoRoute(TAB_RELEASES)
+                }
+                else -> repoRoute(TAB_RELEASES)
+            }
+            "tree", "blob" -> {
+                if (segs.size >= 4) {
+                    val branch = enc(segs[3])
+                    val filePath = enc(segs.drop(4).joinToString("/"))
+                    DeepLinkOutcome.Route("file?owner=$owner&repo=$repo&branch=$branch&path=$filePath")
+                } else repoRoute(TAB_CODE)
+            }
+            "archive" -> resolveDownload(raw, segs)
+            else -> repoRoute()
+        }
+    }
+
+    private fun isDirectDownload(host: String, path: String): Boolean {
+        if (host == "objects.githubusercontent.com") return true
+        if (host == "codeload.github.com") return true
+        if (path.contains("/releases/download/")) return true
+        if (path.contains("/archive/")) return true
+        return false
+    }
+
+    private fun resolveDownload(raw: String, segs: List<String>): DeepLinkOutcome.Download {
+        val last = segs.lastOrNull()?.let { Api.enc(java.net.URLDecoder.decode(it, "UTF-8")) } ?: "download.bin"
+        // 源码包 codeload/archive 通常是 owner-repo-ref.zip；末段缺失时给个兜底名
+        val name = last.ifBlank { "download.bin" }
+        return DeepLinkOutcome.Download(raw, name)
     }
 }

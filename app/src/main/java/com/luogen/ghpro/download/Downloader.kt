@@ -79,7 +79,7 @@ private class MobilePauseException(message: String) : Exception(message)
 object Downloader {
 
     private val client = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
+        .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
@@ -508,8 +508,31 @@ object Downloader {
         }
         val outFile = File(dir(ctx), safe)
         trackedBytes[safe] = outFile.takeIf { it.exists() }?.length() ?: 0L
+
+        // 完成阶段单独抽出来：它绝不能被算成“这条线路失败了”，
+        // 否则 100% 之后任何小异常都会让整包从 0 重下一遍（用户看到的“下载完又重来”就是这个）。
+        fun finish(len: Long, used: String) {
+            updateE(DownloadState(safe, done = len, total = len, status = "已下载",
+                mirrorUsed = used, threads = threads), epochs[safe] ?: epoch)
+            runCatching {
+                if (notify) Notifier.downloadProgress(ctx, safe, 100, Res.t(R.string.dl_saving), len, len, routeOf(safe))
+            }
+            val pub = runCatching { publish(ctx, outFile, safe) }.getOrElse { outFile.absolutePath to null }
+            if (used != rawUrl) runCatching {
+                Cfg.preferredMirror = used.substringBefore("/https://").substringBefore("/http://")
+            }
+            updateE(DownloadState(safe, done = len, total = len, status = "已完成", path = pub.first,
+                publicPath = pub.first, localPath = outFile.absolutePath, mirrorUsed = used, threads = threads,
+                url = rawUrl, useMirror = useMirror, completedAt = System.currentTimeMillis()), epochs[safe] ?: epoch)
+            runCatching { if (notify) Notifier.downloadDone(ctx, safe, outFile.absolutePath, pub.first) }
+        }
+
+        // 主动再次下载不复用本地旧完整文件：完整文件会在 single 里被删除后全新下载；
+        // 断点续传（已有部分分片、未到总大小）仍由 single/multi 按 Range 继续。
+
         val cands = candidates(rawUrl, useMirror)
         var lastError: Exception? = null
+        var okUrl: String? = null
         var idx = 0
         for (c in cands) {
             if (isCancelled(safe)) throw kotlinx.coroutines.CancellationException("已取消")
@@ -526,20 +549,11 @@ object Downloader {
                 if (isCancelled(safe)) throw kotlinx.coroutines.CancellationException("已取消")
                 val len = outFile.length()
                 if (len <= 0) throw IOException(Res.t(R.string.csv_6dd375b033))
-                // 关键：先把进度明确推到 100%，再花时间写入系统下载目录，避免条子永远差一点
-                updateE(DownloadState(safe, done = len, total = len, status = "已下载",
-                    mirrorUsed = c, threads = threads), candEpoch)
-                if (notify) Notifier.downloadProgress(ctx, safe, 100, Res.t(R.string.dl_saving), len, len, routeOf(safe))
-                val pub = publish(ctx, outFile, safe)
-                val doneState = DownloadState(safe, done = len, total = len,
-                    status = "已完成", path = pub.first, publicPath = pub.first, localPath = outFile.absolutePath,
-                    mirrorUsed = c, threads = threads, url = rawUrl, useMirror = useMirror,
-                    completedAt = System.currentTimeMillis())
-                updateE(doneState, candEpoch)
-                if (c != rawUrl) Cfg.preferredMirror = c.substringBefore("/https://").substringBefore("/http://")
-                if (notify) Notifier.downloadDone(ctx, safe, outFile.absolutePath, pub.first)
-                return@withContext outFile
+                okUrl = c
+                break
             } catch (e: MobilePauseException) {
+                throw e
+            } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 lastError = e
@@ -549,6 +563,12 @@ object Downloader {
             }
             idx++
         }
+        // 下载已经成功，只是收尾阶段出问题：绝不能再重下一遍
+        okUrl?.let { used ->
+            finish(outFile.length(), used)
+            return@withContext outFile
+        }
+
         // 用户取消时不要再落“失败”或发失败通知；交给外层统一处理“已取消”。
         if (isCancelled(safe)) throw kotlinx.coroutines.CancellationException("已取消")
         val offline = !NetworkTools.info(ctx, true).online
@@ -882,6 +902,10 @@ object Downloader {
             workers.forEach { it.join() }
             errors.filterIsInstance<MobilePauseException>().firstOrNull()?.let { throw it }
             if (errors.isNotEmpty()) throw IOException(Res.t(R.string.dl_segment_failed, errors.first().message))
+            // setLength 预分配会让 length 永远等于 total，光看文件大小判断不了完整性，
+            // 必须按实际写入字节数核对，否则“100% 但打不开”就是这种坏文件。
+            val got = done.get()
+            if (got != total) throw IOException(Res.t(R.string.dl_incomplete, got, total))
             if (outFile.length() != total) throw IOException(Res.t(R.string.csv_4e32ae8d70))
         } finally {
             stop.set(true)

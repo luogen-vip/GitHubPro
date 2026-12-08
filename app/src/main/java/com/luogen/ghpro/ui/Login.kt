@@ -187,11 +187,10 @@ fun LoginScreen(onLoggedIn: (User) -> Unit, onLanguageChange: (String) -> Unit) 
             busy = true; err = null; status = ctx.resources.getString(R.string.login_checking)
             try {
                 val u = Api.checkToken(t)
-                Api.token = t
-                Cfg.token = t
-                Cfg.login = u.login
-                Cfg.userName = u.name
-                Cfg.avatar = u.avatar_url
+                val (_, existed) = Cfg.upsertAccount(u.login, t, u.name, u.avatar_url)
+                if (existed) {
+                    android.widget.Toast.makeText(ctx, Res.t(R.string.account_already_added), android.widget.Toast.LENGTH_SHORT).show()
+                }
                 status = ""
                 Cfg.loginTokenDraft = ""
                 onLoggedIn(u)
@@ -255,6 +254,38 @@ fun LoginScreen(onLoggedIn: (User) -> Unit, onLanguageChange: (String) -> Unit) 
                 FeaturePill(stringResource(R.string.login_feature_releases), Modifier.weight(1f))
                 FeaturePill(stringResource(R.string.login_feature_discussions), Modifier.weight(1f))
                 FeaturePill(stringResource(R.string.login_feature_notifications), Modifier.weight(1f))
+            }
+
+            // 退出当前账号后，这里列出已保存账号，点头像/名称即可快捷重登；
+            // 删掉最后一个账号时列表为空，回到普通登录页。令牌 / 网页授权入口不受影响。
+            val savedAccounts = Cfg.accounts
+            if (savedAccounts.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                Text(stringResource(R.string.login_saved_accounts), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                savedAccounts.forEach { acc ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.background)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                            .clickable {
+                                Cfg.switchAccount(acc.login)
+                                onLoggedIn(User(login = acc.login, name = acc.name, avatar_url = acc.avatar))
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Avatar(acc.avatar, 36, name = acc.login)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(acc.name ?: acc.login, fontSize = 14.sp, maxLines = 1)
+                            Text("@" + acc.login, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        }
+                        Text(stringResource(R.string.login_quick_signin), fontSize = 12.sp, color = GH.blue)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {

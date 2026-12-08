@@ -103,6 +103,88 @@ object Cfg {
         get() = sp.getString("oauth_cid", null)
         set(v) { sp.edit().putString("oauth_cid", v).apply() }
 
+    // ---------- 多账号管理 ----------
+    /** 单个已保存的 GitHub 账号；login 不区分大小写作为去重键。 */
+    data class AccountProfile(
+        val login: String,
+        val token: String,
+        val name: String?,
+        val avatar: String?
+    )
+
+    /** 同时保存的账号数量上限；超出后最早登录的被挤掉。 */
+    const val MAX_ACCOUNTS = 5
+
+    var accounts: List<AccountProfile>
+        get() = try {
+            localGson.fromJson(sp.getString("accounts", "[]"), Array<AccountProfile>::class.java)?.toList() ?: emptyList()
+        } catch (e: Exception) { emptyList() }
+        set(v) { sp.edit().putString("accounts", localGson.toJson(v.take(MAX_ACCOUNTS))).apply() }
+
+    var currentLogin: String?
+        get() = sp.getString("current_login", null)
+        set(v) { sp.edit().putString("current_login", v).apply() }
+
+    private fun applyIdentity(acc: AccountProfile) {
+        Api.token = acc.token
+        sp.edit()
+            .putString("token", acc.token)
+            .putString("login", acc.login)
+            .putString("uname", acc.name)
+            .putString("avatar", acc.avatar)
+            .apply()
+    }
+
+    /** 登录成功后调用：已存在则更新凭证并切到该账号，否则追加。返回是否原本已存在。 */
+    fun upsertAccount(login: String, token: String, name: String?, avatar: String?): Pair<AccountProfile, Boolean> {
+        val list = accounts.toMutableList()
+        val idx = list.indexOfFirst { it.login.equals(login, ignoreCase = true) }
+        val acc = AccountProfile(login, token, name, avatar)
+        val existed = idx >= 0
+        if (existed) list[idx] = acc else {
+            list.add(acc)
+            while (list.size > MAX_ACCOUNTS) list.removeAt(0)
+        }
+        accounts = list
+        currentLogin = login
+        applyIdentity(acc)
+        return acc to existed
+    }
+
+    /** 切换到已保存账号；账号不存在返回 false。 */
+    fun switchAccount(login: String): Boolean {
+        val acc = accounts.firstOrNull { it.login.equals(login, ignoreCase = true) } ?: return false
+        currentLogin = acc.login
+        applyIdentity(acc)
+        return true
+    }
+
+    /** 删除已保存账号；若删的是当前账号，自动回退到第一个，没有则清空身份。 */
+    fun removeAccount(login: String) {
+        val list = accounts.filterNot { it.login.equals(login, ignoreCase = true) }
+        accounts = list
+        if (currentLogin?.equals(login, ignoreCase = true) == true) {
+            val next = list.firstOrNull()
+            if (next != null) {
+                currentLogin = next.login
+                applyIdentity(next)
+            } else {
+                currentLogin = null
+                sp.edit().remove("token").remove("login").remove("uname").remove("avatar").apply()
+                Api.token = null
+            }
+        }
+    }
+
+    /** 老版本单账号升级：把当前登录身份补进多账号列表，只补一次。 */
+    fun seedSingleAccountIfNeeded() {
+        if (accounts.isNotEmpty()) return
+        val t = token ?: return
+        val l = login ?: return
+        accounts = listOf(AccountProfile(l, t, userName, avatar))
+        currentLogin = l
+    }
+
     var mirrors: MutableSet<String>
         get() = (sp.getString("mirrors", DEFAULT_MIRRORS) ?: "").split("|").filter { it.isNotBlank() }.toMutableSet()
         set(v) { sp.edit().putString("mirrors", v.joinToString("|")).apply() }
@@ -371,9 +453,9 @@ object Cfg {
         return raw.substringAfterLast('@').toLongOrNull() ?: 0L
     }
 
-    /** 退出账号只清身份信息，不碰用户设置：主题、下载、通知、镜像、监听、开关全部保留。 */
+    /** 退出当前账号只清身份信息，保留其他已保存账号与用户设置：主题、下载、通知、镜像、监听、开关全部保留。 */
     fun logoutPreservingSettings() {
-        sp.edit().remove("token").remove("login").remove("uname").remove("avatar").apply()
+        sp.edit().remove("token").remove("login").remove("uname").remove("avatar").remove("current_login").apply()
         Api.token = null
     }
 

@@ -179,7 +179,8 @@ fun DownloadsScreen(nav: NavController) {
                                         Downloader.cancelDownload(d.fileName)
                                         Toast.makeText(ctx, Res.t(R.string.csv_06e7e16955), Toast.LENGTH_SHORT).show()
                                     }, contentPadding = PaddingValues(horizontal = 6.dp)) {
-                                        Text(Res.t(R.string.csv_84fac4675b), fontSize = 11.sp, color = GH.red)
+                                        Text(Res.t(R.string.csv_84fac4675b), fontSize = 11.sp, color = GH.red,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                     TextButton({
                                         val ok = Downloader.cancelAndDelete(ctx, d.fileName)
@@ -187,7 +188,8 @@ fun DownloadsScreen(nav: NavController) {
                                             if (ok) Res.t(R.string.csv_7623d835e7) else Res.t(R.string.csv_a5fd7925d3),
                                             Toast.LENGTH_SHORT).show()
                                     }, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                                        Text(Res.t(R.string.csv_7327966572), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(Res.t(R.string.csv_7327966572), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                                 LinearProgressIndicator(
@@ -207,7 +209,8 @@ fun DownloadsScreen(nav: NavController) {
                                     d.mobileBytes.takeIf { it > 0 }?.let { Res.t(R.string.dyn_ac378476b1, humanSize(it)) },
                                     Downloader.repoOf(d.fileName)
                                 ).joinToString(" · "),
-                                    fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }

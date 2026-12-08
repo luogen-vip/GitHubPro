@@ -35,6 +35,9 @@ import com.luogen.ghpro.ui.DeepLinkBus
 import com.luogen.ghpro.ui.NetworkPromptHost
 import com.luogen.ghpro.ui.LocaleCompat
 import com.luogen.ghpro.data.NetworkTools
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import com.luogen.ghpro.data.NetPrompts
 import com.luogen.ghpro.download.Downloader
 import com.luogen.ghpro.sync.Notifier
@@ -147,14 +150,81 @@ class MainActivity : ComponentActivity() {
             else -> routeFromUrl(intent.getStringExtra("open_url"))
                 ?: openRouteFromRepo(intent.getStringExtra("open_repo"))
         }
-        if (!route.isNullOrBlank()) DeepLinkBus.open(route)
+        if (!route.isNullOrBlank()) {
+            DeepLinkBus.open(route)
+        } else {
+            // 外部应用 / 浏览器选择本 App 打开 GitHub 链接：解析深链后跳对应页面或入下载队列
+            val dataUri = intent.data?.toString()
+            if (!dataUri.isNullOrBlank()) handleExternalLink(dataUri)
+        }
         intent.removeExtra("open_route")
         intent.removeExtra("open_url")
         intent.removeExtra("open_repo")
     }
 
+    private fun handleExternalLink(url: String) {
+        when (val out = com.luogen.ghpro.ui.DeepLinkResolver.resolve(url)) {
+            is com.luogen.ghpro.ui.DeepLinkOutcome.Route ->
+                com.luogen.ghpro.ui.DeepLinkBus.open(out.route, out.repoTab)
+            is com.luogen.ghpro.ui.DeepLinkOutcome.Download -> {
+                Downloader.startDownload(
+                    this, out.url, out.name, Cfg.token, useMirror = true,
+                    source = Res.t(R.string.deep_link_source)
+                )
+                com.luogen.ghpro.ui.DeepLinkBus.open("downloads")
+                android.widget.Toast.makeText(this, Res.t(R.string.download_started, out.name), android.widget.Toast.LENGTH_SHORT).show()
+            }
+            is com.luogen.ghpro.ui.DeepLinkOutcome.Unsupported -> {
+                // 非 GitHub 域名交给系统；仅对识别到但暂不支持的类型给出提示
+                if (out.reason != null) {
+                    android.widget.Toast.makeText(this, Res.t(R.string.deep_link_unsupported), android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    /** 动态桌面快捷方式：常用页面 + 最近仓库 + 账号入口；静态条目在 res/xml/shortcuts.xml，双保险。 */
+    private fun registerDynamicShortcuts() {
+        runCatching {
+            val list = mutableListOf<ShortcutInfoCompat>()
+            fun entry(id: String, label: String, route: String, iconRes: Int) {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    action = Intent.ACTION_MAIN
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                    putExtra("open_route", route)
+                }
+                list.add(ShortcutInfoCompat.Builder(this, id)
+                    .setShortLabel(label)
+                    .setIcon(IconCompat.createWithResource(this, iconRes))
+                    .setIntent(intent).build())
+            }
+            entry("search", Res.t(R.string.shortcut_search), "search", R.drawable.ic_shortcut_search)
+            entry("create", Res.t(R.string.shortcut_create), "create", R.drawable.ic_shortcut_create)
+            entry("newissue", Res.t(R.string.shortcut_newissue), "newissue_pick", R.drawable.ic_shortcut_newissue)
+            entry("notifications", Res.t(R.string.shortcut_notifications), "notifications", R.drawable.ic_shortcut_notifications)
+            entry("downloads", Res.t(R.string.shortcut_downloads), "downloads", R.drawable.ic_shortcut_downloads)
+            Cfg.recentRepos.take(3).forEachIndexed { i, full ->
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    action = Intent.ACTION_MAIN
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                    putExtra("open_repo", full)
+                }
+                list.add(ShortcutInfoCompat.Builder(this, "recent_$i")
+                    .setShortLabel(full.substringAfter("/").take(10))
+                    .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+                    .setIntent(intent).build())
+            }
+            val accLabel = if (Cfg.accounts.size > 1)
+                Res.t(R.string.shortcut_switch_account) else Res.t(R.string.shortcut_add_account)
+            entry("account", accLabel, "settings", R.drawable.ic_shortcut_account)
+            ShortcutManagerCompat.removeAllDynamicShortcuts(this)
+            ShortcutManagerCompat.addDynamicShortcuts(this, list)
+        }
+    }
+
     override fun onStart() {
         super.onStart()
+        registerDynamicShortcuts()
         if (Cfg.watchEnabled && !Cfg.token.isNullOrBlank()) WatchService.start(this)
         registerBrowseNetworkCallback()
         if (Cfg.mobileBrowseWarn && NetworkTools.info(this, true).kind == NetworkTools.Kind.CELLULAR) {
@@ -208,6 +278,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         handleIntent(intent)
+        registerDynamicShortcuts()
         if (Build.VERSION.SDK_INT >= 33) {
             try { notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS) } catch (e: Exception) { }
         }

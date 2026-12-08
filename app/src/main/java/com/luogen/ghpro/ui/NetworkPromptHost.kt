@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luogen.ghpro.data.NetChoice
-import com.luogen.ghpro.data.NetPrompt
 import com.luogen.ghpro.data.NetPromptKind
 import com.luogen.ghpro.data.NetPrompts
 

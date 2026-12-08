@@ -1,7 +1,6 @@
 package com.luogen.ghpro.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -24,7 +23,6 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Visibility
@@ -36,7 +34,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -48,6 +45,7 @@ import android.widget.Toast
 import androidx.navigation.NavController
 import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
+import com.luogen.ghpro.data.ApiException
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Favorites
@@ -134,9 +132,16 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
             }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
-            if (!silent) error = if (e.message?.contains("404") == true || e.message?.contains("Not Found", true) == true)
-                Res.t(R.string.csv_e543233b2a)
-            else e.message
+            if (!silent) error = when (e) {
+                is ApiException -> when (e.code) {
+                    401 -> Res.t(R.string.err_unauthorized)
+                    403 -> Res.t(R.string.err_forbidden)
+                    404 -> Res.t(R.string.err_not_found)
+                    else -> e.message
+                }
+                else -> if (e.message?.contains("404") == true || e.message?.contains("Not Found", true) == true)
+                    Res.t(R.string.err_not_found) else e.message
+            }
         } finally { loading = false }
     }
 

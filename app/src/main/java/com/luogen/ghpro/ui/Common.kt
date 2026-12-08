@@ -246,7 +246,7 @@ fun durationText(startIso: String?, endIso: String?, nowMs: Long = System.curren
     val m = d.toMinutes() % 60
     val sec = d.seconds % 60
     // GitHub 时间戳只精确到秒；同一个秒内完成的步骤以前会显示“0秒”，现在显示真实的小数秒
-    val secText = if (d.seconds < 1) Res.t(R.string.csv_28c644cd52) else String.format(Res.t(R.string.csv_1da7adbbd9), d.toMillis() / 1000.0)
+    val secText = if (d.seconds < 1) Res.t(R.string.csv_28c644cd52) else Res.t(R.string.csv_1da7adbbd9, d.toMillis() / 1000.0)
     buildString {
         if (days > 0) append(Res.t(R.string.dyn_510381cce1, days))
         if (h > 0) append(Res.t(R.string.dyn_326e824027, h))
@@ -359,7 +359,7 @@ fun reasonCn(r: String?): String = when (r) {
 fun compactNum(n: Int?): String {
     val v = n ?: 0
     return when {
-        v >= 10000 -> String.format(Res.t(R.string.csv_80b156af8b), v / 10000.0)
+        v >= 10000 -> Res.t(R.string.csv_80b156af8b, v / 10000.0)
         else -> v.toString()
     }
 }
@@ -556,7 +556,9 @@ fun downloadStatusText(status: String?): String = when (status) {
 object Res {
     fun t(id: Int, vararg args: Any?): String {
         val ctx = LocaleCompat.wrap(AppCtx.get(), AppLocales.resolvedCode(AppCtx.get()))
-        return ctx.getString(id, *args)
+        // 没有格式化参数时走不格式化的重载：避免静态文案里带 % 被误当成占位符而抛
+        // MissingFormatArgumentException（搜索结果数量、时长等文案都踩过这个坑）。
+        return if (args.isEmpty()) ctx.getString(id) else ctx.getString(id, *args)
     }
 }
 

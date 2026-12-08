@@ -21,6 +21,10 @@
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
 
+        <meta-data
+            android:name="android.app.shortcuts"
+            android:resource="@xml/shortcuts" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -38,6 +42,17 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ghpro" android:host="oauth" />
                 <data android:scheme="ghpro" android:host="repo" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="github.com" />
+                <data android:scheme="https" android:host="www.github.com" />
+                <data android:scheme="https" android:host="raw.githubusercontent.com" />
+                <data android:scheme="https" android:host="codeload.github.com" />
+                <data android:scheme="https" android:host="objects.githubusercontent.com" />
+                <data android:scheme="https" android:host="gist.github.com" />
             </intent-filter>
         </activity>
 

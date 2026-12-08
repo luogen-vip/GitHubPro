@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -31,7 +30,6 @@ import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.AppLocales
 import com.luogen.ghpro.data.Bus
-import com.luogen.ghpro.data.UserStatus
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.TranslateApi
 import com.luogen.ghpro.download.Downloader
@@ -61,6 +59,7 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
     var testingTrans by remember { mutableStateOf(false) }
     var mirrors by remember { mutableStateOf(Cfg.mirrors.toList()) }
     var watch by remember { mutableStateOf(Cfg.watchRepos.toList()) }
+    var accountsTick by remember { mutableStateOf(0) }
     var newMirror by remember { mutableStateOf("") }
     var newWatch by remember { mutableStateOf("") }
     var muteTick by remember { mutableStateOf(0) }
@@ -68,6 +67,8 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
     var pickerMine by remember { mutableStateOf<List<com.luogen.ghpro.data.Repo>>(emptyList()) }
     var pickerStar by remember { mutableStateOf<List<com.luogen.ghpro.data.Repo>>(emptyList()) }
     var pickerLoading by remember { mutableStateOf(false) }
+    var previewRepos by remember { mutableStateOf<List<com.luogen.ghpro.data.Repo>>(emptyList()) }
+    var previewLoading by remember { mutableStateOf(false) }
     var watching by remember { mutableStateOf(Cfg.watchEnabled) }
     var rate by remember { mutableStateOf<String?>(null) }
     var mirrorProbe by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
@@ -120,6 +121,24 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
         muteTick++
     }
 
+    // 输入框实时预览：只输用户名列出其全部仓库；输 owner/repo 定位到具体仓库。
+    LaunchedEffect(newWatch) {
+        val q = newWatch.trim().trimEnd('/').removePrefix("@")
+        if (q.isBlank()) { previewRepos = emptyList(); previewLoading = false; return@LaunchedEffect }
+        previewLoading = true
+        delay(300)
+        runCatching {
+            if (q.contains("/")) {
+                val o = q.substringBefore('/').trim()
+                val r = q.substringAfter('/').trim()
+                if (o.isBlank() || r.isBlank()) emptyList() else listOf(Api.repo(o, r))
+            } else {
+                Api.userRepos(q, 1, 30).items
+            }
+        }.onSuccess { previewRepos = it }.onFailure { previewRepos = emptyList() }
+        previewLoading = false
+    }
+
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
         item {
             Spacer(Modifier.height(8.dp))
@@ -140,6 +159,49 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                         nav.navigate("login") { popUpTo("home") { inclusive = true } }
                     }) { Text(stringResource(R.string.logout)) }
                 }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
+        item {
+            val accs = remember(accountsTick) { Cfg.accounts }
+            if (accs.isNotEmpty()) {
+                Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                    Text(stringResource(R.string.accounts_title, accs.size), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    accs.forEach { a ->
+                        val isCurrent = Cfg.login?.equals(a.login, ignoreCase = true) == true
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Avatar(a.avatar, 30, name = a.login)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("@" + a.login, fontSize = 13.sp, maxLines = 1)
+                                a.name?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+                            }
+                            if (isCurrent) {
+                                Text(stringResource(R.string.account_current), fontSize = 11.sp, color = GH.green)
+                            } else {
+                                TextButton(onClick = {
+                                    Cfg.switchAccount(a.login)
+                                    Bus.statusChanged()
+                                    accountsTick++
+                                    Toast.makeText(ctx, Res.t(R.string.account_switched, a.login), Toast.LENGTH_SHORT).show()
+                                }) { Text(stringResource(R.string.account_switch), fontSize = 11.sp) }
+                            }
+                            IconButton(onClick = {
+                                Cfg.removeAccount(a.login)
+                                Bus.statusChanged()
+                                accountsTick++
+                                // 删掉最后一个账号后已无身份：回到登录页，不能还留在仓库/通知界面。
+                                if (Cfg.token.isNullOrBlank()) {
+                                    nav.navigate("login") { popUpTo("home") { inclusive = true } }
+                                }
+                            }) { Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red) }
+                        }
+                    }
+                }
+            }
+            OutlinedButton(onClick = { nav.navigate("login") }) {
+                Text(stringResource(R.string.account_add), fontSize = 12.sp)
             }
             Spacer(Modifier.height(14.dp))
         }
@@ -275,6 +337,43 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                         }
                     }
                 }) { Icon(Icons.Filled.Add, stringResource(R.string.add_watch_repo), tint = GH.green) }
+            }
+            // 实时搜索预览：内联展示在输入框下方，不遮挡现有页面布局
+            if (newWatch.trim().isNotEmpty()) {
+                val onVariant = MaterialTheme.colorScheme.onSurfaceVariant
+                Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    if (previewLoading) {
+                        Text(stringResource(R.string.repo_preview_loading), fontSize = 11.sp, color = onVariant)
+                    } else if (previewRepos.isEmpty()) {
+                        Text(stringResource(R.string.repo_preview_empty), fontSize = 11.sp, color = onVariant)
+                    } else {
+                        previewRepos.take(8).forEach { r ->
+                            val added = r.full_name in watch
+                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Avatar(r.owner?.avatar_url, 28, name = r.owner?.login ?: r.full_name.substringBefore("/"))
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(r.full_name, fontSize = 12.sp, maxLines = 1)
+                                    r.description?.let { Text(it, fontSize = 9.sp, color = onVariant, maxLines = 1) }
+                                }
+                                if (added) {
+                                    Text(stringResource(R.string.repo_already_added), fontSize = 11.sp, color = GH.green)
+                                } else {
+                                    TextButton(onClick = {
+                                        val s = Cfg.watchRepos
+                                        if (!s.contains(r.full_name)) s.add(r.full_name)
+                                        Cfg.watchRepos = s
+                                        watch = s.toList(); muteTick++
+                                        Toast.makeText(ctx, Res.t(R.string.watch_repo_added, r.full_name), Toast.LENGTH_SHORT).show()
+                                    }) {
+                                        Icon(Icons.Filled.Add, null, Modifier.size(16.dp), tint = GH.green)
+                                        Text(stringResource(R.string.repo_add), fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
             Text(Res.t(R.string.csv_430bb5a05c),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))

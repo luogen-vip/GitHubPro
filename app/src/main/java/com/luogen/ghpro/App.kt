@@ -27,6 +27,7 @@ class App : Application() {
         Cfg.init(this)
         Favorites.init(this)
         Downloader.markInterrupted()
+        Cfg.seedSingleAccountIfNeeded()
         Api.token = Cfg.token
         Notifier.createChannels(this)
         CrashReporter.install(this)

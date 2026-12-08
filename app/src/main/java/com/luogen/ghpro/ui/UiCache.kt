@@ -172,6 +172,12 @@ object UiCache {
     var downloadsIndex = 0
     var downloadsOffset = 0
 
+    // ---------------- 新建议题选仓库 ----------------
+    var pickMine: List<Repo> = emptyList()
+    var pickStarred: List<Repo> = emptyList()
+    var pickIndex = 0
+    var pickOffset = 0
+
     // ---------------- 搜索 ----------------
     var searchRan = false
     var searchKey = ""

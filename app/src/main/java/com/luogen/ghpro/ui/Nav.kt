@@ -21,9 +21,12 @@ private fun navArgDecode(raw: String): String = try {
 fun NavRoot(onThemeChange: () -> Unit, onLanguageChange: (String) -> Unit) {
     val nav = rememberNavController()
     val pendingRoute by DeepLinkBus.target.collectAsState()
+    val pendingTab by DeepLinkBus.targetTab.collectAsState()
     LaunchedEffect(pendingRoute) {
         val route = pendingRoute ?: return@LaunchedEffect
         DeepLinkBus.target.value = null
+        pendingTab.forEach { (full, tab) -> UiCache.repoTab[full] = tab }
+        DeepLinkBus.targetTab.value = emptyMap()
         // 通知点击统一在这里跳：仓库/提交/发行版/工作流/议题/PR；不重置已有返回栈
         runCatching { nav.navigate(route) { launchSingleTop = true } }
     }
@@ -82,6 +85,7 @@ fun NavRoot(onThemeChange: () -> Unit, onLanguageChange: (String) -> Unit) {
         composable("newissue/{owner}/{repo}") { e ->
             NewIssueScreen(nav, e.arguments?.getString("owner") ?: "", e.arguments?.getString("repo") ?: "")
         }
+        composable("newissue_pick") { NewIssuePickScreen(nav) }
         composable("pr/{owner}/{repo}/{number}") { e ->
             PullDetailScreen(nav, e.arguments?.getString("owner") ?: "", e.arguments?.getString("repo") ?: "",
                 e.arguments?.getString("number")?.toIntOrNull() ?: 0)

@@ -22,7 +22,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -418,7 +417,7 @@ private fun countForType(type: Int, r: List<Repo>, u: List<User>, c: List<CodeIt
 }
 
 private fun compactNumLong(v: Long): String = when {
-    v >= 100_000_000 -> String.format(Res.t(R.string.csv_51364df574), v / 100_000_000.0)
-    v >= 10_000 -> String.format(Res.t(R.string.csv_80b156af8b), v / 10_000.0)
+    v >= 100_000_000 -> Res.t(R.string.csv_51364df574, v / 100_000_000.0)
+    v >= 10_000 -> Res.t(R.string.csv_80b156af8b, v / 10_000.0)
     else -> v.toString()
 }
