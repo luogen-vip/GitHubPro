@@ -139,8 +139,12 @@ object Downloader {
         Notifier.downloadStart(key)
         cancelFlags.remove(key)
         mobilePauses.remove(key)
+        // 清掉上一份同名任务残留的内存状态：否则等待网络/流量确认期间会先闪一下旧进度（甚至 100%）。
+        state.value = state.value - key
         MobileDataUsage.reset(key)
-        trackedBytes[key] = runCatching { File(dir(ctx), key).length() }.getOrDefault(0L)
+        // 每次新任务都从 0 开始计进度：绝不能把上一份已完成文件的长度当成当前进度基线，
+        // 否则刚点下载就会先闪一下 100%。
+        trackedBytes[key] = 0L
         val epoch = newEpoch(key)
         if (!repo.isNullOrBlank()) repoMap[key] = repo
         lateinit var job: Job
@@ -154,7 +158,10 @@ object Downloader {
                         // 中途从 Wi‑Fi 切到流量：先暂停传输，让用户选继续 / 等 Wi‑Fi / 取消；
                         // 已写入的字节会按流量统计，断点保留。
                         mobilePauses[key] = true
-                        update(DownloadState(key, status = "检测到移动数据", error = Res.t(R.string.csv_6972ebd7de), url = rawUrl, useMirror = useMirror))
+                        // 暂停提示必须保留已下载字节与总大小，否则进度条会闪归零。
+                        val prev = stateOf(key)
+                        update(DownloadState(key, done = prev?.done ?: 0, total = prev?.total ?: 0,
+                            status = "检测到移动数据", error = Res.t(R.string.csv_6972ebd7de), url = rawUrl, useMirror = useMirror))
                         kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
                             Notifier.generic(ctx, Res.t(R.string.csv_7eda486d88), Res.t(R.string.dl_mobile_resume_body, fileName))
                         }
@@ -275,14 +282,18 @@ object Downloader {
     fun cancelDownload(name: String): Boolean {
         val key = sanitize(name)
         val prev = stateOf(key)
+        val j = jobs.remove(key)
+        // 任务不存在、历史状态里也没有该文件时，不生成一条幽灵「已取消」记录。
+        if (j == null && prev == null) return false
+        // 已经下载完成的任务不应被回退标记成「已取消」，更不能牵连这条完成记录。
+        if (prev?.status == "已完成") return false
         cancelFlags[key] = true
         newEpoch(key)
-        val j = jobs.remove(key)
         j?.cancel()
         update(prev?.copy(status = "已取消", speed = 0L, error = Res.t(R.string.csv_97f05de5a6))
             ?: DownloadState(key, status = "已取消", error = Res.t(R.string.csv_97f05de5a6)))
         runCatching { Notifier.downloadCanceled(com.luogen.ghpro.AppCtx.get(), key) }
-        return j != null
+        return true
     }
 
     fun retryDownload(ctx: Context, rec: DlRecord, onDone: ((File) -> Unit)? = null): Job =
@@ -364,10 +375,24 @@ object Downloader {
         return deleted
     }
 
+    /** 除待删记录外，是否还有其他记录引用同一份本地文件（按 localPath 或同名最终文件）。 */
+    private fun hasOtherReference(ctx: Context, excludeId: String?, r: DlRecord): Boolean {
+        val refPath = r.localPath
+        val refName = sanitize(r.name)
+        return history(ctx).any { o ->
+            if (o.id == excludeId) return@any false
+            val samePath = !refPath.isNullOrBlank() && o.localPath == refPath
+            val sameName = o.localPath.isNullOrBlank() && sanitize(o.name) == refName
+            samePath || sameName
+        }
+    }
+
     private fun deleteRecordFiles(ctx: Context, r: DlRecord): Boolean {
         var deleted = false
         val local = r.localPath?.let { File(it) } ?: File(dir(ctx), sanitize(r.name))
         runCatching { if (local.exists() && local.delete()) deleted = true }
+        val part = File(dir(ctx), "${sanitize(r.name)}.part")
+        runCatching { if (part.exists() && part.delete()) deleted = true }
         if (deletePublished(ctx, r.name)) deleted = true
         if (sanitize(r.name) != r.name && deletePublished(ctx, sanitize(r.name))) deleted = true
         return deleted
@@ -377,31 +402,29 @@ object Downloader {
     fun removeRecord(ctx: Context, id: String, deleteFile: Boolean): Boolean {
         val list = history(ctx).toMutableList()
         val target = list.firstOrNull { it.id == id }
-        val removed = if (deleteFile && target != null) deleteRecordFiles(ctx, target) else false
+        // 仍有别的记录引用同一份文件时，只删这条记录，保留文件，避免牵连其他已完成条目。
+        val removed = if (deleteFile && target != null && !hasOtherReference(ctx, id, target)) {
+            deleteRecordFiles(ctx, target)
+        } else false
         target?.let { Notifier.clearDownload(ctx, it.name) }
         list.removeAll { it.id == id }
         save(ctx, list)
         return removed
     }
 
-    /** 正在下载/失败的条目：取消任务，删缓存残留 + 已发布文件 + 同名历史记录，最后清掉状态。 */
+    /**
+     * 正在下载/失败/已取消条目：只取消当前任务、清理本次未完成的 part 残留并清掉状态。
+     * 不删已完成的本地文件与已发布副本，也不删除任何历史记录——同名的其他已完成条目互不牵连。
+     */
     fun cancelAndDelete(ctx: Context, name: String): Boolean {
         val safe = sanitize(name)
         cancelDownload(name)
         var removed = false
         runCatching {
-            val f = File(dir(ctx), safe)
-            if (f.exists() && f.delete()) removed = true
+            dir(ctx).listFiles()?.filter { it.name.startsWith(safe) && it.name.endsWith(".part") }
+                ?.forEach { if (it.delete()) removed = true }
         }
-        if (deletePublished(ctx, name)) removed = true
-        if (deletePublished(ctx, safe)) removed = true
-        val list = history(ctx).toMutableList()
-        list.filter { it.name == name || it.name == safe }.forEach { r ->
-            if (deleteRecordFiles(ctx, r)) removed = true
-        }
-        list.removeAll { it.name == name || it.name == safe }
         Notifier.clearDownload(ctx, safe)
-        save(ctx, list)
         state.value = state.value - safe
         return removed
     }
@@ -471,6 +494,20 @@ object Downloader {
         return d
     }
 
+    /** 同名多份下载时挑一个尚未占用的目标文件名：`a.zip` → `a (1).zip` → `a (2).zip` … */
+    private fun uniqueName(dir: File, base: String): String {
+        val dot = base.lastIndexOf('.')
+        val stem = if (dot > 0) base.substring(0, dot) else base
+        val ext = if (dot > 0) base.substring(dot) else ""
+        if (!File(dir, base).exists()) return base
+        var i = 1
+        while (true) {
+            val cand = "$stem ($i)$ext"
+            if (!File(dir, cand).exists()) return cand
+            i++
+        }
+    }
+
     fun sanitize(name: String): String =
         name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifBlank { "download.bin" }.take(150)
 
@@ -506,8 +543,10 @@ object Downloader {
         if (cur != null && cur.status in listOf("连接中", "下载中", "重试中", "合并中")) {
             throw java.io.IOException(Res.t(R.string.csv_3afe7ead33))
         }
-        val outFile = File(dir(ctx), safe)
-        trackedBytes[safe] = outFile.takeIf { it.exists() }?.length() ?: 0L
+        // 同名再下一份时另存副本，不覆盖上一份已完成文件；本次任务只认自己的 outFile/part。
+        val outName = uniqueName(dir(ctx), safe)
+        val outFile = File(dir(ctx), outName)
+        trackedBytes[safe] = 0L
 
         // 完成阶段单独抽出来：它绝不能被算成“这条线路失败了”，
         // 否则 100% 之后任何小异常都会让整包从 0 重下一遍（用户看到的“下载完又重来”就是这个）。
@@ -542,13 +581,14 @@ object Downloader {
                 // 只有第一次显示“连接中”；切镜像时显示“切换线路”，不再重复两遍“连接中”
                 val phase = if (idx == 0) "连接中" else "切换下载线路 ${idx + 1}/${cands.size}"
                 updateE(DownloadState(safe, status = phase, mirrorUsed = c, url = rawUrl, useMirror = useMirror,
-                    done = outFile.takeIf { it.exists() }?.length() ?: 0,
+                    done = 0L,
                     total = expectedTotal.takeIf { it > 0 } ?: 0), candEpoch)
                 if (notify) Notifier.downloadStatus(ctx, safe, phase, routeOf(safe))
                 fetch(c, outFile, token, threads, safe, notify, candEpoch, expectedTotal)
                 if (isCancelled(safe)) throw kotlinx.coroutines.CancellationException("已取消")
                 val len = outFile.length()
-                if (len <= 0) throw IOException(Res.t(R.string.csv_6dd375b033))
+                // 服务端明确是 0 字节占位文件（expectedTotal==0）时允许 len==0 完成；大小未知却拿到空文件才算失败。
+                if (len <= 0 && expectedTotal != 0L) throw IOException(Res.t(R.string.csv_6dd375b033))
                 okUrl = c
                 break
             } catch (e: MobilePauseException) {
@@ -629,14 +669,14 @@ object Downloader {
                     val doneValues = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
                     resolver.update(uri, doneValues, null, null)
                     ("下载/GitHubPro/$name") to uri
-                } else legacyCopy(ctx, src, name)
-            } else legacyCopy(ctx, src, name)
+                } else legacyCopy(src, name)
+            } else legacyCopy(src, name)
         } catch (e: Exception) {
             runCatching { src.absolutePath to null }.getOrDefault(src.absolutePath to null)
         }
     }
 
-    private fun legacyCopy(ctx: Context, src: File, name: String): Pair<String, Uri?> {
+    private fun legacyCopy(src: File, name: String): Pair<String, Uri?> {
         val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "GitHubPro")
         if (!dir.exists()) dir.mkdirs()
         val dst = File(dir, name)
@@ -769,8 +809,12 @@ object Downloader {
     }
 
     private fun single(url: String, outFile: File, token: String?, sendAuth: Boolean, totalHint: Long, name: String, notify: Boolean, epoch: Long) {
-        val existing = if (outFile.exists()) outFile.length() else 0L
-        val resume = totalHint > 0 && existing in 1 until totalHint
+        // 先写 .part 临时文件，全部写完并校验通过后才原子改名到最终文件名，
+        // 避免下载中途被打开/被扫描时拿到半截文件。
+        val partFile = File(outFile.parentFile ?: outFile, outFile.name + ".part")
+        val existing = if (partFile.exists()) partFile.length() else 0L
+        // 总大小未知（HEAD 失败）时也按已下载长度续传；服务端不支持 Range 会回 200 全量，下面自动重写。
+        val resume = existing > 0 && (totalHint <= 0 || existing < totalHint)
         val req = Request.Builder().url(url)
             .header("User-Agent", "GitHubPro/1.0")
             .apply {
@@ -785,9 +829,9 @@ object Downloader {
                 isPartial -> resp.header("Content-Range")?.substringAfterLast('/')?.toLongOrNull() ?: totalHint
                 else -> resp.body?.contentLength()?.takeIf { it > 0 } ?: totalHint
             }
-            if (!isPartial && outFile.exists()) outFile.delete()
+            if (!isPartial && partFile.exists()) partFile.delete()
             val startAt = if (isPartial) existing else 0L
-            val out = java.io.FileOutputStream(outFile, isPartial)
+            val out = java.io.FileOutputStream(partFile, isPartial)
             val buf = ByteArray(64 * 1024)
             var done = startAt
             var last = System.currentTimeMillis()
@@ -817,7 +861,22 @@ object Downloader {
                 }
             }
             out.flush(); out.close()
-            if (total > 0 && done != total) throw IOException(Res.t(R.string.dl_incomplete, done, total))
+            // 文本/源码经 raw 拉取时，换行归一化或编码差异可能让实际字节与声明大小略有出入；
+            // 给一个 2KB 或 1% 的容差，避免“文件完好却被判不完整”。
+            if (total > 0) {
+                val tol = max(2L * 1024L, total / 100L)
+                if (done <= 0 || kotlin.math.abs(done - total) > tol) {
+                    throw IOException(Res.t(R.string.dl_incomplete, done, total))
+                }
+            } else if (done <= 0) {
+                throw IOException(Res.t(R.string.csv_6dd375b033))
+            }
+            // 校验通过后替换最终文件；rename 失败时兜底 copy，确保不留半截 outFile。
+            if (outFile.exists()) outFile.delete()
+            if (!partFile.renameTo(outFile)) {
+                partFile.copyTo(outFile, overwrite = true)
+                partFile.delete()
+            }
         }
     }
 
@@ -876,6 +935,7 @@ object Downloader {
                                 val buf = ByteArray(32 * 1024)
                                 var pos = start
                                 while (pos <= end) {
+                                    if (abort.get()) throw IOException("已中止")
                                     if (isCancelled(name)) throw IOException("已取消")
                                     if (isMobilePaused(name)) throw MobilePauseException(Res.t(R.string.csv_1daf72777e))
                                     val n = input.read(buf, 0, min(buf.size.toLong(), end - pos + 1).toInt())

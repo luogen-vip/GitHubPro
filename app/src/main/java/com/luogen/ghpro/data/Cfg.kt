@@ -259,6 +259,11 @@ object Cfg {
         get() = sp.getString("translate_target", "zh-CN") ?: "zh-CN"
         set(v) { sp.edit().putString("translate_target", v).apply() }
 
+    /** 用户是否已确认过自动翻译会把内容发送到第三方翻译服务；未确认前不自动开启。 */
+    var translateConsent: Boolean
+        get() = sp.getBoolean("translate_consent", false)
+        set(v) { sp.edit().putBoolean("translate_consent", v).apply() }
+
     var themeMode: Int   // 0 跟随系统 1 深色 2 浅色
         get() = sp.getInt("theme", 0)
         set(v) { sp.edit().putInt("theme", v).apply() }

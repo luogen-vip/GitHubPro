@@ -408,7 +408,7 @@ fun HomeScreen(nav: NavController) {
                                     UiCache.homeLoaded = true; UiCache.homeTab = 0; UiCache.homeSort = sort
                                     UiCache.homeRepos = snap.repos; UiCache.homePage = snap.page; UiCache.homeHasNext = snap.hasNext
                                 } else { repos = emptyList(); loading = true; loadingMore = false; UiCache.homeLoaded = false }
-                                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                                scope.launch {
                                     listState.scrollToItem(0); UiCache.homeIndex = 0; UiCache.homeOffset = 0
                                 }
                             }
@@ -424,7 +424,7 @@ fun HomeScreen(nav: NavController) {
                                     UiCache.homeLoaded = true; UiCache.homeTab = 1; UiCache.homeSort = sort
                                     UiCache.homeRepos = snap.repos; UiCache.homePage = snap.page; UiCache.homeHasNext = snap.hasNext
                                 } else { repos = emptyList(); loading = true; loadingMore = false; UiCache.homeLoaded = false }
-                                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                                scope.launch {
                                     listState.scrollToItem(0); UiCache.homeIndex = 0; UiCache.homeOffset = 0
                                 }
                             }
@@ -516,7 +516,7 @@ fun HomeScreen(nav: NavController) {
                 val go = {
                     nav.navigate("repo/${repo.owner?.login ?: Cfg.login}/${repo.name}")
                 }
-                if (safeMode) SafeRepoRow(repo, isRecent, go) else RepoRow(repo, isRecent, go)
+                if (safeMode) SafeRepoRow(repo, go) else RepoRow(repo, isRecent, go)
             }
             if (!loading && shown.isEmpty()) item {
                 EmptyBox(if (tab == 1) stringResource(R.string.home_empty_starred) else stringResource(R.string.home_empty_repos))
@@ -748,7 +748,7 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
 
 /** 安全模式下的卡片：不加载任何网络图片。 */
 @Composable
-fun SafeRepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
+fun SafeRepoRow(repo: Repo, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clickable { onClick() },
         shape = RoundedCornerShape(14.dp),

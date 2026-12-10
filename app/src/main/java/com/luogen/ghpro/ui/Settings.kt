@@ -35,6 +35,9 @@ import com.luogen.ghpro.data.TranslateApi
 import com.luogen.ghpro.download.Downloader
 import com.luogen.ghpro.sync.CrashReporter
 import com.luogen.ghpro.sync.WatchService
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -57,6 +60,7 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
     var transAuto by remember { mutableStateOf(Cfg.translateAuto) }
     var transTarget by remember { mutableStateOf(Cfg.translateTarget) }
     var testingTrans by remember { mutableStateOf(false) }
+    var pendingTransConsent by remember { mutableStateOf(false) }
     var mirrors by remember { mutableStateOf(Cfg.mirrors.toList()) }
     var watch by remember { mutableStateOf(Cfg.watchRepos.toList()) }
     var accountsTick by remember { mutableStateOf(0) }
@@ -182,6 +186,7 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                             } else {
                                 TextButton(onClick = {
                                     Cfg.switchAccount(a.login)
+                                    UiCache.invalidateAccountScoped()
                                     Bus.statusChanged()
                                     accountsTick++
                                     Toast.makeText(ctx, Res.t(R.string.account_switched, a.login), Toast.LENGTH_SHORT).show()
@@ -189,6 +194,7 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                             }
                             IconButton(onClick = {
                                 Cfg.removeAccount(a.login)
+                                UiCache.invalidateAccountScoped()
                                 Bus.statusChanged()
                                 accountsTick++
                                 // 删掉最后一个账号后已无身份：回到登录页，不能还留在仓库/通知界面。
@@ -212,12 +218,17 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
         item {
             SectionTitle(stringResource(R.string.section_translation))
             SwitchRow(stringResource(R.string.auto_translate), transAuto) {
-                transAuto = it
-                Cfg.translateAuto = it
-                if (it) {
-                    AppLocales.translateCodeFor(Cfg.language)?.let { code ->
-                        transTarget = code
-                        Cfg.translateTarget = code
+                if (it && !Cfg.translateConsent) {
+                    // 首次开启：先弹第三方数据外发确认，确认后再真正打开。
+                    pendingTransConsent = true
+                } else {
+                    transAuto = it
+                    Cfg.translateAuto = it
+                    if (it) {
+                        AppLocales.translateCodeFor(Cfg.language)?.let { code ->
+                            transTarget = code
+                            Cfg.translateTarget = code
+                        }
                     }
                 }
             }
@@ -393,10 +404,15 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 TextButton(enabled = !probing, onClick = {
                     scope.launch {
                         probing = true
-                        val res = HashMap<String, String>()
-                        mirrors.forEach { m ->
-                            val (ok, detail) = Downloader.probeMirror(m)
-                            res[m] = (if (ok) "✓ " else "✗ ") + detail
+                        coroutineScope {
+                            val deferreds = mirrors.map { m ->
+                                async { m to Downloader.probeMirror(m) }
+                            }
+                            val res = HashMap<String, String>()
+                            deferreds.awaitAll().forEach { (m, pair) ->
+                                val (ok, detail) = pair
+                                res[m] = (if (ok) "✓ " else "✗ ") + detail
+                            }
                             mirrorProbe = HashMap(res)
                         }
                         probing = false
@@ -428,7 +444,11 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             }
             Row {
                 TextButton(onClick = {
-                    val s = Cfg.mirrors; s.addAll(Cfg.DEFAULT_MIRRORS.split("|")); Cfg.mirrors = s; mirrors = s.toList()
+                    // 与现有镜像按去尾斜杠后去重合并，避免重复追加三条默认镜像。
+                    val merged = Cfg.mirrors.map { it.trimEnd('/') }.toMutableSet()
+                    Cfg.DEFAULT_MIRRORS.split("|").forEach { merged.add(it.trimEnd('/')) }
+                    Cfg.mirrors = merged
+                    mirrors = merged.toList()
                 }) { Text(stringResource(R.string.restore_default_mirrors)) }
             }
             Spacer(Modifier.height(14.dp))
@@ -602,6 +622,24 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 }
             },
             confirmButton = { TextButton({ showRepoPicker = false }) { Text(Res.t(R.string.csv_769d88e425)) } }
+        )
+    }
+
+    if (pendingTransConsent) {
+        AlertDialog(
+            onDismissRequest = { pendingTransConsent = false },
+            title = { Text(Res.t(R.string.trans_consent_title), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.trans_consent_body), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            confirmButton = { TextButton(onClick = {
+                Cfg.translateConsent = true
+                transAuto = true
+                Cfg.translateAuto = true
+                AppLocales.translateCodeFor(Cfg.language)?.let { code ->
+                    transTarget = code; Cfg.translateTarget = code
+                }
+                pendingTransConsent = false
+            }) { Text(Res.t(R.string.trans_consent_ok)) } },
+            dismissButton = { TextButton(onClick = { pendingTransConsent = false }) { Text(Res.t(R.string.trans_consent_cancel)) } }
         )
     }
 }

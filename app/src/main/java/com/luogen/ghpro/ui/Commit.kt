@@ -92,14 +92,16 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
                 LazyColumn(Modifier.fillMaxSize().padding(pad)) {
                     item {
                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(14.dp)) {
-                            MdText(cm.commit?.message ?: Res.t(R.string.csv_951a339c52), baseSize = 14)
+                            // 提交信息按纯文本展示：#、-、> 开头是常见生成式提交内容，不能被 Markdown 误渲染成标题/列表/引用。
+                            Text(cm.commit?.message ?: Res.t(R.string.csv_951a339c52), fontSize = 14.sp, lineHeight = 20.sp,
+                                color = MaterialTheme.colorScheme.onSurface)
                             Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Avatar(cm.author?.avatar_url, 28)
                                 Spacer(Modifier.width(8.dp))
                                 Column {
                                     Text(cm.commit?.author?.name ?: cm.author?.login ?: "", fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text("${cm.commit?.author?.date ?: ""}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(fullTime(cm.commit?.author?.date), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Spacer(Modifier.weight(1f))
                                 Text("+${cm.stats?.additions ?: 0}", fontSize = 11.sp, color = GH.green)

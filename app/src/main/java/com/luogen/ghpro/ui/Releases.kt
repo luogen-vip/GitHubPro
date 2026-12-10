@@ -37,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Asset
 import com.luogen.ghpro.data.Bus
@@ -79,7 +78,7 @@ private fun AssetTypeTag(name: String) {
 }
 
 @Composable
-fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
+fun ReleasesTab(owner: String, name: String, repo: Repo) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -97,6 +96,8 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var uploadTargetId by rememberSaveable { mutableStateOf(-1L) }
     var editTarget by remember { mutableStateOf<Release?>(null) }
+    var delRelease by remember { mutableStateOf<Release?>(null) }
+    var delAsset by remember { mutableStateOf<Triple<Long, String, Long>?>(null) }
     var assetUploading by remember { mutableStateOf(false) }
     var assetName by remember { mutableStateOf("") }
     var assetSent by remember { mutableStateOf(0L) }
@@ -124,13 +125,13 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
     }
     // 从通知点进来：自动展开对应的发行版，直接看到附件/下载按钮
     LaunchedEffect(list) {
-        val pid = UiCache.pendingRelease
-        val ptag = UiCache.pendingReleaseTag
+        val pid = UiCache.pendingRelease[cacheKey]
+        val ptag = UiCache.pendingReleaseTag[cacheKey]
         if (pid != null && pid > 0) {
-            if (list.any { it.id == pid }) { expanded = pid; UiCache.pendingRelease = null }
+            if (list.any { it.id == pid }) { expanded = pid; UiCache.pendingRelease.remove(cacheKey) }
         } else if (!ptag.isNullOrBlank()) {
             val hit = list.firstOrNull { it.tag_name == ptag }
-            if (hit != null) { expanded = hit.id; UiCache.pendingReleaseTag = null }
+            if (hit != null) { expanded = hit.id; UiCache.pendingReleaseTag.remove(cacheKey) }
         }
     }
 
@@ -153,9 +154,10 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
         if (uri == null) return@rememberLauncherForActivityResult
         val rel = list.firstOrNull { it.id == uploadTargetId } ?: return@rememberLauncherForActivityResult
         scope.launch {
+            var f: File? = null
             try {
                 assetUploading = true; assetBarVisible = true; assetName = ""; assetSent = 0L; assetTotal = 0L; assetPct = 0
-                val f = File(ctx.cacheDir, "upload.tmp")
+                f = File.createTempFile("ghpro_asset_", ".tmp", ctx.cacheDir)
                 var n = uri.lastPathSegment?.substringAfterLast('/') ?: "asset.bin"
                 runCatching {
                     ctx.contentResolver.query(uri, null, null, null, null)?.use { c ->
@@ -186,6 +188,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
             } catch (e: Exception) {
                 snackbar.showSnackbar(Res.t(R.string.dyn_74cb342c92, e.message))
             } finally {
+                f?.delete()
                 assetUploading = false
                 assetBarVisible = false
             }
@@ -292,7 +295,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                             IconButton(onClick = {
                                                 val url = a.browser_download_url ?: return@IconButton
                                                 Toast.makeText(ctx, Res.t(R.string.dyn_99021a48c0, a.name), Toast.LENGTH_SHORT).show()
-                                                Downloader.startDownload(ctx, url, a.name, source = Res.t(R.string.csv_952b99cf2e),
+                                                Downloader.startDownload(ctx, url, a.name, token = Cfg.token, source = Res.t(R.string.csv_952b99cf2e),
                                                     repo = "$owner/$name", release = rel.tag_name,
                                                     expectedSize = a.size,
                                                     onDone = { /* 完成提示统一由白色系统通知 + 行内 100% 展示，不再弹黑色 Toast */ }, 
@@ -302,14 +305,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                             }) { Icon(Icons.Filled.Download, null, Modifier.size(18.dp), tint = GH.blue) }
                                             if (repo.permissions?.push == true) {
                                                 IconButton(onClick = {
-                                                    scope.launch {
-                                                        try {
-                                                            Api.deleteAsset(owner, name, a.id)
-                                                            list = list.map { r -> if (r.id == rel.id) r.copy(assets = r.assets?.filter { it.id != a.id }) else r }
-                                                            snackbar.showSnackbar(Res.t(R.string.csv_bb48d7f6bd))
-                                                            load(1, true, silent = true)
-                                                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
-                                                    }
+                                                    delAsset = Triple(a.id, a.name, rel.id)
                                                 }) { Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red) }
                                             }
                                         }
@@ -328,16 +324,7 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                     OutlinedButton(onClick = { openUrl(ctx, rel.html_url) }) { Text(Res.t(R.string.csv_912302cb02), fontSize = 11.sp) }
                                     if (repo.permissions?.push == true) {
                                         OutlinedButton(onClick = { editTarget = rel }) { Text(Res.t(R.string.csv_a5354f9c6c), fontSize = 11.sp) }
-                                        OutlinedButton(onClick = {
-                                            scope.launch {
-                                                try {
-                                                    Api.deleteRelease(owner, name, rel.id)
-                                                    list = list.filter { it.id != rel.id }
-                                                    snackbar.showSnackbar(Res.t(R.string.csv_bdb17e1e40))
-                                                    load(1, true, silent = true)
-                                                } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
-                                            }
-                                        }) { Text(Res.t(R.string.csv_64907b4688), fontSize = 11.sp, color = GH.red) }
+                                        OutlinedButton(onClick = { delRelease = rel }) { Text(Res.t(R.string.csv_64907b4688), fontSize = 11.sp, color = GH.red) }
                                     }
                                 }
                             }
@@ -441,6 +428,50 @@ fun ReleasesTab(nav: NavController, owner: String, name: String, repo: Repo) {
                 }) { Text(if (ebusy) Res.t(R.string.csv_9b5d32d18c) else Res.t(R.string.csv_be5fbbe34c)) }
             },
             dismissButton = { TextButton({ if (!ebusy) editTarget = null }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
+    }
+
+    delAsset?.let { (assetId, assetName, relId) ->
+        AlertDialog(
+            onDismissRequest = { delAsset = null },
+            title = { Text(Res.t(R.string.del_asset_title), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.del_asset_body, assetName), fontSize = 13.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        try {
+                            Api.deleteAsset(owner, name, assetId)
+                            list = list.map { r -> if (r.id == relId) r.copy(assets = r.assets?.filter { it.id != assetId }) else r }
+                            snackbar.showSnackbar(Res.t(R.string.csv_bb48d7f6bd))
+                            load(1, true, silent = true)
+                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
+                        delAsset = null
+                    }
+                }) { Text(Res.t(R.string.action_confirm)) }
+            },
+            dismissButton = { TextButton({ delAsset = null }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
+    }
+
+    delRelease?.let { rel ->
+        AlertDialog(
+            onDismissRequest = { delRelease = null },
+            title = { Text(Res.t(R.string.del_release_title), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.del_release_body, rel.tag_name), fontSize = 13.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        try {
+                            Api.deleteRelease(owner, name, rel.id)
+                            list = list.filter { it.id != rel.id }
+                            snackbar.showSnackbar(Res.t(R.string.csv_bdb17e1e40))
+                            load(1, true, silent = true)
+                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
+                        delRelease = null
+                    }
+                }) { Text(Res.t(R.string.action_confirm)) }
+            },
+            dismissButton = { TextButton({ delRelease = null }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 

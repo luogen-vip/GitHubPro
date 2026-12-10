@@ -203,10 +203,10 @@ object TranslateApi {
             val trad = isTraditionalChinese(text)
             val simp = hasSimplifiedChinese(text)
             kinds += when {
-                trad && simp -> "简繁混排中文"
-                trad -> "繁體中文"
-                simp -> "简体中文"
-                else -> "中文"
+                trad && simp -> Res.t(R.string.detect_mixed)
+                trad -> Res.t(R.string.detect_trad)
+                simp -> Res.t(R.string.detect_simp)
+                else -> Res.t(R.string.detect_chinese)
             }
         }
         if (s.kana > 3) kinds += "日本語"
@@ -215,12 +215,12 @@ object TranslateApi {
         if (s.arab > 3) kinds += "العربية"
         if (s.thai > 3) kinds += "ไทย"
         if (s.latin > 4 && (s.cjk > 0 || s.kana > 0 || s.hangul > 0 || s.cyr > 0 || s.arab > 0 || s.thai > 0)) {
-            kinds += "拉丁文字"
+            kinds += Res.t(R.string.detect_latin)
         }
         // 纯拉丁字母先按最常见的 English 显示，同时标注只是拉丁文字，避免冒充精确识别。
-        if (kinds.isEmpty() && s.latin > 4) return "English（拉丁文字）"
+        if (kinds.isEmpty() && s.latin > 4) return Res.t(R.string.detect_en_latin)
         if (kinds.isEmpty()) return null
-        return if (kinds.size > 1) "多语言（${kinds.joinToString("+")}）" else kinds[0]
+        return if (kinds.size > 1) Res.t(R.string.detect_multi, kinds.joinToString("+")) else kinds[0]
     }
 
     /** 只做非常明确的文字系统判断，用于“原文已经是目标语言就不强行翻译”和给 MyMemory 源语言。 */
@@ -427,7 +427,7 @@ object TranslateApi {
             if (isSameOrUntranslated(out, chunk)) throw IOException(Res.t(R.string.csv_fff18b120b))
             return Triple(out, null, "Bilibili")
         } catch (e: CancellationException) { throw e }
-        catch (e: Exception) { errors.add("B站：${e.message}") }
+        catch (e: Exception) { errors.add("Bilibili: ${e.message}") }
         // 2. 彩云小译公开接口：国内可直连，自动识别源语言。公开 token 每分钟约 5 次，
         //    所以放在第二；短文本/单段通常直接成功，长文则由 B 站先分担。
         try {
@@ -436,7 +436,7 @@ object TranslateApi {
             return out
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) {
-            errors.add("彩云：${e.message}")
+            errors.add("Caiyun: ${e.message}")
             if (e is RateLimited) rateLimited = e
         }
         // 3. MyMemory：公开匿名接口，有每日额度；只作为最后兜底。
@@ -445,9 +445,9 @@ object TranslateApi {
             if (isSameOrUntranslated(out.first, chunk)) throw IOException(Res.t(R.string.csv_2eb4a2b64a))
             return out
         } catch (e: CancellationException) { throw e }
-        catch (e: Exception) { errors.add("MyMemory：${e.message}") }
+        catch (e: Exception) { errors.add("MyMemory: ${e.message}") }
         if (rateLimited != null) throw rateLimited
-        throw IOException(errors.joinToString("；"))
+        throw IOException(errors.joinToString("; "))
     }
 
     private fun isSameOrUntranslated(out: String, src: String): Boolean {

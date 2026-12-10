@@ -52,6 +52,7 @@ private fun isLiveStatus(status: String?): Boolean =
 @Composable
 fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     val cacheKey = "$owner/$name"
     var workflows by remember { mutableStateOf<List<Workflow>>(emptyList()) }
     var runs by remember { mutableStateOf(UiCache.repoRuns[cacheKey] ?: emptyList()) }
@@ -112,7 +113,9 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
                             modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable {
                                 scope.launch {
                                     try { Api.dispatch(owner, name, w.id, repo.default_branch ?: "main"); Cfg.touchRepo("$owner/$name"); load() }
-                                    catch (e: Exception) { }
+                                    catch (e: Exception) {
+                                        Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, e.message), Toast.LENGTH_LONG).show()
+                                    }
                                 }
                             }.padding(horizontal = 6.dp, vertical = 4.dp))
                     }
@@ -319,7 +322,7 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                                     Toast.makeText(ctx, Res.t(R.string.csv_4b4181067f), Toast.LENGTH_SHORT).show()
                                     Downloader.startDownload(ctx,
                                         "https://api.github.com/repos/$owner/$name/actions/runs/$runId/logs",
-                                        "logs-$runId.log", Cfg.token, useMirror = false,
+                                        "logs-$runId.zip", Cfg.token, useMirror = false,
                                         source = Res.t(R.string.csv_b68a831e2d), repo = "$owner/$name",
                                         onDone = { },
                                         onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })

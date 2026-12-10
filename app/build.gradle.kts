@@ -11,8 +11,8 @@ android {
         applicationId = "com.luogen.ghpro"
         minSdk = 26
         targetSdk = 34
-        versionCode = 85
-        versionName = "1.0.77"
+        versionCode = 86
+        versionName = "1.0.78"
         vectorDrawables { useSupportLibrary = true }
     }
 

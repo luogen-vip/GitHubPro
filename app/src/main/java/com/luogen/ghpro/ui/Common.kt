@@ -226,9 +226,9 @@ fun fullTime(iso: String?): String {
     return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault()).format(t)
 }
 
-private val CN_ZONE: ZoneId = ZoneId.of("Asia/Shanghai")
+private val CN_ZONE: ZoneId = ZoneId.systemDefault()
 
-/** GitHub 额度重置时间固定按北京时间显示，不受手机时区/夏令时设置影响。 */
+/** GitHub 额度重置时间按设备本地时区显示。 */
 fun fullTimeCn(iso: String?): String {
     val t = parseTime(iso) ?: return ""
     return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(CN_ZONE).format(t)
@@ -310,11 +310,13 @@ fun KeyValueLiveDuration(
 }
 
 fun copyText(ctx: android.content.Context, text: String, tip: String = Res.t(R.string.csv_52e6abbe5c)) {
+    var ok: Boolean
     try {
         val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
         cm?.setPrimaryClip(android.content.ClipData.newPlainText(Res.t(R.string.csv_97d0761438), text))
-    } catch (e: Exception) { }
-    android.widget.Toast.makeText(ctx, tip, android.widget.Toast.LENGTH_SHORT).show()
+        ok = cm != null
+    } catch (e: Exception) { ok = false }
+    android.widget.Toast.makeText(ctx, if (ok) tip else Res.t(R.string.err_copy_failed), android.widget.Toast.LENGTH_SHORT).show()
 }
 
 /** 下载卡片统一显示：已下载 / 总大小 / 还剩。总大小来自服务器 Content-Length 或 API 的 size，不估算。 */
@@ -330,9 +332,9 @@ fun downloadAmountText(d: DownloadState): String {
 
 fun humanSize(bytes: Long): String = when {
     bytes < 1024 -> "$bytes B"
-    bytes < 1024 * 1024 -> String.format("%.1f KB", bytes / 1024.0)
-    bytes < 1024 * 1024 * 1024 -> String.format("%.1f MB", bytes / 1024.0 / 1024.0)
-    else -> String.format("%.2f GB", bytes / 1024.0 / 1024.0 / 1024.0)
+    bytes < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", bytes / 1024.0)
+    bytes < 1024 * 1024 * 1024 -> String.format(Locale.US, "%.1f MB", bytes / 1024.0 / 1024.0)
+    else -> String.format(Locale.US, "%.2f GB", bytes / 1024.0 / 1024.0 / 1024.0)
 }
 
 fun reasonCn(r: String?): String = when (r) {
@@ -343,7 +345,7 @@ fun reasonCn(r: String?): String = when (r) {
     "author" -> Res.t(R.string.csv_2b2e790fc7)
     "comment" -> Res.t(R.string.csv_78c388ddfa)
     "state_change" -> Res.t(R.string.csv_74949e8790)
-    "subscribed" -> Res.t(R.string.csv_ee4f55ab59)
+    "subscribed" -> Res.t(R.string.reason_subscribed)
     "manual" -> Res.t(R.string.csv_98ba29824c)
     "security_alert" -> Res.t(R.string.csv_84777ebf8b)
     "ci_activity" -> Res.t(R.string.csv_fe17d00fc6)
@@ -356,10 +358,36 @@ fun reasonCn(r: String?): String = when (r) {
     else -> r ?: ""
 }
 
+/** 英文界面用 K(=1000) / B(=10^9) 换算；中/繁用 万(=10000) / 亿(=10^8)，除数不能共用。 */
+private fun isEnglishUi(): Boolean = AppLocales.resolvedCode(AppCtx.get()) == "en"
+
 fun compactNum(n: Int?): String {
     val v = n ?: 0
+    if (isEnglishUi()) {
+        return when {
+            v >= 1_000_000_000 -> Res.t(R.string.csv_51364df574, v / 1_000_000_000.0)
+            v >= 10_000 -> Res.t(R.string.csv_80b156af8b, v / 1_000.0)
+            else -> v.toString()
+        }
+    }
     return when {
-        v >= 10000 -> Res.t(R.string.csv_80b156af8b, v / 10000.0)
+        v >= 100_000_000 -> Res.t(R.string.csv_51364df574, v / 100_000_000.0)
+        v >= 10_000 -> Res.t(R.string.csv_80b156af8b, v / 10_000.0)
+        else -> v.toString()
+    }
+}
+
+fun compactNumLong(v: Long): String {
+    if (isEnglishUi()) {
+        return when {
+            v >= 1_000_000_000 -> Res.t(R.string.csv_51364df574, v / 1_000_000_000.0)
+            v >= 10_000 -> Res.t(R.string.csv_80b156af8b, v / 1_000.0)
+            else -> v.toString()
+        }
+    }
+    return when {
+        v >= 100_000_000 -> Res.t(R.string.csv_51364df574, v / 100_000_000.0)
+        v >= 10_000 -> Res.t(R.string.csv_80b156af8b, v / 10_000.0)
         else -> v.toString()
     }
 }
@@ -564,9 +592,21 @@ object Res {
 
 fun openUrl(context: android.content.Context, url: String?) {
     if (url.isNullOrBlank()) return
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
-    } catch (e: Exception) { }
+    val raw = url.trim().trimEnd('(', ')', ',', ';', ':', ']')
+    if (raw.isBlank()) return
+    // 裸链接（www.example.com 或 github.com/x/y）补上 scheme，否则系统无法识别。
+    val full = when {
+        raw.startsWith("http://") || raw.startsWith("https://") -> raw
+        raw.startsWith("mailto:") -> raw
+        else -> "https://$raw"
+    }
+    return try {
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(full))
+        if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    } catch (e: Exception) {
+        try { android.widget.Toast.makeText(context, Res.t(R.string.err_no_app_for_link), android.widget.Toast.LENGTH_SHORT).show() } catch (_: Exception) { }
+    }
 }
 
 /** 把内部异常翻译成人话；被组合取消的请求不当作错误吓用户。 */
@@ -574,10 +614,11 @@ private fun cancelMessage(): String = Res.t(R.string.csv_5dc731b518)
 
 private fun isCancellationMessage(msg: String?): Boolean {
     if (msg.isNullOrBlank()) return false
+    // 只匹配协程取消的确切特征；不能用宽泛的 contains("cancel")，否则 GitHub 返回的
+    // 「结论 cancelled/aborted」等正常业务错误会被误当成取消，页面一直转圈看不到真实报错。
     return msg.contains("coroutine scope left the composition") ||
         msg.contains("Job was cancelled") || msg.contains("StandaloneCoroutine was cancelled") ||
-        msg.contains("Parent job is Cancelling") || msg.contains("CancellationException") ||
-        msg.lowercase().contains("cancel")
+        msg.contains("Parent job is Cancelling") || msg.contains("CancellationException")
 }
 
 fun messageOf(msg: String?): String {
@@ -585,4 +626,13 @@ fun messageOf(msg: String?): String {
     if (isCancellationMessage(msg)) return cancelMessage()
     if (msg.contains("Software caused connection abort") || msg.contains("Connection reset")) return Res.t(R.string.csv_50ff2c7cf9)
     return msg
+}
+
+/** 校验上传目标路径：拒绝 ../ 穿越、空段、控制字符与首尾斜杠。 */
+fun validUploadPath(p: String): Boolean {
+    if (p.isBlank() || p.startsWith("/") || p.endsWith("/")) return false
+    val segs = p.split('/')
+    if (segs.any { it.isBlank() || it == "." || it == ".." }) return false
+    if (p.any { it.code in 0..31 || it.code == 127 }) return false
+    return true
 }

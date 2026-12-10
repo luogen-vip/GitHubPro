@@ -81,7 +81,6 @@ private fun kindOf(name: String): String = when (name.substringAfterLast('.', ""
 
 @Composable
 fun FilePreviewDialog(file: File, onDismiss: () -> Unit) {
-    val ctx = LocalContext.current
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
@@ -378,7 +377,20 @@ private fun TextPreview(file: File) {
     var text by remember(file.absolutePath) { mutableStateOf(Res.t(R.string.csv_62a33abd9b)) }
     LaunchedEffect(file.absolutePath) {
         text = withContext(Dispatchers.IO) {
-            runCatching { file.readText().take(2_000_000) }.getOrElse { Res.t(R.string.dyn_88d03edef8, it.message) }
+            runCatching {
+                // 分块流式读取前 2MB，避免大文件整体 readText() 撑爆内存。
+                val buf = java.io.ByteArrayOutputStream()
+                val chunk = ByteArray(8192)
+                var remain = 2_000_000
+                file.inputStream().use { inp ->
+                    while (remain > 0) {
+                        val n = inp.read(chunk, 0, minOf(chunk.size, remain))
+                        if (n < 0) break
+                        buf.write(chunk, 0, n); remain -= n
+                    }
+                }
+                buf.toByteArray().toString(Charsets.UTF_8)
+            }.getOrElse { Res.t(R.string.dyn_88d03edef8, it.message) }
         }
     }
     SelectionContainer {

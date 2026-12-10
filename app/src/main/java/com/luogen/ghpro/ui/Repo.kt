@@ -193,7 +193,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
         downloading = fname
         Cfg.touchRepo(r.full_name)
         Toast.makeText(ctx, Res.t(R.string.csv_835ace8a4d), Toast.LENGTH_SHORT).show()
-        Downloader.startDownload(ctx, "https://github.com/${r.full_name}/archive/refs/heads/$branch.zip", fname,
+        Downloader.startDownload(ctx, "https://github.com/${r.full_name}/archive/refs/heads/$branch.zip", fname, token = Cfg.token,
             source = Res.t(R.string.csv_47415cb736), repo = r.full_name,
             onDone = { },
             onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
@@ -477,14 +477,14 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
             Box(Modifier.weight(1f)) {
                 key(refreshSeq) {
                 when (tab) {
-                    0 -> OverviewTab(nav, owner, name, r, languages, latestReleaseAt,
+                    0 -> OverviewTab(nav, owner, name, r, latestReleaseAt,
                         initialScroll = UiCache.repoOverviewScroll[key] ?: 0,
                         onScroll = { UiCache.repoOverviewScroll[key] = it })
                     1 -> CodeTab(nav, owner, name, r)
                     2 -> IssueListTab(nav, owner, name)
                     3 -> PullListTab(nav, owner, name)
                     4 -> ActionsTab(nav, owner, name, r)
-                    5 -> ReleasesTab(nav, owner, name, r)
+                    5 -> ReleasesTab(owner, name, r)
                     6 -> CommitsTab(nav, owner, name, r)
                     7 -> DiscussionsTab(nav, owner, name, r)
                     8 -> ContributorsTab(nav, owner, name)
@@ -582,7 +582,7 @@ fun LanguageBar(languages: Map<String, Long>, legend: Boolean = true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(7.dp).clip(RoundedCornerShape(4.dp)).background(GH.langColor(k)))
                     Spacer(Modifier.width(3.dp))
-                    Text("$k ${String.format("%.1f", v * 100.0 / total)}%", fontSize = 9.sp, maxLines = 1,
+                    Text("$k ${String.format(java.util.Locale.US, "%.1f", v * 100.0 / total)}%", fontSize = 9.sp, maxLines = 1,
                         softWrap = false, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -597,7 +597,6 @@ fun OverviewTab(
     owner: String,
     name: String,
     r: Repo,
-    languages: Map<String, Long>,
     latestReleaseAt: String? = null,
     initialScroll: Int = 0,
     onScroll: (Int) -> Unit = {}
@@ -614,6 +613,8 @@ fun OverviewTab(
         mutableStateOf(readme == null && key !in UiCache.repoReadmeLoaded)
     }
     var readmeSha by remember(owner, name) { mutableStateOf<String?>(null) }
+    /** README 实际所在路径（README.md / readme.md 等）；保存时必须按原路径写回，避免新建第二个 README。 */
+    var readmePath by remember(owner, name) { mutableStateOf<String?>(null) }
     var showEdit by rememberSaveable { mutableStateOf(false) }
     var editText by rememberSaveable { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
@@ -723,12 +724,19 @@ fun OverviewTab(
         } else {
             readmeLoading = readme == null
         }
-        val loaded = runCatching { Api.fileContent(owner, name, "README.md", r.default_branch) }
-            .recoverCatching { Api.fileContent(owner, name, "readme.md", r.default_branch) }
-            .getOrNull()
-        if (loaded != null) {
-            readme = loaded
-            UiCache.repoReadme[key] = loaded
+        var loadedPath: String? = null
+        var loadedContent: String? = null
+        val readmeCandidates = listOf("README.md", "readme.md", "README.rst", "README.markdown", "README.txt", "README")
+        for (cand in readmeCandidates) {
+            if (loadedContent != null) break
+            runCatching { Api.fileContent(owner, name, cand, r.default_branch) }
+                .onSuccess { loadedContent = it; loadedPath = cand }
+        }
+        val content = loadedContent
+        if (content != null) {
+            readme = content
+            readmePath = loadedPath
+            UiCache.repoReadme[key] = content
             UiCache.repoReadmeLoaded.add(key)
         }
         // 编辑时再按需取 sha，不在每次切页签时多打一个文件接口。
@@ -772,7 +780,7 @@ fun OverviewTab(
                 val branch = r.default_branch ?: "main"
                 val fname = "${r.name}-$branch.zip"
                 Toast.makeText(ctx, Res.t(R.string.csv_835ace8a4d), Toast.LENGTH_SHORT).show()
-                Downloader.startDownload(ctx, "https://github.com/${r.full_name}/archive/refs/heads/$branch.zip", fname,
+                Downloader.startDownload(ctx, "https://github.com/${r.full_name}/archive/refs/heads/$branch.zip", fname, token = Cfg.token,
                     source = Res.t(R.string.csv_47415cb736), repo = r.full_name,
                     onDone = { },
                     onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
@@ -872,7 +880,7 @@ fun OverviewTab(
                     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                         try {
                             val branch = r.default_branch ?: "main"
-                            val path = if (readme.isNullOrBlank()) "README.md" else "README.md"
+                            val path = readmePath ?: runCatching { Api.fileItem(owner, name, "README.md", branch).path }.getOrNull() ?: "README.md"
                             val sha = readmeSha ?: runCatching { Api.fileItem(owner, name, path, branch).sha }.getOrNull()
                             Api.putFile(owner, name, path, if (readme.isNullOrBlank()) "Create README.md" else "Update README.md",
                                 android.util.Base64.encodeToString(editText.toByteArray(), android.util.Base64.NO_WRAP), sha, branch)
@@ -902,7 +910,6 @@ fun OverviewTab(
 
 @Composable
 fun CommitsTab(nav: NavController, owner: String, name: String, repo: Repo) {
-    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var branch by remember { mutableStateOf(repo.default_branch ?: "main") }
     fun ck() = "$owner/$name|$branch"
@@ -1028,8 +1035,8 @@ fun PeopleDialog(nav: NavController, owner: String, name: String, kind: Int, onC
             list = items
             hasMore = false
         } else {
-            var fetched: List<Any> = emptyList()
-            var more = false
+            var fetched: List<Any>
+            var more: Boolean
             when (kind) {
                 0 -> {
                     val pg = try { Api.stargazers(owner, name, p) }
@@ -1157,7 +1164,8 @@ fun ActiveDownloadStrip(repoFilter: String? = null) {
                     }
                 }
             }
-            if (d.status != Res.t(R.string.csv_fad5222ca0)) {
+            val doneStatus = d.status == "已完成" || d.status == "已下载"
+            if (!doneStatus) {
                 LinearProgressIndicator(
                     progress = { if (d.total > 0) d.percent / 100f else 0f },
                     modifier = Modifier.fillMaxWidth().padding(top = 3.dp)

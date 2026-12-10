@@ -193,6 +193,8 @@ fun SearchScreen(nav: NavController) {
 
     suspend fun loadMore() {
         if (loadingMore || loading || !hasNext || q.isBlank()) return
+        // GitHub 搜索接口最多只返回前 1000 条；超过后继续翻页只会拿到空结果，停止加载。
+        if (countForType(type, repos, users, codes, issues) >= 1000) { hasNext = false; return }
         loadingMore = true
         try {
             val text = q
@@ -366,7 +368,7 @@ fun SearchScreen(nav: NavController) {
                                 }
                             }
                         }
-                        2 -> items(codes, key = { (it.sha ?: "") + it.path }) { c ->
+                        2 -> items(codes, key = { (it.sha ?: "") + it.path + (it.repository?.full_name ?: "") }) { c ->
                             Card(
                                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).clickable {
                                     val o = c.repository?.owner?.login ?: ""
@@ -392,7 +394,8 @@ fun SearchScreen(nav: NavController) {
                             ) {
                                 IssueRow(i) {
                                     val rp = i.repository_url?.substringAfter("/repos/") ?: return@IssueRow
-                                    nav.navigate("issue/$rp/${i.number}")
+                                    val route = if (i.pull_request != null) "pr/$rp/${i.number}" else "issue/$rp/${i.number}"
+                                    nav.navigate(route)
                                 }
                             }
                         }
@@ -414,10 +417,4 @@ private fun countForType(type: Int, r: List<Repo>, u: List<User>, c: List<CodeIt
     1 -> u.size
     2 -> c.size
     else -> i.size
-}
-
-private fun compactNumLong(v: Long): String = when {
-    v >= 100_000_000 -> Res.t(R.string.csv_51364df574, v / 100_000_000.0)
-    v >= 10_000 -> Res.t(R.string.csv_80b156af8b, v / 10_000.0)
-    else -> v.toString()
 }

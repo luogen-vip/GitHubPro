@@ -99,6 +99,12 @@ private val INLINE = Regex(
         "|\\*([^*]+)\\*"                       // italic star
 )
 
+/** 正文里直接出现的裸链接（无 Markdown 方括号）：http(s)://... 或 www.... */
+private val BARE_URL = Regex(
+    "https?://[^\\s()\\[\\]<>\"'，。；、]+" +
+        "|www\\.[^\\s()\\[\\]<>\"'，。；、]+"
+)
+
 /** 极简 Markdown 渲染：标题、段落、列表、代码块、加粗、行内代码、链接可点。 */
 @Composable
 fun MdText(md: String, modifier: Modifier = Modifier, baseSize: Int = 13) {
@@ -163,7 +169,18 @@ fun MdText(md: String, modifier: Modifier = Modifier, baseSize: Int = 13) {
 private fun buildInline(src: String, bold: Boolean, codeBg: Color): AnnotatedString = buildAnnotatedString {
     var last = 0
     fun plain(s: String) {
-        if (s.isNotEmpty()) withStyle(SpanStyle(fontWeight = if (bold) FontWeight.SemiBold else null)) { append(s) }
+        if (s.isEmpty()) return
+        val boldStyle = SpanStyle(fontWeight = if (bold) FontWeight.SemiBold else null)
+        var p = 0
+        for (m in BARE_URL.findAll(s)) {
+            if (m.range.first > p) withStyle(boldStyle) { append(s.substring(p, m.range.first)) }
+            val url = m.value.trimEnd('.', ',', ';', ':', ')', ']')
+            pushStringAnnotation("URL", url)
+            withStyle(SpanStyle(color = GH.blue, textDecoration = TextDecoration.Underline)) { append(url) }
+            pop()
+            p = m.range.last + 1
+        }
+        if (p < s.length) withStyle(boldStyle) { append(s.substring(p)) }
     }
     for (m in INLINE.findAll(src)) {
         plain(src.substring(last, m.range.first))

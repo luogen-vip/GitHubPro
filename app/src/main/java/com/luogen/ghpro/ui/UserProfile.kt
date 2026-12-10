@@ -62,6 +62,10 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
     var events by remember { mutableStateOf<List<com.luogen.ghpro.data.GhEvent>>(emptyList()) }
     var eventsLoading by remember { mutableStateOf(false) }
     var eventsFor by remember { mutableStateOf("") }
+    var eventsError by remember { mutableStateOf<String?>(null) }
+    var repoPage by remember { mutableStateOf(1) }
+    var reposHasMore by remember { mutableStateOf(true) }
+    var reposLoadingMore by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val isMe = Cfg.login == login
     val followVer by Bus.followPoke.collectAsState()
@@ -92,6 +96,8 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                 u = freshUser
                 reposLoading = repos.isEmpty()
                 repos = freshRepos.items
+                repoPage = 1
+                reposHasMore = freshRepos.hasNext
                 following = followStateJob.await()
                 freshUser?.let { UiCache.userData[login] = it }
                 UiCache.userRepos[login] = repos
@@ -103,6 +109,21 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
         loading = false
     }
     LaunchedEffect(login) { load() }
+
+    fun loadMoreRepos() {
+        if (reposLoadingMore || !reposHasMore) return
+        reposLoadingMore = true
+        scope.launch {
+            runCatching { Api.userRepos(login, repoPage + 1, 60) }
+                .onSuccess { fresh ->
+                    repos = (repos + fresh.items).distinctBy { it.id }
+                    repoPage += 1
+                    reposHasMore = fresh.hasNext
+                    UiCache.userRepos[login] = repos
+                }
+            reposLoadingMore = false
+        }
+    }
     LaunchedEffect(followVer) {
         if (followVer > 0) {
             val local = UiCache.followOverride(login)
@@ -132,13 +153,18 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
         }
     }
     LaunchedEffect(tab) { UiCache.userTab[login] = tab }
-    LaunchedEffect(tab, login) {
-        if (tab == 1 && eventsFor != login) {
-            eventsLoading = true
-            events = runCatching { Api.userEvents(login) }.getOrDefault(emptyList())
-            eventsFor = login
+    fun loadEvents() {
+        eventsLoading = true
+        eventsError = null
+        scope.launch {
+            runCatching { Api.userEvents(login) }
+                .onSuccess { events = it; eventsFor = login }
+                .onFailure { eventsError = it.message ?: "" }
             eventsLoading = false
         }
+    }
+    LaunchedEffect(tab, login) {
+        if (tab == 1 && eventsFor != login) loadEvents()
     }
 
     Scaffold(
@@ -169,6 +195,13 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                         snapshotFlow { listState.firstVisibleItemIndex }
                             .distinctUntilChanged()
                             .collect { UiCache.userIndex[login] = it }
+                    }
+                    LaunchedEffect(listState) {
+                        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+                            .distinctUntilChanged()
+                            .collect { idx ->
+                                if (tab == 0 && idx != null && repos.isNotEmpty() && idx >= repos.lastIndex - 3) loadMoreRepos()
+                            }
                     }
                     Box(Modifier.fillMaxSize()) {
                     LazyColumn(Modifier.fillMaxSize(), state = listState) {
@@ -295,9 +328,11 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                 RepoRow(r) { nav.navigate("repo/${r.owner?.login}/${r.name}") }
                                 Divider1()
                             }
+                            if (reposLoadingMore) item { LoadingBox() }
                             if (!reposLoading && repos.isEmpty()) item { EmptyBox(Res.t(R.string.csv_8ff50762ba)) }
                         } else {
                             if (eventsLoading) item { LoadingBox() }
+                            else if (eventsError != null) item { ErrorBox(eventsError) { loadEvents() } }
                             else if (events.isEmpty()) item { EmptyBox(Res.t(R.string.csv_0a6d2cb2b5)) }
                             items(events, key = { it.id }) { e ->
                                 Column(Modifier.fillMaxWidth().clickable { selectedEvent = e }.padding(14.dp)) {

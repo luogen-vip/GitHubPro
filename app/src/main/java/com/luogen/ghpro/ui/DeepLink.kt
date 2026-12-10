@@ -56,7 +56,7 @@ object DeepLinkResolver {
         val segs = path.split('/').filter { it.isNotBlank() }
 
         // 附件 / 源码包直链：直接入下载队列
-        if (isDirectDownload(host, path)) return resolveDownload(raw, segs)
+        if (isDirectDownload(host, path, segs)) return resolveDownload(raw, segs)
 
         // Gist 当前版本没有独立详情页
         if (host == "gist.github.com") return DeepLinkOutcome.Unsupported("gist")
@@ -117,16 +117,20 @@ object DeepLinkResolver {
         }
     }
 
-    private fun isDirectDownload(host: String, path: String): Boolean {
+    private fun isDirectDownload(host: String, path: String, segs: List<String>): Boolean {
         if (host == "objects.githubusercontent.com") return true
         if (host == "codeload.github.com") return true
         if (path.contains("/releases/download/")) return true
-        if (path.contains("/archive/")) return true
+        // 源码包路径固定为 owner/repo/archive/...；blob 分支里的目录名 archive/ 不能误判为直链。
+        if (segs.getOrNull(2) == "archive") return true
         return false
     }
 
     private fun resolveDownload(raw: String, segs: List<String>): DeepLinkOutcome.Download {
-        val last = segs.lastOrNull()?.let { Api.enc(java.net.URLDecoder.decode(it, "UTF-8")) } ?: "download.bin"
+        // 链接里带未编码的裸 % 时，URLDecoder 会抛 IllegalArgumentException，必须兜住。
+        val last = segs.lastOrNull()?.let {
+            runCatching { Api.enc(java.net.URLDecoder.decode(it, "UTF-8")) }.getOrDefault(Api.enc(it))
+        } ?: "download.bin"
         // 源码包 codeload/archive 通常是 owner-repo-ref.zip；末段缺失时给个兜底名
         val name = last.ifBlank { "download.bin" }
         return DeepLinkOutcome.Download(raw, name)

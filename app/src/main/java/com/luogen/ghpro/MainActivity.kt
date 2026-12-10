@@ -8,6 +8,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import java.io.File
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -64,6 +65,10 @@ class MainActivity : ComponentActivity() {
 
     private fun routeFromUrl(url: String?): String? {
         val u = url ?: return null
+        // 先按 URI 解析 host 做白名单精确比对，避免 evil-notgithub.com 这类子串命中。
+        val uri = runCatching { java.net.URI(u) }.getOrNull()
+        val host = uri?.host?.lowercase()
+        if (host == null || host !in setOf("github.com", "www.github.com")) return null
         val run = Regex("github\\.com/([^/]+)/([^/]+)/actions/runs/(\\d+)").find(u)
         if (run != null) {
             val (o, r, id) = run.destructured
@@ -85,6 +90,18 @@ class MainActivity : ComponentActivity() {
             return "${if (kind == "issues") "issue" else "pr"}/$o/$r/$n"
         }
         return null
+    }
+
+    /** open_file 只允许指向本 App 内部下载目录或公开 Downloads/GitHubPro 目录，防止越权预览其它文件。 */
+    private fun isInsideAllowedDownloadDir(f: File): Boolean {
+        return runCatching {
+            val allowed = listOf(
+                File(getExternalFilesDir(null) ?: filesDir, "downloads").canonicalPath,
+                File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "GitHubPro").canonicalPath
+            )
+            val p = f.canonicalPath
+            allowed.any { p == it || p.startsWith("$it/") }
+        }.getOrDefault(false)
     }
 
     private fun registerBrowseNetworkCallback() {
@@ -119,6 +136,11 @@ class MainActivity : ComponentActivity() {
         val file = intent.getStringExtra("open_file")
         if (!file.isNullOrBlank()) {
             val f = File(file)
+            // 只允许预览本 App 下载目录内的文件，拒绝 Intent 附带的任意绝对路径。
+            if (!isInsideAllowedDownloadDir(f)) {
+                intent.removeExtra("open_file")
+                return
+            }
             val opened = PreviewBus.open(this, f)
             if (!opened) {
                 Notifier.clearDownload(this, f.name)

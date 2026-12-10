@@ -130,21 +130,29 @@ data class NetPrompt(
  */
 object NetPrompts {
     val current = MutableStateFlow<NetPrompt?>(null)
-    private var pending: CompletableDeferred<NetChoice>? = null
+    private val queue = ArrayDeque<Entry>()
     private var seq = 0L
+
+    private data class Entry(
+        val deferred: CompletableDeferred<NetChoice>,
+        val prompt: NetPrompt
+    )
 
     suspend fun askDownload(name: String, bytes: Long, slow: Boolean): NetChoice {
         if (!Cfg.mobileDownloadWarn) return NetChoice.CONTINUE
         val d = CompletableDeferred<NetChoice>()
-        pending?.complete(NetChoice.CANCEL)
-        pending = d
         val p = NetPrompt(++seq, NetPromptKind.DOWNLOAD_MOBILE, name, bytes, slow)
-        current.value = p
+        synchronized(queue) {
+            queue.addLast(Entry(d, p))
+            if (queue.size == 1) current.value = p
+        }
         try {
             return d.await()
         } finally {
-            if (pending === d) pending = null
-            if (current.value?.id == p.id) current.value = null
+            synchronized(queue) {
+                if (queue.firstOrNull()?.deferred === d) queue.removeFirst()
+                current.value = queue.firstOrNull()?.prompt
+            }
         }
     }
 
@@ -170,9 +178,15 @@ object NetPrompts {
                 NetPromptKind.NO_NETWORK -> Unit
             }
         }
-        pending?.complete(choice)
-        pending = null
-        current.value = null
+        synchronized(queue) {
+            val head = queue.firstOrNull()
+            if (head != null && head.prompt == p) {
+                head.deferred.complete(choice)
+            } else {
+                // 非队列弹窗（浏览提醒 / 无网络取消）：直接关闭当前提示。
+                current.value = null
+            }
+        }
     }
 
     fun dismissNoNetwork() {

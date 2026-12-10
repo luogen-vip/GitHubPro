@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Repo
+import kotlinx.coroutines.launch
 
 /** 桌面快捷方式“新建议题”先选仓库：选中后进入该仓库的新建议题表单。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,18 +48,32 @@ fun NewIssuePickScreen(nav: NavController) {
     var mine by remember { mutableStateOf(UiCache.pickMine) }
     var starred by remember { mutableStateOf(UiCache.pickStarred) }
     var loading by remember { mutableStateOf(mine.isEmpty() && starred.isEmpty()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loadedAt by remember { mutableStateOf(0L) }
+    val scope = rememberCoroutineScope()
     val listState: LazyListState = rememberLazyListState(
         initialFirstVisibleItemIndex = UiCache.pickIndex,
         initialFirstVisibleItemScrollOffset = UiCache.pickOffset
     )
 
-    // 已有内存缓存就直接显示，不再重新请求；返回时列表数据与滚动位置都保留。
+    // 已有缓存先直接显示；超过 5 分钟进入时后台静默刷新一次，失败不覆盖已有缓存。
+    fun load(silent: Boolean) {
+        if (!silent) loading = true
+        scope.launch {
+            val errs = mutableListOf<String>()
+            val my = runCatching { Api.myRepos(1, 100).items }.onFailure { errs.add(it.message ?: "") }.getOrNull()
+            val st = runCatching { Api.starred(1).items }.onFailure { errs.add(it.message ?: "") }.getOrNull()
+            if (my != null) { mine = my; UiCache.pickMine = my }
+            if (st != null) { starred = st; UiCache.pickStarred = st }
+            error = if (mine.isEmpty() && starred.isEmpty()) errs.firstOrNull() else null
+            loadedAt = System.currentTimeMillis()
+            loading = false
+        }
+    }
+
     LaunchedEffect(Unit) {
-        if (mine.isNotEmpty() || starred.isNotEmpty()) return@LaunchedEffect
-        loading = true
-        runCatching { Api.myRepos(1, 100).items }.onSuccess { mine = it; UiCache.pickMine = it }
-        runCatching { Api.starred(1).items }.onSuccess { starred = it; UiCache.pickStarred = it }
-        loading = false
+        if (mine.isEmpty() && starred.isEmpty()) load(false)
+        else if (System.currentTimeMillis() - loadedAt > 5 * 60_000) load(true)
     }
 
     // 离开页面时把滚动位置存进内存缓存，下次进入仍停在原处。
@@ -90,6 +106,7 @@ fun NewIssuePickScreen(nav: NavController) {
                 return@Column
             }
             if (loading) { LoadingBox(); return@Column }
+            if (error != null) { ErrorBox(error) { load(false) }; return@Column }
             LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
                 item { Text(stringResource(R.string.pick_issue_repo_mine), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                 items(mine.take(50)) { r -> RepoPickRow(r) { nav.navigate("newissue/${r.full_name}") } }

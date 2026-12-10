@@ -85,6 +85,9 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
     }
     var pendingUpload by remember { mutableStateOf<Uri?>(null) }
     var uploadTarget by remember { mutableStateOf("") }
+    var overwriteConfirm by remember { mutableStateOf(false) }
+    var pendingOverwriteUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingOverwriteTarget by remember { mutableStateOf("") }
     var uploading by remember { mutableStateOf(false) }
     var uploadPercent by remember { mutableStateOf(0) }
     var uploadSent by remember { mutableStateOf(0L) }
@@ -121,38 +124,41 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
             val api = e as? com.luogen.ghpro.data.ApiException
-            if (!silent && api?.code == 404 && path.isBlank()) {
-                val body = api.body.orEmpty()
-                val looksEmpty = body.contains("empty", true) || body.contains("No commit found", true)
-                if (looksEmpty) {
-                    // GitHub 空仓库的 contents 接口返回 404 + “This repository is empty.”，这不是权限错误。
-                    listing = DirListing(false, emptyList(), null)
-                    error = null
-                    loading = false
-                    return
+            if (!silent) {
+                when (api?.code) {
+                    403 -> error = Res.t(R.string.err_forbidden)
+                    409 -> { listing = DirListing(false, emptyList(), null); error = null }
+                    404 -> {
+                        val body = api.body.orEmpty()
+                        val looksEmpty = body.contains("empty", true) || body.contains("No commit found", true)
+                        if (looksEmpty) {
+                            // GitHub 空仓库的 contents 接口返回 404 + “This repository is empty.”，这不是权限错误。
+                            listing = DirListing(false, emptyList(), null)
+                            error = null
+                        } else {
+                            // 分支名可能不是 main/dev：用仓库真实默认分支再试一次，避免把“分支不存在”误报成无权限。
+                            val info = runCatching { Api.repo(owner, name) }.getOrNull()
+                            val realBranch = info?.default_branch?.takeIf { it.isNotBlank() }
+                            if (realBranch != null && realBranch != branch) {
+                                branch = realBranch; error = null; loading = false; return
+                            }
+                            // 仓库能读到但 commits 为空（GitHub 对空仓库返回 409）就显示空目录，不弹红字。
+                            val commits = runCatching { Api.commits(owner, name, realBranch ?: branch, 1) }
+                            val commitError = commits.exceptionOrNull()?.message.orEmpty()
+                            val emptyRepo = (commits.isSuccess && commits.getOrNull()?.items.isNullOrEmpty()) ||
+                                commitError.contains("409") || commitError.contains("empty", true)
+                            if (emptyRepo) {
+                                listing = DirListing(false, emptyList(), null)
+                                error = null
+                            } else if (info != null) {
+                                error = Res.t(R.string.err_not_found)
+                            } else {
+                                error = Res.t(R.string.err_forbidden)
+                            }
+                        }
+                    }
+                    else -> error = e.message ?: Res.t(R.string.csv_be8da5c620)
                 }
-                // 分支名可能不是 main/dev：用仓库真实默认分支再试一次，避免把“分支不存在”误报成无权限。
-                val info = runCatching { Api.repo(owner, name) }.getOrNull()
-                val realBranch = info?.default_branch?.takeIf { it.isNotBlank() }
-                if (realBranch != null && realBranch != branch) {
-                    branch = realBranch; error = null; loading = false
-                    return
-                }
-                // 仓库能读到但 commits 为空（GitHub 对空仓库返回 409）就显示空目录，不弹红字。
-                val commits = runCatching { Api.commits(owner, name, realBranch ?: branch, 1) }
-                val commitError = commits.exceptionOrNull()?.message.orEmpty()
-                val emptyRepo = (commits.isSuccess && commits.getOrNull()?.items.isNullOrEmpty()) ||
-                    commitError.contains("409") || commitError.contains("empty", true)
-                if (emptyRepo) {
-                    listing = DirListing(false, emptyList(), null)
-                    error = null
-                } else if (info != null) {
-                    error = Res.t(R.string.csv_4cbdc074f5)
-                } else {
-                    error = e.message ?: Res.t(R.string.csv_be8da5c620)
-                }
-            } else if (!silent) {
-                error = e.message
             }
         }
         loading = false
@@ -322,7 +328,7 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                             OutlinedButton(onClick = {
                                 Toast.makeText(ctx, Res.t(R.string.csv_be72b70f20), Toast.LENGTH_SHORT).show()
                                 Downloader.startDownload(ctx, "https://github.com/$owner/$name/archive/refs/heads/$branch.zip",
-                                    "$name-$branch.zip", source = Res.t(R.string.csv_47415cb736), repo = "$owner/$name",
+                                    "$name-$branch.zip", token = Cfg.token, source = Res.t(R.string.csv_47415cb736), repo = "$owner/$name",
                                     onDone = { },
                                     onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
                             }) { Icon(Icons.Filled.Download, null, Modifier.size(15.dp)); Spacer(Modifier.width(4.dp)); Text(Res.t(R.string.csv_6ec82eca9a), fontSize = 12.sp) }
@@ -330,6 +336,59 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                     }
                 }
             }
+        }
+    }
+
+    fun runUpload(target: String, uri: Uri) {
+        pendingUpload = null
+        showUploadBar = true
+        Bus.actions.launch {
+            uploading = true
+            showUploadBar = true
+            uploadPercent = 0; uploadSent = 0L; uploadTotalBytes = 0L; uploadFileBytes = 0L
+            var tmp: java.io.File? = null
+            try {
+                Toast.makeText(ctx, Res.t(R.string.csv_92b67b2fee), Toast.LENGTH_SHORT).show()
+                tmp = java.io.File.createTempFile("ghpro_upload_", ".bin", ctx.cacheDir)
+                withContext(Dispatchers.IO) {
+                    ctx.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                        ?: throw java.io.IOException(Res.t(R.string.csv_8ab71945be))
+                }
+                val size = tmp.length()
+                uploadFileBytes = size
+                if (size > 2L * 1024 * 1024 * 1024) throw java.io.IOException(Res.t(R.string.csv_6f70349c16))
+                if (size > 30L * 1024 * 1024) {
+                    Toast.makeText(ctx, Res.t(R.string.dyn_314ae1457a, size / 1024 / 1024), Toast.LENGTH_LONG).show()
+                    val oid = Api.lfsUpload(owner, name, tmp) { sent, total ->
+                        uploadSent = sent; uploadTotalBytes = total
+                        uploadPercent = if (total > 0) ((sent * 100) / total).toInt() else 0
+                    }
+                    Api.lfsCommit(owner, name, target, branch, oid, size, "upload ${target.substringAfterLast('/')} via LFS")
+                } else {
+                    val bytes = withContext(Dispatchers.IO) { tmp.readBytes() }
+                    val sha = runCatching { Api.fileItem(owner, name, target, branch).sha }.getOrNull()
+                    Api.putFile(owner, name, target, "upload ${target.substringAfterLast('/')}",
+                        android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP), sha, branch) { sent, total ->
+                        uploadSent = sent; uploadTotalBytes = total
+                        uploadPercent = if (total > 0) ((sent * 100) / total).toInt() else 0
+                    }
+                }
+                tmp?.delete()
+                UiCache.codeListing.keys.filter { it.startsWith("$owner/$name|") }.forEach { UiCache.codeListing.remove(it) }
+                UiCache.fileContent.remove("$owner/$name|$branch|$target")
+                Cfg.touchRepo("$owner/$name")
+                uploadPercent = 100
+                showUploadBar = false
+                Toast.makeText(ctx, Res.t(R.string.dyn_45d7453da3, target), Toast.LENGTH_LONG).show()
+                uploadTarget = ""
+                load(true)
+            } catch (e: Exception) {
+                tmp?.delete()
+                Toast.makeText(ctx, Res.t(R.string.dyn_74cb342c92, e.message), Toast.LENGTH_LONG).show()
+            }
+            uploading = false
+            showUploadBar = false
+            uploadSent = 0L; uploadTotalBytes = 0L; uploadPercent = 0
         }
     }
 
@@ -351,61 +410,38 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                 TextButton(enabled = uploadTarget.isNotBlank() && !uploading, onClick = {
                     val target = uploadTarget.trim().trim('/')
                     if (target.isBlank()) return@TextButton
+                    if (!validUploadPath(target)) { android.widget.Toast.makeText(ctx, Res.t(R.string.err_bad_upload_path), android.widget.Toast.LENGTH_LONG).show(); return@TextButton }
                     val chosen = pu ?: return@TextButton
-                    // 立即关掉选择弹窗，进度条改为页面顶部的非模态小条；上传继续，不阻塞浏览。
-                    pendingUpload = null
-                    showUploadBar = true
-                    Bus.actions.launch {
-                        uploading = true
-                        showUploadBar = true
-                        uploadPercent = 0; uploadSent = 0L; uploadTotalBytes = 0L; uploadFileBytes = 0L
-                        try {
-                            Toast.makeText(ctx, Res.t(R.string.csv_92b67b2fee), Toast.LENGTH_SHORT).show()
-                            val tmp = java.io.File(ctx.cacheDir, "ghpro_upload_source.bin")
-                            withContext(Dispatchers.IO) {
-                                ctx.contentResolver.openInputStream(chosen)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                                    ?: throw java.io.IOException(Res.t(R.string.csv_8ab71945be))
-                            }
-                            val size = tmp.length()
-                            uploadFileBytes = size
-                            if (size > 2L * 1024 * 1024 * 1024) throw java.io.IOException(Res.t(R.string.csv_6f70349c16))
-                            if (size > 30L * 1024 * 1024) {
-                                Toast.makeText(ctx, Res.t(R.string.dyn_314ae1457a, size / 1024 / 1024), Toast.LENGTH_LONG).show()
-                                val oid = Api.lfsUpload(owner, name, tmp) { sent, total ->
-                                    uploadSent = sent; uploadTotalBytes = total
-                                    uploadPercent = if (total > 0) ((sent * 100) / total).toInt() else 0
-                                }
-                                Api.lfsCommit(owner, name, target, branch, oid, size, "upload ${target.substringAfterLast('/')} via LFS")
-                            } else {
-                                val bytes = withContext(Dispatchers.IO) { tmp.readBytes() }
-                                val sha = runCatching { Api.fileItem(owner, name, target, branch).sha }.getOrNull()
-                                Api.putFile(owner, name, target, "upload ${target.substringAfterLast('/')}",
-                                    android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP), sha, branch) { sent, total ->
-                                    uploadSent = sent; uploadTotalBytes = total
-                                    uploadPercent = if (total > 0) ((sent * 100) / total).toInt() else 0
-                                }
-                            }
-                            tmp.delete()
-                            UiCache.codeListing.keys.filter { it.startsWith("$owner/$name|") }.forEach { UiCache.codeListing.remove(it) }
-                            UiCache.fileContent.remove("$owner/$name|$branch|$target")
-                            Cfg.touchRepo("$owner/$name")
-                            uploadPercent = 100
-                            showUploadBar = false
-                            Toast.makeText(ctx, Res.t(R.string.dyn_45d7453da3, target), Toast.LENGTH_LONG).show()
-                            pendingUpload = null
-                            uploadTarget = ""
-                            load(true)
-                        } catch (e: Exception) {
-                            java.io.File(ctx.cacheDir, "ghpro_upload_source.bin").delete()
-                            Toast.makeText(ctx, Res.t(R.string.dyn_74cb342c92, e.message), Toast.LENGTH_LONG).show()
-                        }
-                        uploading = false
-                        showUploadBar = false
-                        uploadSent = 0L; uploadTotalBytes = 0L; uploadPercent = 0
+                    scope.launch {
+                        val existingSha = runCatching { Api.fileItem(owner, name, target, branch).sha }.getOrNull()
+                        if (existingSha != null) {
+                            pendingOverwriteUri = chosen; pendingOverwriteTarget = target; overwriteConfirm = true
+                        } else runUpload(target, chosen)
                     }
                 }) { Text(if (uploading) Res.t(R.string.dyn_04aa431382, uploadPercent) else Res.t(R.string.csv_d5a73b0c7f), fontSize = 13.sp) }
             },
             dismissButton = { TextButton({ if (!uploading) pendingUpload = null }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
+    }
+
+    if (overwriteConfirm) {
+        AlertDialog(
+            onDismissRequest = { overwriteConfirm = false; pendingOverwriteUri = null; pendingOverwriteTarget = "" },
+            title = { Text(Res.t(R.string.overwrite_title), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.overwrite_body, pendingOverwriteTarget), fontSize = 13.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val t = pendingOverwriteTarget
+                    val u = pendingOverwriteUri
+                    overwriteConfirm = false; pendingOverwriteUri = null; pendingOverwriteTarget = ""
+                    if (u != null && t.isNotBlank()) runUpload(t, u)
+                }) { Text(Res.t(R.string.action_confirm)) }
+            },
+            dismissButton = {
+                TextButton({ overwriteConfirm = false; pendingOverwriteUri = null; pendingOverwriteTarget = "" }) {
+                    Text(Res.t(R.string.csv_625fb26b4b))
+                }
+            }
         )
     }
 
@@ -670,7 +706,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
             scope.launch {
                 try {
                     val href = Api.lfsDownloadHref(owner, name, ref.oid, ref.size)
-                    Downloader.startDownload(ctx, href, fileName, source = Res.t(R.string.csv_0024e6e0ee), repo = "$owner/$name",
+                    Downloader.startDownload(ctx, href, fileName, token = Cfg.token, source = Res.t(R.string.csv_0024e6e0ee), repo = "$owner/$name",
                         expectedSize = ref.size,
                         onDone = { },
                         onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
@@ -679,7 +715,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
             return
         }
         Toast.makeText(ctx, Res.t(R.string.dyn_0d7b1b509e, fileName), Toast.LENGTH_SHORT).show()
-        Downloader.startDownload(ctx, "https://raw.githubusercontent.com/$owner/$name/$branch/${Api.encPath(path)}", fileName,
+        Downloader.startDownload(ctx, "https://raw.githubusercontent.com/$owner/$name/$branch/${Api.encPath(path)}", fileName, token = Cfg.token,
             source = Res.t(R.string.csv_0024e6e0ee), repo = "$owner/$name", expectedSize = knownSize,
             onDone = { },
             onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
@@ -705,9 +741,17 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                                 scope.launch {
                                     try {
                                         val b64 = android.util.Base64.encodeToString(content.toByteArray(), android.util.Base64.NO_WRAP)
-                                        Api.putFile(owner, name, fileName,
-                                            message.ifBlank { if (isNew) "create $fileName" else "update $fileName" },
-                                            b64, sha, branch)
+                                        val newPath = fileName.trim()
+                                        val renamed = !isNew && newPath != path
+                                        // 改名/移动：新路径按新建提交（不传旧 sha），再删除旧路径，避免新旧两个文件并存。
+                                        Api.putFile(owner, name, newPath,
+                                            message.ifBlank { if (isNew || renamed) "create $newPath" else "update $newPath" },
+                                            b64, if (renamed) null else sha, branch)
+                                        if (renamed) {
+                                            sha?.let { oldSha ->
+                                                runCatching { Api.deleteFile(owner, name, path, "remove $path", oldSha, branch) }
+                                            }
+                                        }
                                         snackbar.showSnackbar(Res.t(R.string.csv_87711e5947))
                                         Cfg.touchRepo("$owner/$name")
                                         editing = false; original = content

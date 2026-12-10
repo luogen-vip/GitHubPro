@@ -154,13 +154,14 @@ object UiCache {
     val repoReleases = lruCache<String, List<Release>>(24)
     val repoContributors = lruCache<String, List<User>>(24)
     val repoDiscussions = lruCache<String, List<Discussion>>(24)
-    var pendingRelease: Long? = null
-    var pendingReleaseTag: String? = null
+    /** owner/name -> 深链待定位的发行版 id / tag；按仓库隔离，避免跨仓库串号。 */
+    val pendingRelease = HashMap<String, Long>()
+    val pendingReleaseTag = HashMap<String, String>()
     val repoCommits = HashMap<String, List<GitCommit>>()
     /** owner/name -> 概览页滚动位置；切到代码/议题再切回来不会被强行拉回顶部。 */
     val repoOverviewScroll = HashMap<String, Int>()
-    /** owner/name -> 已加载过的真实 README；切页签不重复请求，也避免内容先空后长导致位置错乱。 */
-    val repoReadme = HashMap<String, String>()
+    /** owner/name -> 已加载过的真实 README；切页签不重复请求，也避免内容先空后长导致位置错乱。LRU 限制常驻内存上限。 */
+    val repoReadme = lruCache<String, String>(20)
     val repoReadmeLoaded = HashSet<String>()
     /** owner/name#number -> 讨论详情滚动位置；点评论头像看主页再返回，仍停在原处。 */
     val discussionScroll = HashMap<String, Int>()
@@ -194,4 +195,39 @@ object UiCache {
     var searchHasNext = false
     var searchIndex = 0
     var searchOffset = 0
+
+    /**
+     * 切换 / 删除账号后清空账号相关的界面缓存，避免把上一个账号的 Star、订阅、首页仓库、
+     * 用户主页等数据串到新账号。通知快照与下载历史不属于账号界面缓存，保留不动。
+     */
+    fun invalidateAccountScoped() {
+        invalidateHome()
+
+        featuredSnaps.clear()
+        subsTab = 0; subsSort = "time_desc"; subsScrollIndex = 0; subsScrollOffset = 0
+        subsRepos = emptyList(); subsUsers = emptyList()
+
+        repoData.clear(); repoLangs.clear(); repoStarred.clear(); repoWatching.clear()
+        repoWatchAt.clear(); repoWatchSnap.clear(); userFollowing.clear(); userFollowAt.clear()
+        userFollowSnap.clear(); repoTab.clear()
+
+        userData.clear(); userRepos.clear(); userTab.clear(); userIndex.clear()
+
+        codePath.clear(); codeListing.clear(); fileContent.clear(); codeScroll.clear(); codeScrollOffset.clear()
+
+        repoRuns.clear(); runData.clear(); runJobs.clear(); runArtifacts.clear()
+        repoIssues.clear(); issueFilter.clear(); issueIndex.clear(); issueOffset.clear()
+        issueSyncAt.clear(); issueOverrides.clear()
+        repoPulls.clear(); pullFilter.clear(); pullIndex.clear(); pullOffset.clear(); pullSyncAt.clear()
+        repoReleases.clear(); repoContributors.clear(); repoDiscussions.clear()
+        pendingRelease.clear(); pendingReleaseTag.clear()
+        repoCommits.clear(); repoOverviewScroll.clear()
+        discussionScroll.clear(); issueScroll.clear()
+
+        pickMine = emptyList(); pickStarred = emptyList(); pickIndex = 0; pickOffset = 0
+
+        searchRan = false; searchKey = ""; searchQuery = ""; searchType = 0; searchLang = null; searchSort = null
+        searchRepos = emptyList(); searchUsers = emptyList(); searchCodes = emptyList(); searchIssues = emptyList()
+        searchTotal = 0; searchPage = 1; searchHasNext = false; searchIndex = 0; searchOffset = 0
+    }
 }

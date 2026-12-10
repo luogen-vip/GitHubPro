@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Discussion
+import com.luogen.ghpro.data.DiscussionComment
 import com.luogen.ghpro.data.Repo
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -160,6 +161,10 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
     var d by remember { mutableStateOf<Discussion?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var extraComments by remember { mutableStateOf<List<DiscussionComment>>(emptyList()) }
+    var commentsCursor by remember { mutableStateOf<String?>(null) }
+    var commentsHasMore by remember { mutableStateOf(false) }
+    var commentsLoadingMore by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
     val snackbar = remember { SnackbarHostState() }
     val dkey = "$owner/$name#$number"
@@ -182,6 +187,9 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
     suspend fun load(silent: Boolean = false) {
         try {
             d = Api.discussionDetail(owner, name, number)
+            val c = d?.comments
+            commentsHasMore = c?.hasNext ?: false
+            commentsCursor = c?.endCursor
             error = if (d == null) Res.t(R.string.csv_4a126da5ac) else null
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
@@ -189,6 +197,20 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
             if (!silent || d == null) error = e.message
         }
         loading = false
+    }
+
+    fun loadMoreComments() {
+        if (commentsLoadingMore || !commentsHasMore) return
+        commentsLoadingMore = true
+        scope.launch {
+            runCatching { Api.discussionComments(owner, name, number, commentsCursor) }
+                .onSuccess { (next, hasNext, cursor) ->
+                    extraComments = (extraComments + next).distinctBy { it.id }
+                    commentsHasMore = hasNext
+                    commentsCursor = cursor
+                }
+            commentsLoadingMore = false
+        }
     }
     LaunchedEffect(number) {
         load()
@@ -254,7 +276,7 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
                         }
                         Spacer(Modifier.height(14.dp))
                         Text(Res.t(R.string.dyn_e8950fae93, d!!.comments?.totalCount ?: 0), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        d!!.comments?.nodes?.forEach { c ->
+                        (d!!.comments?.nodes.orEmpty() + extraComments).forEach { c ->
                             val commentAuthor = c.author?.login.orEmpty()
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                                 Avatar(
@@ -286,6 +308,11 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
                                         )
                                     }
                                 }
+                            }
+                        }
+                        if (commentsHasMore) {
+                            OutlinedButton(onClick = { loadMoreComments() }, modifier = Modifier.fillMaxWidth()) {
+                                Text(if (commentsLoadingMore) Res.t(R.string.csv_9b5d32d18c) else Res.t(R.string.csv_7728154995))
                             }
                         }
                         Spacer(Modifier.height(10.dp))

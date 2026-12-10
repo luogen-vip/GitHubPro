@@ -13,6 +13,8 @@
     <application
         android:name=".App"
         android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:largeHeap="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -70,13 +72,5 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-
-        <receiver
-            android:name=".sync.ActionDoneReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.luogen.ghpro.ACTION_DONE_CLICK" />
-            </intent-filter>
-        </receiver>
     </application>
 </manifest>

@@ -304,8 +304,11 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
     }
     var issue by remember { mutableStateOf<Issue?>(null) }
     var comments by remember { mutableStateOf<List<Comment>>(emptyList()) }
+    var commentsPage by remember { mutableStateOf(1) }
+    var commentsHasMore by remember { mutableStateOf(true) }
+    var commentsLoadingMore by remember { mutableStateOf(false) }
     var reactions by remember { mutableStateOf<List<JsonObject>>(emptyList()) }
-    var reactionBusy by remember { mutableStateOf(false) }
+    var reactionBusySet by remember { mutableStateOf<Set<String>>(emptySet()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var text by remember { mutableStateOf("") }
@@ -336,12 +339,29 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
     suspend fun load() {
         try {
             issue = Api.issue(owner, name, number)
-            comments = Api.issueComments(owner, name, number)
+            val first = Api.issueComments(owner, name, number, 1)
+            comments = first
+            commentsPage = 1
+            commentsHasMore = first.size >= 50
             reactions = runCatching { Api.issueReactions(owner, name, number) }.getOrDefault(emptyList())
             error = null
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { error = e.message }
         loading = false
+    }
+
+    fun loadMoreComments() {
+        if (commentsLoadingMore || !commentsHasMore) return
+        commentsLoadingMore = true
+        scope.launch {
+            runCatching { Api.issueComments(owner, name, number, commentsPage + 1) }
+                .onSuccess { next ->
+                    comments = (comments + next).distinctBy { it.id }
+                    commentsPage += 1
+                    commentsHasMore = next.size >= 50
+                }
+            commentsLoadingMore = false
+        }
     }
 
     fun cacheIssue(up: Issue, adjustCount: Boolean = true) {
@@ -377,7 +397,10 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                         issue = fresh.copy(state = ov.first.state, state_reason = ov.first.state_reason,
                             locked = ov.first.locked)
                     } else issue = fresh
-                    comments = Api.issueComments(owner, name, number)
+                    val freshComments = Api.issueComments(owner, name, number, 1)
+                    comments = freshComments
+                    commentsPage = 1
+                    commentsHasMore = freshComments.size >= 50
                     reactions = runCatching { Api.issueReactions(owner, name, number) }.getOrDefault(reactions)
                 }
             }
@@ -529,19 +552,21 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                             emojiMap.forEach { (content, emoji) ->
                                 val count = reactions.count { it.get("content")?.asString == content }
                                 val mine = reactions.any {
-                                    it.get("content")?.asString == content && it.getAsJsonObject("user")?.get("login")?.asString == Cfg.login
+                                    it.get("content")?.asString == content &&
+                                        it.get("user")?.takeIf { u -> u.isJsonObject }?.asJsonObject?.get("login")?.asString == Cfg.login
                                 }
                                 FilterChip(
                                     selected = mine,
-                                    enabled = !reactionBusy,
+                                    enabled = content !in reactionBusySet,
                                     onClick = {
-                                        reactionBusy = true
+                                        if (content in reactionBusySet) return@FilterChip
+                                        reactionBusySet = reactionBusySet + content
                                         Bus.actions.launch {
                                             try {
                                                 reactions = Api.toggleIssueReaction(owner, name, number, content)
                                                 Cfg.touchRepo("$owner/$name")
                                             } catch (e: Exception) { quickToast(Res.t(R.string.dyn_c373a434b9, e.message)) }
-                                            finally { reactionBusy = false }
+                                            finally { reactionBusySet = reactionBusySet - content }
                                         }
                                     },
                                     label = { Text("$emoji $count", fontSize = 11.sp, maxLines = 1, softWrap = false) }
@@ -560,6 +585,11 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                         Spacer(Modifier.height(8.dp))
                         commentThread(comments).forEach { tc ->
                             IssueCommentRow(nav, tc.comment, tc.depth, replyTo?.id == tc.comment.id) { replyTo = tc.comment }
+                        }
+                        if (commentsHasMore) {
+                            OutlinedButton(onClick = { loadMoreComments() }, modifier = Modifier.fillMaxWidth()) {
+                                Text(if (commentsLoadingMore) Res.t(R.string.csv_9b5d32d18c) else Res.t(R.string.csv_7728154995))
+                            }
                         }
                         Spacer(Modifier.height(10.dp))
                         replyTo?.let { target ->

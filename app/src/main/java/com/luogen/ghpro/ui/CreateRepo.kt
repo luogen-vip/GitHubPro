@@ -29,6 +29,8 @@ fun CreateRepoScreen(nav: NavController) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     var name by rememberSaveable { mutableStateOf("") }
+    // 与编辑页同一套仓库名校验：只允许英文、数字、-、_、.，最长 100 字符，避免中文名/空格直接吃 GitHub 422。
+    val nameInvalid = name.trim().isNotEmpty() && !name.trim().matches(Regex("^[A-Za-z0-9._-]{1,100}$"))
     var desc by rememberSaveable { mutableStateOf("") }
     var private by rememberSaveable { mutableStateOf(false) }
     var autoInit by rememberSaveable { mutableStateOf(true) }
@@ -66,7 +68,7 @@ fun CreateRepoScreen(nav: NavController) {
                 title = { Text(Res.t(R.string.csv_f140063f7a), fontSize = 15.sp) },
                 navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
-                    TextButton(enabled = name.isNotBlank() && !busy, onClick = {
+                    TextButton(enabled = name.isNotBlank() && !nameInvalid && !busy, onClick = {
                         scope.launch {
                             busy = true
                             try {
@@ -86,10 +88,15 @@ fun CreateRepoScreen(nav: NavController) {
                                 val repoName = repo.name
                                 val branch = repo.default_branch
                                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
-                                    if (ts.isNotEmpty()) runCatching { Api.setTopics(ownerLogin, repoName, ts) }
-                                    if (lic.isNotBlank()) runCatching {
-                                        Api.putFile(ownerLogin, repoName, "LICENSE", "Add LICENSE",
-                                            android.util.Base64.encodeToString(lic.toByteArray(), android.util.Base64.NO_WRAP), null, branch)
+                                    if (ts.isNotEmpty()) {
+                                        runCatching { Api.setTopics(ownerLogin, repoName, ts) }
+                                            .onFailure { e -> android.widget.Toast.makeText(ctx, Res.t(R.string.dyn_a1820dd95c, e.message), android.widget.Toast.LENGTH_LONG).show() }
+                                    }
+                                    if (lic.isNotBlank()) {
+                                        runCatching {
+                                            Api.putFile(ownerLogin, repoName, "LICENSE", "Add LICENSE",
+                                                android.util.Base64.encodeToString(lic.toByteArray(), android.util.Base64.NO_WRAP), null, branch)
+                                        }.onFailure { e -> android.widget.Toast.makeText(ctx, Res.t(R.string.dyn_a1820dd95c, e.message), android.widget.Toast.LENGTH_LONG).show() }
                                     }
                                     Bus.poke()
                                 }
@@ -109,7 +116,9 @@ fun CreateRepoScreen(nav: NavController) {
         }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(14.dp)) {
-            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_b81ec116eb)) }, singleLine = true)
+            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_b81ec116eb)) }, singleLine = true,
+                isError = nameInvalid,
+                supportingText = if (nameInvalid) { { Text(Res.t(R.string.csv_6bf42e2457), fontSize = 11.sp, color = GH.red) } } else null)
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(desc, { desc = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_3bdd08adab)) }, minLines = 2)
             Spacer(Modifier.height(10.dp))
@@ -226,6 +235,7 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
     var hasProjects by rememberSaveable { mutableStateOf(true) }
     var hasDiscussions by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    var loadError by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var screenActive by remember { mutableStateOf(true) }
@@ -234,22 +244,29 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
     // 但不能再执行 popBackStack，否则会把已经返回的仓库页也弹掉，直接回到首页。
     DisposableEffect(Unit) { onDispose { screenActive = false } }
 
-    LaunchedEffect(owner, name) {
-        runCatching { Api.repo(owner, name) }.onSuccess {
-            repo = it
-            newName = it.name
-            desc = it.description ?: ""
-            homepage = it.homepage ?: ""
-            topics = it.topics?.joinToString(", ") ?: ""
-            private = it.isPrivate
-            archived = it.archived
-            hasIssues = it.has_issues
-            hasWiki = it.has_wiki
-            hasProjects = it.has_projects
-            hasDiscussions = it.has_discussions
+    fun loadRepo() {
+        loading = true; loadError = null
+        scope.launch {
+            runCatching { Api.repo(owner, name) }
+                .onSuccess {
+                    repo = it
+                    newName = it.name
+                    desc = it.description ?: ""
+                    homepage = it.homepage ?: ""
+                    topics = it.topics?.joinToString(", ") ?: ""
+                    private = it.isPrivate
+                    archived = it.archived
+                    hasIssues = it.has_issues
+                    hasWiki = it.has_wiki
+                    hasProjects = it.has_projects
+                    hasDiscussions = it.has_discussions
+                }
+                .onFailure { e -> loadError = e.message ?: Res.t(R.string.csv_d754781077) }
+            loading = false
         }
-        loading = false
     }
+
+    LaunchedEffect(owner, name) { loadRepo() }
 
     val typedName = newName.trim()
     // GitHub 仓库名只接受 ASCII：英文、数字、-、_、.；中文/空格/emoji 会直接 422。
@@ -355,6 +372,7 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
         }
     ) { pad ->
         if (loading) { LoadingBox(); return@Scaffold }
+        if (loadError != null) { ErrorBox(loadError) { loadRepo() }; return@Scaffold }
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(14.dp)) {
             Text(Res.t(R.string.csv_dbf6aa2e85) + (repo?.full_name ?: "$owner/$name"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))

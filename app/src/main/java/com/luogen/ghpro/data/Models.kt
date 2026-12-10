@@ -240,8 +240,6 @@ data class Workflow(
     val updated_at: String? = null
 )
 
-data class WorkflowRef(val id: Long = 0, val name: String? = null, val path: String? = null)
-
 data class RunActor(
     val login: String = "",
     val avatar_url: String? = null,
@@ -406,7 +404,7 @@ data class DiscussionComment(
     val createdAt: String? = null,
     val isAnswer: Boolean = false
 )
-data class DiscussionComments(val totalCount: Int = 0, val nodes: List<DiscussionComment> = emptyList())
+data class DiscussionComments(val totalCount: Int = 0, val nodes: List<DiscussionComment> = emptyList(), val endCursor: String? = null, val hasNext: Boolean = false)
 data class DiscussionsPage(val enabled: Boolean = false, val items: List<Discussion> = emptyList())
 
 data class Discussion(
@@ -421,15 +419,6 @@ data class Discussion(
     val url: String? = null,
     val answerChosenAt: String? = null
 )
-
-data class LatestCommit(
-    val sha: String = "",
-    val message: String? = null,
-    val date: String? = null,
-    val author: String? = null,
-    val avatar: String? = null
-)
-
 
 data class LicenseTpl(
     val key: String = "",

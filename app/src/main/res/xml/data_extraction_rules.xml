@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- 账号凭证与下载历史属于设备相关数据，不随云备份恢复到新设备。 -->
+        <exclude domain="sharedpref" path="ghpro_cfg.xml" />
+        <exclude domain="sharedpref" path="ghpro_downloads.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="ghpro_cfg.xml" />
+        <exclude domain="sharedpref" path="ghpro_downloads.xml" />
+    </device-transfer>
+</data-extraction-rules>

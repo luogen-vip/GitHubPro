@@ -175,8 +175,7 @@ fun FavoritesScreen(nav: NavController) {
                                     Text(e.note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
-                                val day = if (e.addedAt > 0) SimpleDateFormat("yyyy-MM-dd", Locale.CHINA).format(Date(e.addedAt))
-                                else ""
+                                val day = if (e.addedAt > 0) SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(e.addedAt)) else "—"
                                 Text(Res.t(R.string.dyn_aa56ad2f47, day), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             IconButton({ noteTarget = e.fullName }) {
@@ -330,10 +329,11 @@ fun FavPickerDialog(
     onDismiss: () -> Unit,
     onAdded: (String) -> Unit
 ) {
-    var note by remember { mutableStateOf("") }
-    var newName by remember { mutableStateOf("") }
+    val ctx = LocalContext.current
+    var note by rememberSaveable { mutableStateOf("") }
+    var newName by rememberSaveable { mutableStateOf("") }
     var folders by remember { mutableStateOf(Favorites.all()) }
-    var showNew by remember { mutableStateOf(folders.isEmpty()) }
+    var showNew by rememberSaveable { mutableStateOf(folders.isEmpty()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -358,8 +358,13 @@ fun FavPickerDialog(
                         folders.forEach { f ->
                             Row(
                                 Modifier.fillMaxWidth().clickable {
-                                    Favorites.add(f.id, fullName, note)
-                                    onAdded(f.name)
+                                    val exists = f.entries.any { it.fullName.equals(fullName, true) }
+                                    if (exists) {
+                                        Toast.makeText(ctx, Res.t(R.string.fav_already_in), Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        Favorites.add(f.id, fullName, note)
+                                        onAdded(f.name)
+                                    }
                                 }.padding(vertical = 10.dp, horizontal = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {

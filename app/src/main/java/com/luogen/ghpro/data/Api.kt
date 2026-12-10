@@ -256,7 +256,10 @@ object Api {
         client: OkHttpClient
     ): Resp {
         var last: Exception? = null
-        repeat(2) { i ->
+        // 只有幂等的 GET 才自动重试；POST/PUT/PATCH/DELETE 在服务端可能已执行成功，
+        // 响应超时后重试会造成重复评论、重复建 Issue/PR 等脏数据。
+        val attempts = if (method == "GET") 2 else 1
+        repeat(attempts) { i ->
             try {
                 return execOnce(path, method, body, query, accept, absoluteUrl, extraHeaders, onProgress, client)
             } catch (e: ApiException) {
@@ -392,10 +395,12 @@ object Api {
             exec("/graphql", "POST", payload.toString(), accept = "application/json", client = client).body
         }
         val o = JsonParser.parseString(text).asJsonObject
-        if (o.has("errors") && !o.has("data")) {
+        val dataEl = o.get("data")
+        val data = dataEl?.takeIf { it.isJsonObject }?.asJsonObject
+        if (o.has("errors") && data == null) {
             throw ApiException(400, o.getAsJsonArray("errors").firstOrNull()?.asJsonObject?.get("message")?.asString ?: Res.t(R.string.csv_07a508023c))
         }
-        return o.getAsJsonObject("data") ?: JsonObject()
+        return data ?: JsonObject()
     }
 
     // ---------------- 用户 ----------------
@@ -707,7 +712,7 @@ object Api {
         val q = "query(\$owner:String!,\$name:String!){repository(owner:\$owner,name:\$name){stargazers(first:100){totalCount pageInfo{hasNextPage} edges{node{login avatarUrl name}}}}}"
 
         val vars = JsonObject().apply { addProperty("owner", o); addProperty("name", r) }
-        val data = graphql(q, vars).getAsJsonObject("data")?.getAsJsonObject("repository")
+        val data = graphql(q, vars).get("repository").objOrNull()
             ?.getAsJsonObject("stargazers") ?: return Page(emptyList(), false)
         val users = ArrayList<User>()
         data.getAsJsonArray("edges")?.forEach { e ->
@@ -792,17 +797,27 @@ object Api {
         return parse(exec("/repos/$o/$r/issues/$n/comments", "POST", jo.toString()).body, Comment::class.java)
     }
     suspend fun issueReactions(o: String, r: String, n: Int): List<JsonObject> {
-        val arr = runCatching {
-            JsonParser.parseString(exec("/repos/$o/$r/issues/$n/reactions", query = mapOf("per_page" to "100"),
-                accept = "application/vnd.github.squirrel-girl+json").body).asJsonArray
-        }.getOrNull() ?: return emptyList()
-        return arr.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }
+        val out = ArrayList<JsonObject>()
+        var page = 1
+        // 表态可能超过单页 100 条：逐页聚合，直到取不满一页为止。
+        while (page <= 10) {
+            val arr = runCatching {
+                JsonParser.parseString(exec("/repos/$o/$r/issues/$n/reactions",
+                    query = mapOf("per_page" to "100", "page" to "$page"),
+                    accept = "application/vnd.github.squirrel-girl+json").body).asJsonArray
+            }.getOrNull() ?: break
+            val list = arr.mapNotNull { it.takeIf { e -> e.isJsonObject }?.asJsonObject }
+            out += list
+            if (list.size < 100) break
+            page++
+        }
+        return out
     }
 
     /** 点一下表态：已有的删除，没有的添加。返回操作后的反应列表。 */
     suspend fun toggleIssueReaction(o: String, r: String, n: Int, content: String): List<JsonObject> {
         val existing = issueReactions(o, r, n).firstOrNull {
-            it.get("content")?.asString == content && it.getAsJsonObject("user")?.get("login")?.asString == Cfg.login
+            it.get("content")?.asString == content && it.get("user").objOrNull()?.get("login")?.asString == Cfg.login
         }
         val id = existing?.get("id")?.asLong
         if (id != null) {
@@ -1102,8 +1117,9 @@ object Api {
         val commitSha = ref.getAsJsonObject("object").get("sha").asString
         val commit = exec("/repos/$o/$r/git/commits/$commitSha").body.let { JsonParser.parseString(it).asJsonObject }
         val baseTree = commit.getAsJsonObject("tree").get("sha").asString
-        val ext = path.substringAfterLast('.', "")
-        val attrLine = if (ext.isNotBlank() && path.contains('.')) "*.$ext filter=lfs diff=lfs merge=lfs -text" else "/$path filter=lfs diff=lfs merge=lfs -text"
+        val fileName = path.substringAfterLast('/')
+        val ext = fileName.substringAfterLast('.', "")
+        val attrLine = if (ext.isNotBlank() && fileName.contains('.')) "*.$ext filter=lfs diff=lfs merge=lfs -text" else "/$path filter=lfs diff=lfs merge=lfs -text"
         val attrsExists = runCatching { fileItem(o, r, ".gitattributes", branch) }.isSuccess
         val attrsOld = if (attrsExists) runCatching { fileContent(o, r, ".gitattributes", branch) }.getOrNull() else ""
         if (attrsOld != null && !attrsOld.lineSequence().any { it.trim() == attrLine }) {
@@ -1504,7 +1520,7 @@ object Api {
                   number title body createdAt updatedAt url answerChosenAt
                   author{login avatarUrl url}
                   category{name emoji}
-                  comments(first:40){totalCount nodes{id body createdAt isAnswer author{login avatarUrl}}}
+                  comments(first:40){totalCount pageInfo{hasNextPage endCursor} nodes{id body createdAt isAnswer author{login avatarUrl}}}
                 }
               }
             }
@@ -1513,8 +1529,41 @@ object Api {
             addProperty("owner", o); addProperty("name", r); addProperty("number", number)
         }
         val data = graphql(q, vars)
-        val node = data.getAsJsonObject("repository")?.getAsJsonObject("discussion") ?: return null
-        return gson.fromJson(node, Discussion::class.java)
+        val node = data.get("repository").objOrNull()?.get("discussion").objOrNull() ?: return null
+        val discussion = gson.fromJson(node, Discussion::class.java)
+        val pi = node.getAsJsonObject("comments")?.getAsJsonObject("pageInfo")
+        val hasNext = pi?.get("hasNextPage")?.asBoolean ?: false
+        val endCursor = pi?.get("endCursor")?.asString
+        return discussion.copy(comments = discussion.comments?.copy(hasNext = hasNext, endCursor = endCursor))
+    }
+
+    /** 讨论回复分页：after 为上一页 endCursor；返回本页节点、是否还有下一页、下一页游标。 */
+    suspend fun discussionComments(o: String, r: String, number: Int, after: String? = null): Triple<List<DiscussionComment>, Boolean, String?> {
+        val q = """
+            query(${'$'}owner:String!,${'$'}name:String!,${'$'}number:Int!,${'$'}after:String){
+              repository(owner:${'$'}owner,name:${'$'}name){
+                discussion(number:${'$'}number){
+                  comments(first:40,after:${'$'}after){
+                    totalCount
+                    pageInfo{hasNextPage endCursor}
+                    nodes{id body createdAt isAnswer author{login avatarUrl}}
+                  }
+                }
+              }
+            }
+        """.trimIndent()
+        val vars = JsonObject().apply {
+            addProperty("owner", o); addProperty("name", r); addProperty("number", number)
+            if (after != null) addProperty("after", after)
+        }
+        val data = graphql(q, vars)
+        val c = data.get("repository").objOrNull()?.get("discussion").objOrNull()?.get("comments").objOrNull()
+            ?: return Triple(emptyList<DiscussionComment>(), false, null)
+        val nodes = c.getAsJsonArray("nodes") ?: return Triple(emptyList<DiscussionComment>(), false, null)
+        val pageInfo = c.getAsJsonObject("pageInfo")
+        val hasNext = pageInfo?.get("hasNextPage")?.asBoolean ?: false
+        val endCursor = pageInfo?.get("endCursor")?.asString
+        return Triple(arr<DiscussionComment>(nodes), hasNext, endCursor)
     }
 
     suspend fun addDiscussionComment(o: String, r: String, number: Int, body: String) {

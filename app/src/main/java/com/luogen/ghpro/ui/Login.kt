@@ -271,6 +271,7 @@ fun LoginScreen(onLoggedIn: (User) -> Unit, onLanguageChange: (String) -> Unit) 
                             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
                             .clickable {
                                 Cfg.switchAccount(acc.login)
+                                UiCache.invalidateAccountScoped()
                                 onLoggedIn(User(login = acc.login, name = acc.name, avatar_url = acc.avatar))
                             }
                             .padding(horizontal = 14.dp, vertical = 12.dp),

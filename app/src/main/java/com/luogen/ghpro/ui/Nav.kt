@@ -54,14 +54,14 @@ fun NavRoot(onThemeChange: () -> Unit, onLanguageChange: (String) -> Unit) {
             val o = e.arguments?.getString("owner") ?: ""
             val r = e.arguments?.getString("repo") ?: ""
             val id = e.arguments?.getString("id")?.toLongOrNull() ?: 0L
-            if (id > 0) UiCache.pendingRelease = id
+            if (id > 0) UiCache.pendingRelease["$o/$r"] = id
             UiCache.repoTab["$o/$r"] = 5
             RepoScreen(nav, o, r)
         }
         composable("releaseTag/{owner}/{repo}/{tag}") { e ->
             val o = e.arguments?.getString("owner") ?: ""
             val r = e.arguments?.getString("repo") ?: ""
-            UiCache.pendingReleaseTag = e.arguments?.getString("tag")
+            e.arguments?.getString("tag")?.let { UiCache.pendingReleaseTag["$o/$r"] = it }
             UiCache.repoTab["$o/$r"] = 5
             RepoScreen(nav, o, r)
         }

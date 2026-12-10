@@ -51,6 +51,7 @@ private data class MoreFeature(
 @Composable
 fun UserMoreScreen(nav: NavController) {
     val ctx = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var creatingGist by remember { mutableStateOf(false) }
     var gistVersion by remember { mutableStateOf(0) }
     val features = listOf(
@@ -69,7 +70,7 @@ fun UserMoreScreen(nav: NavController) {
         }, scope = Res.t(R.string.csv_80829c35b1),
             emptyText = Res.t(R.string.csv_d2b8c2c458),
             errorHint = Res.t(R.string.csv_c6202c0e40)),
-        MoreFeature("Marketplace / Apps", Res.t(R.string.csv_5e16b66d12), Icons.Filled.Extension, {
+        MoreFeature(Res.t(R.string.more_marketplace), Res.t(R.string.csv_5e16b66d12), Icons.Filled.Extension, {
             val purchases = runCatching { Api.raw("/user/marketplace_purchases", query = mapOf("per_page" to "30")) }.getOrElse { "[]" }
             JsonObject().apply {
                 add("marketplace_purchases", JsonParser.parseString(purchases))
@@ -150,7 +151,7 @@ fun UserMoreScreen(nav: NavController) {
             },
             confirmButton = { TextButton(enabled = !busy && filename.isNotBlank(), onClick = {
                 busy = true
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                coroutineScope.launch {
                     try {
                         val files = JsonObject().apply {
                             add(filename, JsonObject().apply { addProperty("content", body) })
@@ -177,6 +178,7 @@ fun UserMoreScreen(nav: NavController) {
 @Composable
 fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
     val ctx = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var branch by remember { mutableStateOf("main") }
     var dataVersion by remember { mutableStateOf(0) }
     var showLabel by remember { mutableStateOf(false) }
@@ -233,10 +235,12 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
             emptyText = Res.t(R.string.csv_e125a457c7),
             errorHint = Res.t(R.string.csv_eeaa85566b)),
         MoreFeature(Res.t(R.string.csv_8f478b1aaa), Res.t(R.string.csv_6a27cc6a6f), Icons.Filled.Security, {
-            val protection = runCatching { Api.raw("$base/branches/${Api.enc(branch)}/protection") }.getOrElse { "{\"error\":\"${it.message}\"}" }
+            val protection = runCatching { Api.raw("$base/branches/${Api.enc(branch)}/protection") }.getOrElse {
+                JsonObject().apply { addProperty("error", it.message ?: "读取失败") }.toString()
+            }
             val rulesets = runCatching { Api.raw("$base/rulesets", query = mapOf("per_page" to "20")) }.getOrElse { "[]" }
             JsonObject().apply {
-                add("branch", JsonParser.parseString("{\"name\":\"$branch\"}"))
+                add("branch", JsonObject().apply { addProperty("name", branch) })
                 add("protection", JsonParser.parseString(protection))
                 add("rulesets", JsonParser.parseString(rulesets))
             }.toString()
@@ -344,7 +348,7 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
             },
             confirmButton = { TextButton(enabled = !busy && lname.isNotBlank(), onClick = {
                 busy = true
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                coroutineScope.launch {
                     try {
                         Api.createLabel(owner, repo, lname.trim(), lcolor.trim(), ldesc.trim())
                         showLabel = false; dataVersion++
@@ -372,7 +376,7 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
             },
             confirmButton = { TextButton(enabled = !busy && mtitle.isNotBlank(), onClick = {
                 busy = true
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                coroutineScope.launch {
                     try {
                         Api.createMilestone(owner, repo, mtitle.trim(), mdesc.trim())
                         showMilestone = false; dataVersion++
@@ -459,6 +463,7 @@ private suspend fun reactions(owner: String, repo: String): String {
 @Composable
 private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
     val ctx = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf<String?>(null) }
@@ -498,7 +503,7 @@ private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
                             Text(Res.t(R.string.dyn_1af85e5459, error), fontSize = 11.sp, color = GH.red)
                             Text(f.errorHint ?: Res.t(R.string.csv_e85e2c6219),
                                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton({ kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { load() } }) {
+                            TextButton({ coroutineScope.launch { load() } }) {
                                 Text(Res.t(R.string.csv_132c5cdcce), fontSize = 11.sp)
                             }
                         }
@@ -508,7 +513,7 @@ private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
                         Spacer(Modifier.height(6.dp))
                         OutlinedButton(enabled = !actionBusy, onClick = {
                             actionBusy = true
-                            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                            coroutineScope.launch {
                                 try {
                                     val msg = f.action.invoke() ?: Res.t(R.string.csv_f86c0ce250)
                                     Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()

@@ -184,6 +184,10 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
     var comments by remember { mutableStateOf<List<Comment>>(emptyList()) }
     var reviews by remember { mutableStateOf<List<JsonObject>>(emptyList()) }
     var reviewerDialog by remember { mutableStateOf(false) }
+    var reviewDialog by remember { mutableStateOf(false) }
+    var reviewEvent by remember { mutableStateOf("APPROVE") }
+    var reviewBody by remember { mutableStateOf("") }
+    var confirmMerge by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var text by remember { mutableStateOf("") }
@@ -263,14 +267,10 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                                     FilterChip(selected = mergeMethod == k, onClick = { mergeMethod = k },
                                         label = { Text(v, fontSize = 10.sp) })
                                 }
-                                if (canPush) Button(enabled = !busy, onClick = {
-                                    scope.launch {
-                                        busy = true
-                                        try { Api.mergePr(owner, name, number, null, mergeMethod); snackbar.showSnackbar(Res.t(R.string.csv_1b613d3159)); load() }
-                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_9801645a51, e.message)) }
-                                        busy = false
-                                    }
-                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Icon(Icons.Filled.CallMerge, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_bd81577a6f), fontSize = 12.sp) }
+                                val mergeable = pr!!.mergeable != false
+                                if (canPush) Button(enabled = !busy && mergeable, onClick = { confirmMerge = true },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Icon(Icons.Filled.CallMerge, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_bd81577a6f), fontSize = 12.sp) }
+                                if (!mergeable) Text(Res.t(R.string.pr_conflict), fontSize = 10.sp, color = GH.red)
                                 if (canClosePr) OutlinedButton(enabled = !busy, onClick = {
                                     scope.launch {
                                         busy = true
@@ -279,12 +279,8 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                                         busy = false
                                     }
                                 }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_b15d91274e), fontSize = 12.sp) }
-                                OutlinedButton(onClick = {
-                                    scope.launch {
-                                        try { Api.prReview(owner, name, number, "APPROVE", "LGTM"); snackbar.showSnackbar(Res.t(R.string.csv_337737f5ae)) }
-                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
-                                    }
-                                }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_7a712b9a45), fontSize = 12.sp) }
+                                OutlinedButton(onClick = { reviewBody = ""; reviewEvent = "APPROVE"; reviewDialog = true },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_7a712b9a45), fontSize = 12.sp) }
                                 OutlinedButton(onClick = { reviewerDialog = true },
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_2d1d2eced9), fontSize = 12.sp) }
                             } else {
@@ -395,6 +391,73 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                 }) { Text(if (busy) Res.t(R.string.csv_0881570719) else Res.t(R.string.csv_4f02d2efe0)) }
             },
             dismissButton = { TextButton({ if (!busy) reviewerDialog = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
+    }
+
+    if (confirmMerge) {
+        AlertDialog(
+            onDismissRequest = { if (!busy) confirmMerge = false },
+            title = { Text(Res.t(R.string.pr_merge_title), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.pr_merge_body), fontSize = 13.sp) },
+            confirmButton = {
+                TextButton(enabled = !busy, onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            Api.mergePr(owner, name, number, null, mergeMethod)
+                            confirmMerge = false
+                            snackbar.showSnackbar(Res.t(R.string.csv_1b613d3159))
+                            load()
+                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_9801645a51, e.message)) }
+                        busy = false
+                    }
+                }) { Text(Res.t(R.string.action_confirm)) }
+            },
+            dismissButton = { TextButton({ if (!busy) confirmMerge = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
+    }
+
+    if (reviewDialog) {
+        var rBusy by remember { mutableStateOf(false) }
+        val reviewEvents = listOf(
+            "APPROVE" to Res.t(R.string.csv_7a712b9a45),
+            "REQUEST_CHANGES" to Res.t(R.string.pr_review_changes),
+            "COMMENT" to Res.t(R.string.pr_review_comment)
+        )
+        AlertDialog(
+            onDismissRequest = { if (!rBusy) reviewDialog = false },
+            title = { Text(Res.t(R.string.pr_review_title), fontSize = 15.sp) },
+            text = {
+                Column {
+                    reviewEvents.forEach { (evt, label) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = reviewEvent == evt, onClick = { reviewEvent = evt })
+                            Text(label, fontSize = 13.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        reviewBody, { reviewBody = it },
+                        label = { Text(Res.t(R.string.pr_review_body)) },
+                        minLines = 2, modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !rBusy, onClick = {
+                    rBusy = true
+                    scope.launch {
+                        try {
+                            Api.prReview(owner, name, number, reviewEvent, reviewBody.ifBlank { null })
+                            reviewDialog = false
+                            snackbar.showSnackbar(Res.t(R.string.csv_337737f5ae))
+                            load()
+                        } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
+                        rBusy = false
+                    }
+                }) { Text(Res.t(R.string.action_confirm)) }
+            },
+            dismissButton = { TextButton({ if (!rBusy) reviewDialog = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
     }
 }

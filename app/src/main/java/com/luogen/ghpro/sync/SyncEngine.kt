@@ -1,7 +1,6 @@
 package com.luogen.ghpro.sync
 
 import android.content.Context
-import android.content.Intent
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
@@ -13,6 +12,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.luogen.ghpro.R
 import com.luogen.ghpro.data.Api
+import com.luogen.ghpro.data.ApiException
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.GhEvent
@@ -36,6 +36,12 @@ object SyncEngine {
     data class Change(val title: String, val body: String, val kind: String, val route: String? = null)
 
     private fun repoRoute(full: String): String = "repo/${full.trim('/')}"
+
+    /** 仓库被删/转私：优先按 HTTP 状态码判定；message 仅作非 ApiException 的兜底。 */
+    private fun isNotFound(e: Throwable): Boolean {
+        (e as? ApiException)?.let { return it.code == 404 }
+        return e.message?.contains("404") == true || e.message?.contains("Not Found", true) == true
+    }
 
     private suspend fun commitRoute(full: String, branch: String?): String {
         val parts = full.split("/")
@@ -237,7 +243,7 @@ object SyncEngine {
                                 if (notify) Notifier.generic(ctx, Res.t(R.string.csv_a56799449f), body, repoRoute(fresh?.full_name ?: gone))
                                 changes.add(Change(Res.t(R.string.csv_a56799449f), body, "repo_rename", repoRoute(fresh?.full_name ?: gone)))
                             }
-                        } else if (e != null && (e.message?.contains("404") == true || e.message?.contains("Not Found", true) == true)) {
+                        } else if (e != null && isNotFound(e)) {
                             val body = Res.t(R.string.repo_gone_body, gone)
                             if (notify && !Cfg.isRepoMuted(gone)) Notifier.generic(ctx, Res.t(R.string.csv_8e2c95a28e), body)
                             if (!Cfg.isRepoMuted(gone)) changes.add(Change(Res.t(R.string.csv_8e2c95a28e), body, "repo_gone"))
@@ -462,10 +468,10 @@ object SyncEngine {
                     val actor = e.actor?.login?.takeIf { it.isNotBlank() } ?: return
                     if (actor.equals(Cfg.login, true)) return
                     val repo = e.repo?.full_name.orEmpty()
-                    var title = ""
-                    var body = ""
-                    var route: String? = null
-                    var kind = ""
+                    var title: String
+                    var body: String
+                    var route: String?
+                    var kind: String
                     when (e.type) {
                         "ForkEvent" -> {
                             if (repo.isBlank()) return
@@ -587,15 +593,5 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
         } catch (e: Exception) {
             Result.retry()
         }
-    }
-}
-
-class ActionDoneReceiver : android.content.BroadcastReceiver() {
-    override fun onReceive(context: Context?, intent: Intent?) {
-        val i = Intent(context, com.luogen.ghpro.MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-            putExtra("open_repo", intent?.getStringExtra("repo"))
-        }
-        context?.startActivity(i)
     }
 }
