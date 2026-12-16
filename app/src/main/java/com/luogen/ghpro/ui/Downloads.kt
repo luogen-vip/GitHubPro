@@ -135,7 +135,7 @@ fun DownloadsScreen(nav: NavController) {
                         Text(Res.t(R.string.dyn_7b69939d28, list.size), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton({ list = Downloader.history(ctx); Toast.makeText(ctx, Res.t(R.string.csv_9b1c547b34), Toast.LENGTH_SHORT).show() }) { Icon(Icons.Filled.Refresh, Res.t(R.string.csv_694fc5efa9)) }
                 },

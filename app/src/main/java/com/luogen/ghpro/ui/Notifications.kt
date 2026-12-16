@@ -382,7 +382,7 @@ fun NotificationsScreen(nav: NavController) {
                 navigationIcon = {
                     IconButton({
                         if (selecting) exitSelecting()
-                        else { savePos(); nav.popBackStack() }
+                        else { savePos(); nav.popBackStackSafe() }
                     }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) }
                 },
                 actions = {

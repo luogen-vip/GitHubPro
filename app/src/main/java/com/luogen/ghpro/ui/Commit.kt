@@ -74,7 +74,7 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
                         }
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton({ copy(sha, Res.t(R.string.csv_f19234f10b)) }) { Icon(Icons.Filled.ContentCopy, Res.t(R.string.csv_ac51a4154c)) }
                     IconButton({ openUrl(ctx, c?.html_url) }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_7caef7e098)) }

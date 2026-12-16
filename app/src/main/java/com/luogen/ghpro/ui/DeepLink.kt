@@ -108,12 +108,18 @@ object DeepLinkResolver {
             "tree", "blob" -> {
                 if (segs.size >= 4) {
                     val branch = enc(segs[3])
-                    val filePath = enc(segs.drop(4).joinToString("/"))
+                    val rawPath = segs.drop(4).joinToString("/")
+                    // 路径段里出现完整外链（://）说明这是站点链接被误当成仓库文件，
+                    // 不进文件预览，交给内置 WebView / 浏览器打开，避免打开 404 错误页。
+                    if (rawPath.contains("://")) return DeepLinkOutcome.Unsupported(null)
+                    val filePath = enc(rawPath)
                     DeepLinkOutcome.Route("file?owner=$owner&repo=$repo&branch=$branch&path=$filePath")
                 } else repoRoute(TAB_CODE)
             }
             "archive" -> resolveDownload(raw, segs)
-            else -> repoRoute()
+            // 站点级页面（settings/login/marketplace/sponsors 等）或无法识别的路径，
+            // 不在 App 内强转仓库路由；交给内置 WebView / 外部浏览器直接打开，避免开错页面。
+            else -> DeepLinkOutcome.Unsupported(null)
         }
     }
 

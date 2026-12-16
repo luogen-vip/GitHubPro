@@ -2,6 +2,9 @@ package com.luogen.ghpro
 
 import android.app.Application
 import android.content.Context
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.decode.SvgDecoder
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Favorites
@@ -20,7 +23,14 @@ object AppCtx {
     fun get(): Context = app
 }
 
-class App : Application() {
+class App : Application(), ImageLoaderFactory {
+    /** 全局图片加载器：显式注册 SVG 解码器，确保 shields.io 这类徽章 SVG 能被 Coil 解码。 */
+    override fun newImageLoader(): ImageLoader =
+        ImageLoader.Builder(this)
+            .components { add(SvgDecoder.Factory()) }
+            .crossfade(false)
+            .build()
+
     override fun onCreate() {
         super.onCreate()
         AppCtx.app = this

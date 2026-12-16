@@ -226,7 +226,7 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
         topBar = {
             TopAppBar(
                 title = { Text(Res.t(R.string.dyn_5f386382a1, number), fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }

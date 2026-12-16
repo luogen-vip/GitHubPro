@@ -4,12 +4,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.activity.compose.BackHandler
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.luogen.ghpro.data.Cfg
+
+object NavBackGuard {
+    var lastPopAt = 0L
+}
+
+/**
+ * 安全返回：栈底不再继续弹；400ms 内连点只生效一次。
+ * 快速双击返回箭头时，第二次点击若基于旧栈状态再弹一次，会把首页（栈底）也弹掉，
+ * NavHost 空栈后整页白屏；这里用 canGoBack 判断 + 防抖杜绝空栈。
+ */
+fun NavController.popBackStackSafe() {
+    val now = System.currentTimeMillis()
+    if (now - NavBackGuard.lastPopAt < 400) return
+    if (previousBackStackEntry != null) {
+        NavBackGuard.lastPopAt = now
+        popBackStack()
+    }
+}
 
 // Navigation 可能已经解码一次；文件名里的 + 会被 URLDecoder 当空格，
 // 含 % 的名字则会直接抛异常。这里先保护 +，失败就保留原值，避免“文件不存在”。
@@ -20,6 +40,8 @@ private fun navArgDecode(raw: String): String = try {
 @Composable
 fun NavRoot(onThemeChange: () -> Unit, onLanguageChange: (String) -> Unit) {
     val nav = rememberNavController()
+    // 系统返回键兜底：栈内可返回才拦截并安全弹栈；栈底交系统，直接退出 App，不留空栈。
+    BackHandler(enabled = nav.previousBackStackEntry != null) { nav.popBackStackSafe() }
     val pendingRoute by DeepLinkBus.target.collectAsState()
     val pendingTab by DeepLinkBus.targetTab.collectAsState()
     LaunchedEffect(pendingRoute) {

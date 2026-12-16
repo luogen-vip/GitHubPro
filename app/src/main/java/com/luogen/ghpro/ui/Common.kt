@@ -37,6 +37,7 @@ import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Label
 import com.luogen.ghpro.data.UserStatus
 import com.luogen.ghpro.download.DownloadState
+import com.luogen.ghpro.download.Downloader
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
@@ -590,20 +591,64 @@ object Res {
     }
 }
 
+/**
+ * 规范化待打开链接；非法 / 锚点片段 / 误把文字当成 URL 的情况返回 null，
+ * 不再补出 `https://#-文字` 这种打不开的错链。
+ */
+fun normalizeUrl(url: String?): String? {
+    if (url.isNullOrBlank()) return null
+    val u = url.trim().trimEnd('(', ')', ',', ';', ':', ']', '`')
+    if (u.isBlank()) return null
+    // 页内锚点 / 纯片段：App 内无法定位，忽略而不是拼成错链。
+    if (u.startsWith("#")) return null
+    if (u.startsWith("http://") || u.startsWith("https://") || u.startsWith("mailto:") ||
+        u.startsWith("tel:") || u.startsWith("sms:") || u.startsWith("data:")) return u
+    // 裸主机名：去掉 www. 后，主机段不能含中文、空格或非法字符，且需含点号。
+    val host = u.removePrefix("www.")
+    if (host.isBlank() || host.any { it.isWhitespace() || it.code in 0x4E00..0x9FFF } || !host.contains('.')) return null
+    return "https://$u"
+}
+
 fun openUrl(context: android.content.Context, url: String?) {
-    if (url.isNullOrBlank()) return
-    val raw = url.trim().trimEnd('(', ')', ',', ';', ':', ']')
-    if (raw.isBlank()) return
-    // 裸链接（www.example.com 或 github.com/x/y）补上 scheme，否则系统无法识别。
-    val full = when {
-        raw.startsWith("http://") || raw.startsWith("https://") -> raw
-        raw.startsWith("mailto:") -> raw
-        else -> "https://$raw"
+    val full = normalizeUrl(url) ?: return
+    // 站内 GitHub 链接（仓库/文件/议题/发行版等）优先走 App 内路由；附件直链入下载队列。
+    when (val out = DeepLinkResolver.resolve(full)) {
+        is DeepLinkOutcome.Route -> { DeepLinkBus.open(out.route, out.repoTab); return }
+        is DeepLinkOutcome.Download -> {
+            Downloader.startDownload(
+                context, out.url, out.name, Cfg.token, useMirror = true,
+                source = Res.t(R.string.deep_link_source)
+            )
+            DeepLinkBus.open("downloads")
+            android.widget.Toast.makeText(context, Res.t(R.string.download_started, out.name), android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        is DeepLinkOutcome.Unsupported -> { /* 其余链接交给内置 WebView / 外部浏览器 */ }
     }
     return try {
+        // 优先用内置 WebView 打开；内置页内可复制/分享/换 UA/返回。
+        com.luogen.ghpro.WebViewActivity.open(context, full)
+    } catch (e: Exception) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(full))
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        } catch (ex: Exception) {
+            try { android.widget.Toast.makeText(context, Res.t(R.string.err_no_app_for_link), android.widget.Toast.LENGTH_SHORT).show() } catch (_: Exception) { }
+        }
+    }
+}
+
+/**
+ * 交系统浏览器打开（不进 App 内路由、也不进内置 WebView）。
+ * 用于菜单里“在浏览器中打开”：弹出系统选择器，由用户默认浏览器接管。
+ */
+fun openExternalBrowser(context: android.content.Context, url: String?) {
+    val full = normalizeUrl(url) ?: return
+    try {
         val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(full))
         if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+        context.startActivity(Intent.createChooser(intent, Res.t(R.string.wv_open_external)))
     } catch (e: Exception) {
         try { android.widget.Toast.makeText(context, Res.t(R.string.err_no_app_for_link), android.widget.Toast.LENGTH_SHORT).show() } catch (_: Exception) { }
     }

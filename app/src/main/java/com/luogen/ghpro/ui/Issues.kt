@@ -419,7 +419,7 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     val issueNow = issue
                     if (issueNow != null) {
@@ -657,7 +657,7 @@ fun NewIssueScreen(nav: NavController, owner: String, name: String) {
         topBar = {
             TopAppBar(
                 title = { Text(Res.t(R.string.csv_779c5147fa), fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     TextButton(enabled = title.isNotBlank() && !busy, onClick = {
                         scope.launch {
@@ -681,7 +681,7 @@ fun NewIssueScreen(nav: NavController, owner: String, name: String) {
                                 }
                                 Bus.issueLocalChanged()
                                 Bus.issuesChanged()
-                                nav.popBackStack()
+                                nav.popBackStackSafe()
                                 nav.navigate("issue/$owner/$name/${created.number}")
                             } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_d832132e6d, e.message)) }
                             busy = false

@@ -518,11 +518,37 @@ private fun safePreview(text: String, limit: Int): String {
     return text.substring(0, end)
 }
 
+/** 误塞进文件路由的外部链接：协议冒号可能在解码后丢失（https:// 变成 https/），按 http/https 前缀识别。 */
+private fun looksLikeExternalFilePath(p: String): Boolean {
+    val x = p.trim()
+    if (x.startsWith("http://") || x.startsWith("https://")) return true
+    val first = x.substringBefore('/').lowercase()
+    return first == "http" || first == "https"
+}
+
+/** 把解码后丢了协议冒号的路径还原成完整外链，交给 WebView。 */
+private fun normalizeExternalPath(p: String): String {
+    val x = p.trim()
+    if (x.startsWith("http://") || x.startsWith("https://")) return x
+    if (x.startsWith("https/")) return "https://" + x.removePrefix("https/")
+    if (x.startsWith("http/")) return "http://" + x.removePrefix("http/")
+    return x
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileScreen(nav: NavController, owner: String, name: String, branch: String, path: String, isNew: Boolean) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    // 兜底：外部站点链接被误当成文件路径时，不渲染 404 错误页，
+    // 直接交内置 WebView 打开并返回上一页，避免“文件不存在”错配。
+    // 路由解码后协议冒号可能丢失（https:// 变成 https/），所以同时按 http/https 前缀识别。
+    LaunchedEffect(path) {
+        if (looksLikeExternalFilePath(path)) {
+            openUrl(ctx, normalizeExternalPath(path))
+            runCatching { nav.popBackStackSafe() }
+        }
+    }
     val fileKey = "$owner/$name|$branch|$path"
     var content by remember { mutableStateOf(UiCache.fileContent[fileKey] ?: "") }
     var original by remember { mutableStateOf(UiCache.fileContent[fileKey] ?: "") }
@@ -732,7 +758,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                         Text("$owner/$name · $branch", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     if (isFile && !loading) {
                         if (editing) {
@@ -946,7 +972,7 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                                 UiCache.codeListing[k] = d.copy(items = d.items.filter { it.path != path })
                             }
                             Toast.makeText(ctx, Res.t(R.string.dyn_fa56af5604, path), Toast.LENGTH_LONG).show()
-                            nav.popBackStack()
+                            nav.popBackStackSafe()
                         } catch (e: Exception) {
                             Toast.makeText(ctx, Res.t(R.string.dyn_7fca1a25ff, e.message), Toast.LENGTH_LONG).show()
                         } finally {

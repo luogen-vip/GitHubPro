@@ -97,7 +97,7 @@ fun UserMoreScreen(nav: NavController) {
             TopAppBar(
                 title = { Column { Text(Res.t(R.string.csv_1da479ee3f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(Res.t(R.string.csv_bddfce47b8), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton({ creatingGist = true }) { Icon(Icons.Filled.Add, Res.t(R.string.csv_5092c7200a)) }
                 },
@@ -304,7 +304,7 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
             TopAppBar(
                 title = { Column { Text(Res.t(R.string.dyn_ee919c5026, owner, repo), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(Res.t(R.string.csv_7065eaf9d3), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = { IconButton({ openUrl(ctx, "https://github.com/$owner/$repo") }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_912302cb02)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
@@ -525,7 +525,7 @@ private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
                         }) { Text(if (actionBusy) Res.t(R.string.csv_cf978c0252) else f.actionLabel, fontSize = 11.sp) }
                     }
                     if (f.link != null) {
-                        TextButton({ openUrl(ctx, f.link) }) {
+                        TextButton({ openExternalBrowser(ctx, f.link) }) {
                             Icon(Icons.Filled.OpenInNew, null, Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)); Text(Res.t(R.string.csv_4758605fb3), fontSize = 11.sp)
                         }
                     }

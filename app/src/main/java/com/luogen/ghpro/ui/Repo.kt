@@ -217,7 +217,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                         Text(owner, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton(onClick = { nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton(onClick = {
                         if (favSaved) {
@@ -350,7 +350,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                 showMenu = false; nav.navigate("subs")
                             })
                             DropdownMenuItem(text = { Text(Res.t(R.string.csv_4758605fb3)) }, leadingIcon = { Icon(Icons.Filled.OpenInNew, null) }, onClick = {
-                                showMenu = false; openUrl(ctx, repo?.html_url)
+                                showMenu = false; openExternalBrowser(ctx, repo?.html_url)
                             })
                             DropdownMenuItem(text = { Text(Res.t(R.string.csv_f9e7e35bef)) }, leadingIcon = { Icon(Icons.Filled.Download, null) }, onClick = {
                                 showMenu = false
@@ -530,7 +530,7 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                                 UiCache.invalidateRepo("$owner/$name")
                                 Bus.poke()
                                 Toast.makeText(ctx, Res.t(R.string.dyn_f6d7b6047e, owner, name), Toast.LENGTH_LONG).show()
-                                nav.popBackStack()
+                                nav.popBackStackSafe()
                             }
                             .onFailure { snackbar.showSnackbar(Res.t(R.string.dyn_c98304dcce, it.message)) }
                     }
@@ -856,7 +856,9 @@ fun OverviewTab(
                 if (readmeShowOriginal || readmeSame || readmeTr == null || readmeTrTarget != readmeTarget || readmeTrSource != readme!!.trim())
                     readme!!.take(100_000)
                 else readmeTr!!.take(100_000),
-                baseSize = 13
+                baseSize = 13,
+                imageBase = "https://raw.githubusercontent.com/$owner/$name/${r.default_branch ?: "main"}/",
+                linkBase = "https://github.com/$owner/$name/blob/${r.default_branch ?: "main"}/"
             )
         }
         Spacer(Modifier.height(30.dp))

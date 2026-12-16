@@ -259,7 +259,7 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
         topBar = {
             TopAppBar(
                 title = { Text(Res.t(R.string.dyn_9a86b27d7e, run?.run_number ?: runId), fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton(enabled = !refreshing, onClick = { scope.launch { load(showToast = true) } }) {
                         if (refreshing) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -330,7 +330,7 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                                 DropdownMenuItem(text = { Text(Res.t(R.string.csv_c9b2b78830), fontSize = 13.sp, color = GH.red) }, onClick = {
                                     more = false
                                     scope.launch {
-                                        try { Api.deleteRun(owner, name, runId); snackbar.showSnackbar(Res.t(R.string.csv_af21d1368e)); nav.popBackStack() }
+                                        try { Api.deleteRun(owner, name, runId); snackbar.showSnackbar(Res.t(R.string.csv_af21d1368e)); nav.popBackStackSafe() }
                                         catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
                                     }
                                 })

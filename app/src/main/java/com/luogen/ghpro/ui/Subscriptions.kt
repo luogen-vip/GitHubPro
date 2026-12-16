@@ -390,7 +390,7 @@ fun SubscriptionsScreen(nav: NavController) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                navigationIcon = { androidx.compose.material3.IconButton({ nav.popBackStack() }) {
+                navigationIcon = { androidx.compose.material3.IconButton({ nav.popBackStackSafe() }) {
                     Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca))
                 } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)

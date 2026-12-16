@@ -76,7 +76,7 @@ fun FavoritesScreen(nav: NavController) {
                     }
                 },
                 navigationIcon = {
-                    IconButton({ if (selected != null) selectedId = null else nav.popBackStack() }) {
+                    IconButton({ if (selected != null) selectedId = null else nav.popBackStackSafe() }) {
                         Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca))
                     }
                 },

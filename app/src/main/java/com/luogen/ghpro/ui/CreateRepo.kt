@@ -66,7 +66,7 @@ fun CreateRepoScreen(nav: NavController) {
         topBar = {
             TopAppBar(
                 title = { Text(Res.t(R.string.csv_f140063f7a), fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     TextButton(enabled = name.isNotBlank() && !nameInvalid && !busy, onClick = {
                         scope.launch {
@@ -80,7 +80,7 @@ fun CreateRepoScreen(nav: NavController) {
                                 UiCache.invalidateHome()
                                 Bus.poke()
                                 android.widget.Toast.makeText(ctx, Res.t(R.string.dyn_71deb2a685, repo.full_name), android.widget.Toast.LENGTH_LONG).show()
-                                nav.popBackStack()
+                                nav.popBackStackSafe()
                                 // topics / 自定义 LICENSE 放到后台补写，不再卡住建库后的等待
                                 val ownerLogin = repo.owner?.login ?: ""
                                 val ts = topics.split(",", "，").map { it.trim() }.filter { it.isNotBlank() }
@@ -343,7 +343,7 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
                     nav.popBackStack("repo/$owner/$name", inclusive = true)
                     nav.navigate("repo/$owner/${saved.name}")
                 } else {
-                    nav.popBackStack()
+                    nav.popBackStackSafe()
                 }
             } catch (e: Exception) {
                 val msg = Res.t(R.string.dyn_a1820dd95c, e.message)
@@ -361,7 +361,7 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
         topBar = {
             TopAppBar(
                 title = { Text(Res.t(R.string.dyn_9f566cdf77, owner, name), fontSize = 14.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     TextButton(enabled = !busy && repo != null && !nameInvalid, onClick = { saveRepo() }) {
                         Text(if (busy) Res.t(R.string.csv_9b5d32d18c) else Res.t(R.string.csv_be5fbbe34c))

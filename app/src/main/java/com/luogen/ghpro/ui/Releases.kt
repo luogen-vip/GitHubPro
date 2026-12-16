@@ -198,7 +198,9 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(Res.t(R.string.dyn_98f5a3e1c5, list.size), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                // GitHub 发行版接口不返回总数；还有下一页时显示 N+，不再一直显示已加载条数。
+                Text(Res.t(R.string.dyn_98f5a3e1c5, if (hasNext) "${list.size}+" else list.size.toString()),
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 TextButton(onClick = { showCreate = true }) {
                     Icon(Icons.Filled.Add, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_90dd876e1b), fontSize = 12.sp)
                 }

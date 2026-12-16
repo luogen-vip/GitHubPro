@@ -89,7 +89,7 @@ fun NewIssuePickScreen(nav: NavController) {
             TopAppBar(
                 title = { Text(stringResource(R.string.shortcut_newissue)) },
                 navigationIcon = {
-                    IconButton(onClick = { nav.popBackStack() }) {
+                    IconButton(onClick = { nav.popBackStackSafe() }) {
                         Icon(Icons.Filled.ArrowBack, stringResource(R.string.back))
                     }
                 }

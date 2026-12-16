@@ -1184,7 +1184,7 @@ object Api {
 
     // ---------------- 发行版 ----------------
     suspend fun releases(o: String, r: String, page: Int = 1): Page<Release> =
-        callList("/repos/$o/$r/releases", mapOf("per_page" to "20", "page" to "$page"))
+        callList("/repos/$o/$r/releases", mapOf("per_page" to "100", "page" to "$page"))
     /** 概览页只要最近一条；直接走 latest，避免下载整页发行版和全部附件。 */
     suspend fun latestRelease(o: String, r: String): Release? =
         runCatching { callObj("/repos/$o/$r/releases/latest", Release::class.java) }.getOrNull()

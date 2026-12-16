@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -173,7 +174,7 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
         topBar = {
             TopAppBar(
                 title = { Text(login, fontSize = 15.sp) },
-                navigationIcon = { IconButton({ nav.popBackStack() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
+                navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
                     IconButton({ showProfileDetail = true }, enabled = u != null) {
                         Icon(Icons.Filled.Info, Res.t(R.string.csv_d96ae29bc4))
@@ -217,8 +218,12 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                             modifier = Modifier.clickable { showProfileDetail = true })
                                         Text("@" + u!!.login, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         u!!.bio?.takeIf { it.isNotBlank() }?.let {
-                                            Text(it, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.clickable { showProfileDetail = true })
+                                            MdInlineText(
+                                                text = it,
+                                                style = TextStyle(fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface),
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
                                         }
                                         val shownStatus = remember(statusVer, isMe, otherStatus) {
                                             if (isMe) myStatusLine() else statusLine(otherStatus)

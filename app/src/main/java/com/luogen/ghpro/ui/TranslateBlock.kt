@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -165,6 +166,7 @@ fun TranslateBlock(
         }, onDismiss = { picker = false })
     }
 
+    SelectionContainer {
     Column(modifier) {
         val detectedNow = if (hasResult) result?.detected?.let { TranslateApi.labelOrNull(it) } else null
         val sourceLabel = when {
@@ -223,7 +225,7 @@ fun TranslateBlock(
             }
             Spacer(Modifier.height(5.dp))
         }
-        Text(
+        MdInlineText(
             // 目标语言跟当前原文一致，或者用户点了显示原文，或者旧译文不属于当前目标语言时，
             // 一律显示最初的原文，绝不拿上一次翻译结果冒充原文。
             text = if (same || showOriginal || !hasResult) original else result!!.text,
@@ -253,6 +255,7 @@ fun TranslateBlock(
             Text(Res.t(R.string.dyn_e9e9580237, error), fontSize = if (compact) 8.sp else 9.sp, color = GH.red,
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
+    }
     }
 }
 

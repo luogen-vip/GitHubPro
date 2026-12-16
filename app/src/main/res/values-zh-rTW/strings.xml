@@ -1346,4 +1346,18 @@
     <string name="detect_latin">拉丁文字</string>
     <string name="detect_multi">多語言（%1$s）</string>
     <string name="detect_en_latin">English（拉丁文字）</string>
+    <string name="wv_refresh">重新整理</string>
+    <string name="wv_copy_link">複製連結</string>
+    <string name="wv_share">分享</string>
+    <string name="wv_more">更多</string>
+    <string name="wv_open_external">其他應用開啟</string>
+    <string name="wv_ua_title">瀏覽器識別碼（UA）</string>
+    <string name="wv_link_copied">連結已複製</string>
+    <string name="wv_ua_default">預設</string>
+    <string name="wv_ua_android">安卓手機</string>
+    <string name="wv_ua_desktop">桌面電腦</string>
+    <string name="wv_ua_ios">iPhone</string>
+    <string name="wv_ua_custom">自訂</string>
+    <string name="wv_search_hint">輸入網址或搜尋關鍵字</string>
+    <string name="wv_open_failed">無法開啟此頁面</string>
 </resources>

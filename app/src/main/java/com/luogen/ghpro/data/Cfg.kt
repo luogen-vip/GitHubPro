@@ -278,6 +278,16 @@ object Cfg {
         get() = sp.getBoolean("code_wrap", true)
         set(v) { sp.edit().putBoolean("code_wrap", v).apply() }
 
+    /** 内置 WebView 浏览器标识：default / android / desktop / ios / custom。 */
+    var uaMode: String
+        get() = sp.getString("ua_mode", "default") ?: "default"
+        set(v) { sp.edit().putString("ua_mode", v).apply() }
+
+    /** 自定义 UA 字符串；仅 uaMode == custom 时生效。 */
+    var customUa: String
+        get() = sp.getString("ua_custom", "") ?: ""
+        set(v) { sp.edit().putString("ua_custom", v).apply() }
+
     /** 我的 GitHub 状态本地缓存：设置后立即显示，重启 App 仍保留，同时服务端是真实生效的。 */
     var statusEmoji: String?
         get() = sp.getString("my_status_emoji", null)
