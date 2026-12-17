@@ -441,21 +441,21 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                 }
                 r.description?.takeIf { it.isNotBlank() }?.let { desc ->
                     Spacer(Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.Top) {
-                        TranslateBlock(
-                            text = desc,
-                            style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant),
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (desc.length > 40) {
-                            Spacer(Modifier.width(4.dp))
-                            Text(Res.t(R.string.csv_42d39e0280), fontSize = 10.sp, color = GH.blue,
-                                modifier = Modifier.clickable { showDesc = true }.padding(2.dp))
-                        }
-                    }
+                    TranslateBlock(
+                        text = desc,
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant),
+                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        trailing = if (desc.length > 24) {
+                            {
+                                Text(Res.t(R.string.csv_42d39e0280), fontSize = 10.sp, color = GH.blue,
+                                    maxLines = 1, softWrap = false,
+                                    modifier = Modifier.clickable { showDesc = true }.padding(2.dp))
+                            }
+                        } else null
+                    )
                 }
                 // 不论切到概览、代码还是议题，这一条都固定显示；各页签头部高度一致，
                 // 切页签时不会因为语言条突然消失而整页往上跳。

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -58,7 +59,8 @@ fun TranslateBlock(
     overflow: TextOverflow = TextOverflow.Clip,
     showControls: Boolean = true,
     compact: Boolean = false,
-    onTranslated: (() -> Unit)? = null
+    onTranslated: (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     val original = remember(text) { text }
@@ -225,14 +227,28 @@ fun TranslateBlock(
             }
             Spacer(Modifier.height(5.dp))
         }
-        MdInlineText(
-            // 目标语言跟当前原文一致，或者用户点了显示原文，或者旧译文不属于当前目标语言时，
-            // 一律显示最初的原文，绝不拿上一次翻译结果冒充原文。
-            text = if (same || showOriginal || !hasResult) original else result!!.text,
-            style = style,
-            maxLines = maxLines,
-            overflow = overflow
-        )
+        if (trailing != null) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                MdInlineText(
+                    // 目标语言跟当前原文一致，或者用户点了显示原文，或者旧译文不属于当前目标语言时，
+                    // 一律显示最初的原文，绝不拿上一次翻译结果冒充原文。
+                    text = if (same || showOriginal || !hasResult) original else result!!.text,
+                    style = style,
+                    maxLines = maxLines,
+                    overflow = overflow,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(4.dp))
+                trailing()
+            }
+        } else {
+            MdInlineText(
+                text = if (same || showOriginal || !hasResult) original else result!!.text,
+                style = style,
+                maxLines = maxLines,
+                overflow = overflow
+            )
+        }
         // 分段翻译时正文会继续变长；明确告诉用户下面还会补，避免滑到底以为已经没内容。
         if (loading && hasResult && !same) {
             LinearProgressIndicator(
