@@ -1,6 +1,7 @@
 package com.luogen.ghpro.ui
 
 import android.content.ClipData
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,7 +14,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lock
@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontFamily
@@ -228,18 +229,20 @@ fun LoginScreen(onLoggedIn: (User) -> Unit, onLanguageChange: (String) -> Unit) 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(58.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Brush.linearGradient(listOf(GH.blue, GH.purple)))
-                        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp)),
+                        .clip(RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Filled.Code, null, Modifier.size(30.dp), tint = Color.White)
+                    Image(
+                        painter = painterResource(R.drawable.ic_fg),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
                     Text("GitHub Pro", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(2.dp))
-                    Text(stringResource(R.string.login_subtitle), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.login_subtitle), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 

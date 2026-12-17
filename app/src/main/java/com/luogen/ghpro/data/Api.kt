@@ -1228,7 +1228,7 @@ object Api {
 
     // ---------------- 通知 ----------------
     suspend fun notifications(all: Boolean = false, page: Int = 1): List<Notification> =
-        callList<Notification>("/notifications", mapOf("all" to "$all", "per_page" to "30", "page" to "$page")).items
+        callList<Notification>("/notifications", mapOf("all" to "$all", "per_page" to "100", "page" to "$page")).items
     suspend fun markThreadRead(threadId: String) { exec("/notifications/threads/$threadId", "PATCH", "{}") }
     suspend fun markAllRead() { exec("/notifications", "PUT", "{}") }
 

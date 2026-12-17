@@ -20,9 +20,11 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Visibility
@@ -348,6 +350,16 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                             })
                             DropdownMenuItem(text = { Text(Res.t(R.string.csv_2d1c66bdf3)) }, leadingIcon = { Icon(Icons.Filled.Bookmark, null) }, onClick = {
                                 showMenu = false; nav.navigate("subs")
+                            })
+                            DropdownMenuItem(text = { Text(Res.t(R.string.wv_copy_link)) }, leadingIcon = { Icon(Icons.Filled.Link, null) }, onClick = {
+                                showMenu = false
+                                val u = repo?.html_url?.takeIf { it.isNotBlank() } ?: githubUrl(key)
+                                copyText(ctx, u, Res.t(R.string.wv_link_copied))
+                            })
+                            DropdownMenuItem(text = { Text(Res.t(R.string.wv_share)) }, leadingIcon = { Icon(Icons.Filled.Share, null) }, onClick = {
+                                showMenu = false
+                                val u = repo?.html_url?.takeIf { it.isNotBlank() } ?: githubUrl(key)
+                                shareUrl(ctx, key, u)
                             })
                             DropdownMenuItem(text = { Text(Res.t(R.string.csv_4758605fb3)) }, leadingIcon = { Icon(Icons.Filled.OpenInNew, null) }, onClick = {
                                 showMenu = false; openExternalBrowser(ctx, repo?.html_url)
@@ -785,7 +797,7 @@ fun OverviewTab(
                     onDone = { },
                     onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
             }) { Text(Res.t(R.string.csv_ea0009993a), fontSize = 12.sp) }
-            OutlinedButton(onClick = { openUrl(ctx, r.html_url) }) { Text(Res.t(R.string.csv_912302cb02), fontSize = 12.sp) }
+            OutlinedButton(onClick = { openExternalBrowser(ctx, r.html_url) }) { Text(Res.t(R.string.csv_912302cb02), fontSize = 12.sp) }
         }
         Spacer(Modifier.height(12.dp))
         Divider1()

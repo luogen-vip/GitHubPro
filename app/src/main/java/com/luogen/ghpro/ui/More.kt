@@ -305,7 +305,7 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
                 title = { Column { Text(Res.t(R.string.dyn_ee919c5026, owner, repo), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(Res.t(R.string.csv_7065eaf9d3), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
                 navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
-                actions = { IconButton({ openUrl(ctx, "https://github.com/$owner/$repo") }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_912302cb02)) } },
+                actions = { IconButton({ openExternalBrowser(ctx, "https://github.com/$owner/$repo") }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_912302cb02)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }

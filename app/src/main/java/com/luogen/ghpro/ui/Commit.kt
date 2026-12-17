@@ -76,8 +76,9 @@ fun CommitDetailScreen(nav: NavController, owner: String, name: String, sha: Str
                 },
                 navigationIcon = { IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) } },
                 actions = {
-                    IconButton({ copy(sha, Res.t(R.string.csv_f19234f10b)) }) { Icon(Icons.Filled.ContentCopy, Res.t(R.string.csv_ac51a4154c)) }
-                    IconButton({ openUrl(ctx, c?.html_url) }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_7caef7e098)) }
+                    val fullLink = c?.html_url?.takeIf { it.isNotBlank() } ?: githubUrl("$owner/$name", "/commit/$sha")
+                    IconButton({ copy(fullLink, Res.t(R.string.wv_link_copied)) }) { Icon(Icons.Filled.ContentCopy, Res.t(R.string.csv_ac51a4154c)) }
+                    IconButton({ openExternalBrowser(ctx, c?.html_url) }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_7caef7e098)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )

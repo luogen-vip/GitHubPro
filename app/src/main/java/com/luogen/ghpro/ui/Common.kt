@@ -654,6 +654,27 @@ fun openExternalBrowser(context: android.content.Context, url: String?) {
     }
 }
 
+/**
+ * 系统分享：弹出可选应用列表，把标题 + 链接作为纯文本发送。
+ */
+fun shareUrl(ctx: android.content.Context, title: String, url: String) {
+    val u = url.trim()
+    if (u.isBlank()) return
+    runCatching {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            val body = if (title.isBlank()) u else "$title\n$u"
+            putExtra(Intent.EXTRA_TEXT, body)
+        }
+        if (ctx !is android.app.Activity) send.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(Intent.createChooser(send, Res.t(R.string.wv_share)))
+    }
+}
+
+/** 由 owner/repo 拼出可直接打开的 GitHub 网页链接；path 如 /issues/12。 */
+fun githubUrl(full: String, path: String = ""): String =
+    "https://github.com/${full.trim('/')}${path}"
+
 /** 把内部异常翻译成人话；被组合取消的请求不当作错误吓用户。 */
 private fun cancelMessage(): String = Res.t(R.string.csv_5dc731b518)
 

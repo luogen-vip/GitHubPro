@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -57,7 +58,7 @@ object Notifier {
         return PendingIntent.getActivity(ctx, requestCode, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    fun actionDone(ctx: Context, title: String, body: String, repo: String?, runUrl: String? = null, route: String? = null) {
+    fun actionDone(ctx: Context, title: String, body: String, repo: String?, runUrl: String? = null, route: String? = null, avatarUrl: String? = null) {
         if (!Cfg.notifyEnabled) return
         val intent = Intent(ctx, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -67,7 +68,7 @@ object Notifier {
         }
         val pi = PendingIntent.getActivity(ctx, (System.currentTimeMillis() % 10000).toInt(), intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val n = NotificationCompat.Builder(ctx, CH_ACTION)
+        val builder = NotificationCompat.Builder(ctx, CH_ACTION)
             .setSmallIcon(R.drawable.ic_small)
             .setContentTitle(title)
             .setContentText(body)
@@ -76,15 +77,16 @@ object Notifier {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pi)
-            .build()
-        safeNotify(ctx, n, (System.currentTimeMillis() % 100000).toInt())
+        AvatarIcon.bitmap(ctx, avatarUrl)?.let { builder.setLargeIcon(it) }
+        safeNotify(ctx, builder.build(), (System.currentTimeMillis() % 100000).toInt())
     }
 
     fun generic(ctx: Context, title: String, body: String,
                 route: String? = null,
-                id: Int = (System.currentTimeMillis() % 100000).toInt()) {
+                id: Int = (System.currentTimeMillis() % 100000).toInt(),
+                avatarUrl: String? = null) {
         if (!Cfg.notifyEnabled) return
-        val n = NotificationCompat.Builder(ctx, CH_NOTIF)
+        val builder = NotificationCompat.Builder(ctx, CH_NOTIF)
             .setSmallIcon(R.drawable.ic_small)
             .setContentTitle(title)
             .setContentText(body)
@@ -92,8 +94,8 @@ object Notifier {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(contentIntent(ctx, route, id))
-            .build()
-        safeNotify(ctx, n, id)
+        AvatarIcon.bitmap(ctx, avatarUrl)?.let { builder.setLargeIcon(it) }
+        safeNotify(ctx, builder.build(), id)
     }
 
     /**
@@ -108,7 +110,8 @@ object Notifier {
         assets: List<Asset>,
         route: String?,
         isAssetUpdate: Boolean = false,
-        addedAssets: List<Asset> = emptyList()
+        addedAssets: List<Asset> = emptyList(),
+        avatarUrl: String? = null
     ) {
         if (!Cfg.notifyEnabled) return
         val version = tag.ifBlank { releaseName?.takeIf { it.isNotBlank() } ?: Res.t(R.string.csv_d89a0b161b) }
@@ -154,6 +157,7 @@ object Notifier {
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pi)
             .addAction(R.drawable.ic_small, Res.t(R.string.csv_d9df588c3a), pi)
+        AvatarIcon.bitmap(ctx, avatarUrl)?.let { builder.setLargeIcon(it) }
 
         val apk = assets.firstOrNull {
             it.name.endsWith(".apk", true) && !it.browser_download_url.isNullOrBlank()

@@ -626,9 +626,11 @@ fun MdInlineText(
     val annotated = remember(text, style, codeBg, codeFg, linkBase) {
         buildInline(text, false, codeBg, codeFg, linkBase)
     }
+    val resolvedStyle = if (style.color == Color.Unspecified)
+        style.copy(color = MaterialTheme.colorScheme.onSurface) else style
     ClickableText(
         text = annotated,
-        style = style,
+        style = resolvedStyle,
         maxLines = maxLines,
         overflow = overflow,
         modifier = modifier,

@@ -339,7 +339,7 @@ fun HomeScreen(nav: NavController) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Surface(color = MaterialTheme.colorScheme.surface) {
+            Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.statusBarsPadding()) {
                 Column {
                     Row(
                         Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 0.dp),

@@ -355,7 +355,12 @@ data class Notification(
     val last_read_at: String? = null,
     val subject: NotificationSubject? = null,
     val repository: Repo? = null,
-    val url: String? = null
+    val url: String? = null,
+    /** 触发本次通知的操作用户（Star / Fork / Watch / Follow 等事件携带；通知端点通常不返回）。 */
+    val actorLogin: String? = null,
+    val actorAvatarUrl: String? = null,
+    /** 被操作仓库（组织）的头像地址；本地动态转换时单独携带，避免 owner 对象丢失导致头像退化。 */
+    val ownerAvatarUrl: String? = null
 )
 
 /** App 内本地动态：工作流、PR、发行版等 GitHub 通知接口不一定推送的变化，也要能在“通知”页看到。 */
@@ -365,7 +370,12 @@ data class LocalNotice(
     val body: String = "",
     val route: String? = null,
     val kind: String = "",
-    val time: Long = 0L
+    val time: Long = 0L,
+    /** 触发事件的操作用户（Star / Fork / Watch / Follow），用于在通知里显示其头像与名字。 */
+    val actorLogin: String? = null,
+    val actorAvatarUrl: String? = null,
+    /** 被操作仓库（组织）的头像地址。 */
+    val ownerAvatarUrl: String? = null
 )
 
 data class GhEvent(

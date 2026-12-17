@@ -1270,6 +1270,14 @@
     <string name="watch_notify_body">%1$s 關注了 %2$s</string>
     <string name="follow_notify_title">有人關注了你</string>
     <string name="follow_notify_body">%1$s 開始關注你</string>
+    <string name="star_event_title">有人給你的倉庫點了 Star</string>
+    <string name="star_event_body">%1$s 給 %2$s 點了 Star</string>
+    <string name="issue_event_title">新議題</string>
+    <string name="issue_event_body">%1$s 在 %2$s 提交了議題：%3$s</string>
+    <string name="pr_event_title">新拉取請求</string>
+    <string name="pr_event_body">%1$s 在 %2$s 提交了拉取請求：%3$s</string>
+    <string name="issue_comment_title">新留言</string>
+    <string name="issue_comment_body">%1$s 在 %2$s 留言：%3$s</string>
     <string name="dl_mobile_resume_body">%1$s 正在用行動資料繼續下載；可在下載管理取消，已下載部分會保留。</string>
     <string name="dl_offline_paused_body">%1$s 已暫停，已下載的部分會保留；連網後會自動繼續。</string>
     <string name="dl_offline_cannot_body">%1$s 暫時不能下載：%2$s

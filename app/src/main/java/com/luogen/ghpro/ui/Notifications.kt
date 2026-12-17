@@ -45,15 +45,17 @@ private fun LocalNotice.asNotification(): Notification {
     val full = if (seg.size >= 3) "${seg[1]}/${seg[2]}" else ""
     val type = when (kind) {
         "run", "run_start" -> "WorkflowRun"
-        "pull", "pull_merge", "pull_state" -> "PullRequest"
+        "pull", "pull_merge", "pull_state", "pr" -> "PullRequest"
+        "issue", "issue_comment" -> "Issue"
         "release", "release_asset" -> "Release"
         "push" -> "Commit"
         else -> "Notification"
     }
     val reason = when (kind) {
         "run", "run_start" -> "ci_activity"
-        "pull" -> "review_requested"
+        "pull", "pr" -> "review_requested"
         "pull_merge", "pull_state" -> "state_change"
+        "issue", "issue_comment" -> "comment"
         "release" -> "release"
         "release_asset" -> "release_asset"
         else -> kind
@@ -64,7 +66,10 @@ private fun LocalNotice.asNotification(): Notification {
         reason = reason,
         updated_at = try { java.time.Instant.ofEpochMilli(time).toString() } catch (e: Exception) { null },
         subject = NotificationSubject(title = title, url = route?.let { "ghpro://route/$it" }, type = type),
-        repository = Repo(name = full.substringAfterLast('/'), full_name = full)
+        repository = Repo(name = full.substringAfterLast('/'), full_name = full),
+        actorLogin = actorLogin,
+        actorAvatarUrl = actorAvatarUrl,
+        ownerAvatarUrl = ownerAvatarUrl
     )
 }
 
@@ -307,6 +312,8 @@ fun NotificationsScreen(nav: NavController) {
             val masked = data.map { if (it.id in read) it.copy(unread = false) else it }
             val locals = localAsNotifications(all)
             list = prune(if (all) locals + masked else locals + masked.filter { it.unread })
+            // 本地动态转换时可能没带仓库头像：按需补拉仓库详情回填头像，最多 10 个仓库，不阻塞首屏。
+            list = fillAvatars(list)
             error = null
             UiCache.notifAll = all
             UiCache.notifSnaps[all] = NotifSnap(list, listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
@@ -440,6 +447,12 @@ fun NotificationsScreen(nav: NavController) {
                                 ).padding(14.dp),
                             verticalAlignment = Alignment.Top
                         ) {
+                            val fullName = n.repository?.full_name ?: ""
+                            val cachedOwner = if (fullName.isNotBlank()) UiCache.repoData[fullName]?.owner?.avatar_url else null
+                            val repoAvatar = n.ownerAvatarUrl ?: n.repository?.owner?.avatar_url ?: cachedOwner
+                            val repoName = n.repository?.full_name ?: n.repository?.name ?: ""
+                            val actorAvatar = n.actorAvatarUrl
+                            val actorName = n.actorLogin
                             if (selecting) {
                                 Checkbox(
                                     checked = n.id in selected,
@@ -447,6 +460,9 @@ fun NotificationsScreen(nav: NavController) {
                                 )
                                 Spacer(Modifier.width(6.dp))
                             }
+                            // 左侧头像：事件类显示操作者（点 Star / 复刻 / 关注的人）；其余回退仓库头像。
+                            Avatar(actorAvatar ?: repoAvatar, size = 40, name = actorName ?: repoName)
+                            Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     TinyTag(
@@ -497,7 +513,12 @@ fun NotificationsScreen(nav: NavController) {
                                     )
                                 }
                             }
+                            // 右侧头像：被操作的仓库（组织）图标；Follow 这类无仓库的通知不显示。
                             if (!selecting) {
+                                if (!repoAvatar.isNullOrBlank()) {
+                                    Avatar(repoAvatar, size = 36, name = repoName)
+                                    Spacer(Modifier.width(6.dp))
+                                }
                                 IconButton({ clearOne(n) }, Modifier.size(32.dp)) {
                                     Icon(Icons.Filled.Delete, Res.t(R.string.csv_059f24d28c), Modifier.size(17.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -552,4 +573,26 @@ private fun notificationTarget(n: Notification): String? {
         return "run/$o/$r/$id"
     }
     return "repo/$repo"
+}
+
+/** 对缺仓库头像的通知，补拉仓库详情回填 owner 头像；结果写入仓库缓存，避免重复请求。 */
+private suspend fun fillAvatars(items: List<Notification>): List<Notification> {
+    val missing = items.filter {
+        it.ownerAvatarUrl.isNullOrBlank() && it.repository?.owner?.avatar_url.isNullOrBlank()
+    }.mapNotNull { it.repository?.full_name }.distinct().take(10)
+    if (missing.isEmpty()) return items
+    val avatars = HashMap<String, String?>()
+    missing.forEach { full ->
+        val p = full.split("/")
+        if (p.size != 2) return@forEach
+        runCatching { Api.repo(p[0], p[1]) }.getOrNull()?.let { repo ->
+            UiCache.repoData[full] = repo
+            avatars[full] = repo.owner?.avatar_url
+        }
+    }
+    return items.map { n ->
+        val full = n.repository?.full_name ?: return@map n
+        val avatar = avatars[full] ?: return@map n
+        n.copy(ownerAvatarUrl = avatar)
+    }
 }

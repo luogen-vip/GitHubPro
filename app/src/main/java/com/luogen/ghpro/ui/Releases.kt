@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -245,6 +246,12 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                 IconButton({ copy(rel.html_url ?: "", Res.t(R.string.csv_3095ed574c)) }) {
                                     Icon(Icons.Filled.ContentCopy, Res.t(R.string.csv_879058ce06), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                                IconButton({
+                                    val u = rel.html_url ?: githubUrl(cacheKey, "/releases/tag/${rel.tag_name}")
+                                    shareUrl(ctx, "${rel.name ?: rel.tag_name} · $cacheKey", u)
+                                }) {
+                                    Icon(Icons.Filled.Share, Res.t(R.string.wv_share), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                                 Icon(if (expanded == rel.id) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
@@ -294,6 +301,12 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                             IconButton({ copy(a.browser_download_url ?: "", Res.t(R.string.csv_c6c1f1ff15)) }) {
                                                 Icon(Icons.Filled.ContentCopy, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
+                                            IconButton({
+                                                val u = a.browser_download_url ?: return@IconButton
+                                                shareUrl(ctx, a.name, u)
+                                            }) {
+                                                Icon(Icons.Filled.Share, Res.t(R.string.wv_share), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
                                             IconButton(onClick = {
                                                 val url = a.browser_download_url ?: return@IconButton
                                                 Toast.makeText(ctx, Res.t(R.string.dyn_99021a48c0, a.name), Toast.LENGTH_SHORT).show()
@@ -323,7 +336,13 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                     OutlinedButton(onClick = { copy(rel.html_url ?: "", Res.t(R.string.csv_3095ed574c)) }) {
                                         Icon(Icons.Filled.ContentCopy, null, Modifier.size(15.dp)); Text(Res.t(R.string.csv_879058ce06), fontSize = 11.sp)
                                     }
-                                    OutlinedButton(onClick = { openUrl(ctx, rel.html_url) }) { Text(Res.t(R.string.csv_912302cb02), fontSize = 11.sp) }
+                                    OutlinedButton(onClick = {
+                                        val u = rel.html_url ?: githubUrl(cacheKey, "/releases/tag/${rel.tag_name}")
+                                        shareUrl(ctx, "${rel.name ?: rel.tag_name} · $cacheKey", u)
+                                    }) {
+                                        Icon(Icons.Filled.Share, null, Modifier.size(15.dp)); Text(Res.t(R.string.wv_share), fontSize = 11.sp)
+                                    }
+                                    OutlinedButton(onClick = { openExternalBrowser(ctx, rel.html_url) }) { Text(Res.t(R.string.csv_912302cb02), fontSize = 11.sp) }
                                     if (repo.permissions?.push == true) {
                                         OutlinedButton(onClick = { editTarget = rel }) { Text(Res.t(R.string.csv_a5354f9c6c), fontSize = 11.sp) }
                                         OutlinedButton(onClick = { delRelease = rel }) { Text(Res.t(R.string.csv_64907b4688), fontSize = 11.sp, color = GH.red) }

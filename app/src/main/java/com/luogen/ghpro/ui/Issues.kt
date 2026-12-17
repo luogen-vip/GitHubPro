@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Comment
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
@@ -506,6 +507,10 @@ fun IssueDetailScreen(nav: NavController, owner: String, name: String, number: I
                                 Text(if (issueNow.locked) Res.t(R.string.csv_e81c64501e) else Res.t(R.string.csv_9f62b763e7), fontSize = 10.sp, maxLines = 1, softWrap = false)
                             }
                         }
+                        IconButton({
+                            val fullLink = issueNow.html_url?.takeIf { it.isNotBlank() } ?: githubUrl("$owner/$name", "/issues/$number")
+                            copyText(ctx, fullLink, Res.t(R.string.wv_link_copied))
+                        }) { Icon(Icons.Filled.ContentCopy, Res.t(R.string.wv_copy_link)) }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)

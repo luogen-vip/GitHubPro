@@ -284,7 +284,7 @@ fun SearchScreen(nav: NavController) {
             if (showTop) SmallFab { scope.launch { listState.animateScrollToItem(0) } }
         },
         topBar = {
-            Column(Modifier.background(MaterialTheme.colorScheme.surface).padding(horizontal = 8.dp, vertical = 6.dp)) {
+            Column(Modifier.background(MaterialTheme.colorScheme.surface).statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton({ nav.popBackStackSafe() }) { Icon(Icons.Filled.ArrowBack, Res.t(R.string.csv_5f411223ca)) }
                     RoundedSearchField(q, { q = it }, Res.t(R.string.csv_977676f238), { q = "" })

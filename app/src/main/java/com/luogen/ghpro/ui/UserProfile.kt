@@ -16,7 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshotFlow
@@ -179,7 +180,14 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                     IconButton({ showProfileDetail = true }, enabled = u != null) {
                         Icon(Icons.Filled.Info, Res.t(R.string.csv_d96ae29bc4))
                     }
-                    IconButton({ openUrl(ctx, u?.html_url) }) { Icon(Icons.Filled.OpenInNew, Res.t(R.string.csv_912302cb02)) }
+                    IconButton({
+                        val url = u?.html_url?.takeIf { it.isNotBlank() } ?: "https://github.com/$login"
+                        copyText(ctx, url, Res.t(R.string.wv_link_copied))
+                    }) { Icon(Icons.Filled.Link, Res.t(R.string.wv_copy_link)) }
+                    IconButton({
+                        val url = u?.html_url?.takeIf { it.isNotBlank() } ?: "https://github.com/$login"
+                        shareUrl(ctx, login, url)
+                    }) { Icon(Icons.Filled.Share, Res.t(R.string.wv_share)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
@@ -304,7 +312,7 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                         maxLines = 1, softWrap = false, modifier = Modifier.clickable { peopleDialog = 1; showPeople = true })
                                     Text(Res.t(R.string.csv_34e9d05799), fontSize = 11.sp, color = GH.blue,
                                         maxLines = 1, softWrap = false,
-                                        modifier = Modifier.clickable { openUrl(ctx, u!!.html_url) })
+                                        modifier = Modifier.clickable { openExternalBrowser(ctx, u!!.html_url) })
                                     Text(Res.t(R.string.csv_d96ae29bc4), fontSize = 11.sp, color = GH.blue,
                                         maxLines = 1, softWrap = false,
                                         modifier = Modifier.clickable { showProfileDetail = true })

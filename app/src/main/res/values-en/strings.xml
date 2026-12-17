@@ -1274,6 +1274,14 @@ Branch %2$s · Duration %3$s</string>
     <string name="watch_notify_body">%1$s watched %2$s</string>
     <string name="follow_notify_title">Someone followed you</string>
     <string name="follow_notify_body">%1$s started following you</string>
+    <string name="star_event_title">Someone starred your repository</string>
+    <string name="star_event_body">%1$s starred %2$s</string>
+    <string name="issue_event_title">New issue</string>
+    <string name="issue_event_body">%1$s opened an issue in %2$s: %3$s</string>
+    <string name="pr_event_title">New pull request</string>
+    <string name="pr_event_body">%1$s opened a pull request in %2$s: %3$s</string>
+    <string name="issue_comment_title">New comment</string>
+    <string name="issue_comment_body">%1$s commented in %2$s: %3$s</string>
     <string name="dl_mobile_resume_body">%1$s continues downloading over mobile data; cancel in Downloads if needed. Downloaded parts are kept.</string>
     <string name="dl_offline_paused_body">%1$s is paused. Downloaded parts are kept and it will continue automatically when you are back online.</string>
     <string name="dl_offline_cannot_body">%1$s cannot download for now: %2$s
