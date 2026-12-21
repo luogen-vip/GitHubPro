@@ -134,7 +134,7 @@ fun SubscriptionsScreen(nav: NavController) {
     )
     val watchVer by Bus.watchPoke.collectAsState()
     val followVer by Bus.followPoke.collectAsState()
-    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 || listState.firstVisibleItemScrollOffset > 600 } }
+    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 40 } }
 
     DisposableEffect(Unit) {
         onDispose {

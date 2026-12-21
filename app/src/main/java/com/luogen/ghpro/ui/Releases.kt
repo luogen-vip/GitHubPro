@@ -45,6 +45,7 @@ import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Repo
 import com.luogen.ghpro.data.Release
 import com.luogen.ghpro.download.Downloader
+import com.luogen.ghpro.util.FileThumb
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -93,6 +94,13 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     val dlVer by Downloader.historyVersion.collectAsState()
     val downloadedNames = remember(dlVer) {
         Downloader.history(ctx).filter { it.repo == cacheKey }.map { it.name }.toSet()
+    }
+    // 已经下到本机的附件才能取到真实图标：安装包直接读归档里的应用图标，
+    // 图片/视频直接读封面。没下载过的附件不联网猜图标，保持原来的类型标签。
+    val localAssets = remember(dlVer) {
+        Downloader.history(ctx).filter { it.repo == cacheKey }
+            .mapNotNull { r -> r.localPath?.let { p -> r.name to File(p) } }
+            .toMap()
     }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var uploadTargetId by rememberSaveable { mutableStateOf(-1L) }
@@ -283,7 +291,12 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                                         // 文件名完整换行显示，不再为了给右侧按钮留位置而省略。
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                                            if (ext != null) {
+                                            val localAsset = localAssets[a.name]
+                                            if (localAsset != null && FileThumb.hasThumb(localAsset.name)) {
+                                                FileThumbIcon(localAsset, 26.dp, 6.dp,
+                                                    Modifier.padding(top = 1.dp))
+                                                Spacer(Modifier.width(6.dp))
+                                            } else if (ext != null) {
                                                 AssetTypeTag(a.name)
                                                 Spacer(Modifier.width(6.dp))
                                             }

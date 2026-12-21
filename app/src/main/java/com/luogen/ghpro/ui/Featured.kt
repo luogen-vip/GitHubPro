@@ -217,7 +217,7 @@ fun FeaturedScreen(nav: NavController) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
-            val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 || listState.firstVisibleItemScrollOffset > 600 } }
+            val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 40 } }
             if (showTop) SmallFab { scope.launch { listState.animateScrollToItem(0) } }
         },
         topBar = {

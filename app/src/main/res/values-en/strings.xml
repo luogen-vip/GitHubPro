@@ -1372,4 +1372,6 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="wv_ua_custom">Custom</string>
     <string name="wv_search_hint">Enter URL or search keywords</string>
     <string name="wv_open_failed">Unable to open this page</string>
+    <string name="dl_search_hint">Search downloads, file name or repo</string>
+    <string name="dl_search_empty">No matching downloads</string>
 </resources>

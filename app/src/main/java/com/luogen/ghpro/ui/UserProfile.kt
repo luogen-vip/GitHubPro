@@ -199,7 +199,7 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                 error != null -> ErrorBox(error) { scope.launch { load() } }
                 u != null -> {
                     val listState = rememberLazyListState(UiCache.userIndex[login] ?: 0)
-                    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 || listState.firstVisibleItemScrollOffset > 600 } }
+                    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 40 } }
                     LaunchedEffect(listState) {
                         snapshotFlow { listState.firstVisibleItemIndex }
                             .distinctUntilChanged()

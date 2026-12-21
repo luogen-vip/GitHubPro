@@ -1368,4 +1368,6 @@
     <string name="wv_ua_custom">自訂</string>
     <string name="wv_search_hint">輸入網址或搜尋關鍵字</string>
     <string name="wv_open_failed">無法開啟此頁面</string>
+    <string name="dl_search_hint">搜尋下載記錄 / 檔名 / 倉庫</string>
+    <string name="dl_search_empty">沒有符合的下載記錄</string>
 </resources>

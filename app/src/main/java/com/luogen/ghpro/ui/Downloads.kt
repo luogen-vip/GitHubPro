@@ -37,6 +37,7 @@ import androidx.navigation.NavController
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.download.DlRecord
 import com.luogen.ghpro.download.Downloader
+import com.luogen.ghpro.util.FileThumb
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.io.File
@@ -62,12 +63,19 @@ fun DownloadsScreen(nav: NavController) {
     val failed = states.values.filter { !it.active && it.status == "失败" }
     val cancelled = states.values.filter { !it.active && it.status == "已取消" }
     var cat by rememberSaveable { mutableStateOf("全部") }
+    var q by rememberSaveable { mutableStateOf("") }
+    // 搜索对“正在下载 / 失败 / 已取消”同样生效：只搜下载好的记录，找不到正在下的那份就没意义。
+    val qq = q.trim()
+    fun matches(name: String): Boolean = qq.isEmpty() || name.contains(qq, true)
+    val activeShown = if (qq.isEmpty()) active else active.filter { matches(it.fileName) }
+    val failedShown = if (qq.isEmpty()) failed else failed.filter { matches(it.fileName) }
+    val cancelledShown = if (qq.isEmpty()) cancelled else cancelled.filter { matches(it.fileName) }
     var list by remember { mutableStateOf<List<DlRecord>>(emptyList()) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState(UiCache.downloadsIndex, UiCache.downloadsOffset)
     var restored by remember { mutableStateOf(false) }
     var pendingScroll by remember { mutableStateOf<String?>(null) }
-    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 || listState.firstVisibleItemScrollOffset > 600 } }
+    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 40 } }
     val snackbar = remember { SnackbarHostState() }
 
     LaunchedEffect(ver) { list = Downloader.history(ctx) }
@@ -82,9 +90,9 @@ fun DownloadsScreen(nav: NavController) {
         }
     }
     // 点“重新下载”后，等真实下载状态出现，再精确滚到那一条的进度条。
-    LaunchedEffect(active.map { it.fileName }, pendingScroll) {
+    LaunchedEffect(activeShown.map { it.fileName }, pendingScroll) {
         val target = pendingScroll ?: return@LaunchedEffect
-        val idx = active.indexOfFirst { it.fileName == target }
+        val idx = activeShown.indexOfFirst { it.fileName == target }
         if (idx >= 0) {
             // 列表第一项就是最新下载的进度（“正在下载 N”已经移到列表外，不占可滚动位置）。
             listState.scrollToItem(idx, 0)
@@ -144,13 +152,30 @@ fun DownloadsScreen(nav: NavController) {
         }
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
+            // 下载记录一多，凭分类翻很难找；这里按文件名 / 仓库 / 发行版 / 来源直接搜。
+            // 复用搜索页那个紧凑搜索条：40dp 高、单行不换行，不再占掉小半屏。
+            Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 2.dp)) {
+                RoundedSearchField(
+                    value = q,
+                    onValueChange = { q = it },
+                    hint = Res.t(R.string.dl_search_hint),
+                    onClear = { q = "" }
+                )
+            }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 CATS.forEach { (key, label) ->
                     FilterChip(selected = cat == key, onClick = { cat = key }, label = { Text(Res.t(label), fontSize = 11.sp) })
                 }
             }
-            val shown = if (cat == "全部") list else list.filter { Downloader.categoryOf(it.name) == cat }
+            val query = q.trim()
+            val catList = if (cat == "全部") list else list.filter { Downloader.categoryOf(it.name) == cat }
+            val shown = if (query.isEmpty()) catList else catList.filter {
+                it.name.contains(query, true) ||
+                    it.repo?.contains(query, true) == true ||
+                    it.release?.contains(query, true) == true ||
+                    it.source.contains(query, true)
+            }
             val mobileFiles = list.filter { it.mobileBytes > 0 }
             val mobileTotal = mobileFiles.sumOf { it.mobileBytes }
             if (mobileTotal > 0) {
@@ -161,13 +186,13 @@ fun DownloadsScreen(nav: NavController) {
             }
             // 这条固定在列表外：列表第一项就是最新下载的进度条，定位后上方没有可滚动的标题，
             // 不会再出现“已经到最顶部了，还能向上滑一小点”的感觉。
-            if (active.isNotEmpty()) {
-                Text(Res.t(R.string.dyn_be5bcb07ca, active.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            if (activeShown.isNotEmpty()) {
+                Text(Res.t(R.string.dyn_be5bcb07ca, activeShown.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
             }
             LazyColumn(Modifier.fillMaxSize(), state = listState) {
-                    if (active.isNotEmpty()) {
-                        items(active, key = { "active-${it.fileName}" }) { d ->
+                    if (activeShown.isNotEmpty()) {
+                        items(activeShown, key = { "active-${it.fileName}" }) { d ->
                             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     TinyTag(Res.t(R.string.csv_fb852fc6cc), GH.blue)
@@ -214,12 +239,12 @@ fun DownloadsScreen(nav: NavController) {
                             }
                         }
                     }
-                    if (failed.isNotEmpty()) {
+                    if (failedShown.isNotEmpty()) {
                         item {
-                            Text(Res.t(R.string.dyn_d82566fe26, failed.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            Text(Res.t(R.string.dyn_d82566fe26, failedShown.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), color = GH.red)
                         }
-                        items(failed, key = { "failed-${it.fileName}" }) { d ->
+                        items(failedShown, key = { "failed-${it.fileName}" }) { d ->
                             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     TinyTag(Res.t(R.string.csv_acd5cb847a), GH.red)
@@ -252,12 +277,12 @@ fun DownloadsScreen(nav: NavController) {
                             Divider1()
                         }
                     }
-                    if (cancelled.isNotEmpty()) {
+                    if (cancelledShown.isNotEmpty()) {
                         item {
-                            Text(Res.t(R.string.dyn_8c91826c08, cancelled.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            Text(Res.t(R.string.dyn_8c91826c08, cancelledShown.size), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp), color = GH.yellow)
                         }
-                        items(cancelled, key = { "cancel-${it.fileName}" }) { d ->
+                        items(cancelledShown, key = { "cancel-${it.fileName}" }) { d ->
                             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     TinyTag(Res.t(R.string.csv_2111ccbb19), GH.yellow)
@@ -286,12 +311,19 @@ fun DownloadsScreen(nav: NavController) {
                             Divider1()
                         }
                     }
-                    if (shown.isEmpty() && active.isEmpty() && failed.isEmpty() && cancelled.isEmpty()) {
-                        item { EmptyBox(Res.t(R.string.csv_87541ed364)) }
+                    if (shown.isEmpty() && activeShown.isEmpty() && failedShown.isEmpty() && cancelledShown.isEmpty()) {
+                        item { EmptyBox(if (query.isNotEmpty()) Res.t(R.string.dl_search_empty) else Res.t(R.string.csv_87541ed364)) }
                     }
                     items(shown, key = { it.id + it.time }) { r ->
+                        val local = r.localPath?.let { File(it) }
                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                // 安装包显示真实 App 图标、视频显示首帧、图片显示缩略图；
+                                // 文件损坏或不是真正的安装包时不占位，退回原来的类型标签。
+                                if (local != null && FileThumb.hasThumb(local.name)) {
+                                    FileThumbIcon(local, 38.dp, 9.dp)
+                                    Spacer(Modifier.width(8.dp))
+                                }
                                 TinyTag(Downloader.categoryOf(r.name), GH.blue)
                                 Spacer(Modifier.width(6.dp))
                                 Text(r.name, fontSize = 13.sp, fontWeight = FontWeight.Medium,
@@ -311,7 +343,6 @@ fun DownloadsScreen(nav: NavController) {
                             Spacer(Modifier.height(6.dp))
                             FlowRow(Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                val local = r.localPath?.let { File(it) }
                                 if (local != null && local.exists()) {
                                     TextButton(onClick = {
                                         // APK 走安装器；图片/视频/文本在 App 内全屏预览，其余交系统

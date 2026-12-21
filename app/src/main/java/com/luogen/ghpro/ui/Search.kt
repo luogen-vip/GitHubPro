@@ -54,7 +54,7 @@ private val SORTS = listOf(
 )
 
 @Composable
-private fun RoundedSearchField(
+fun RoundedSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     hint: String,
@@ -277,7 +277,7 @@ fun SearchScreen(nav: NavController) {
             .collect { last -> if (hasNext && last >= countForType(type, repos, users, codes, issues) - 4) loadMore() }
     }
 
-    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 || listState.firstVisibleItemScrollOffset > 600 } }
+    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 40 } }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {

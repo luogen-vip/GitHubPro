@@ -90,7 +90,7 @@ fun NotificationsScreen(nav: NavController) {
     var clockMs by remember { mutableStateOf(System.currentTimeMillis()) }
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState(firstSnap?.index ?: 0, firstSnap?.offset ?: 0)
-    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 || listState.firstVisibleItemScrollOffset > 600 } }
+    val showTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 40 } }
     val tick by com.luogen.ghpro.data.Bus.tick.collectAsState()
 
     // “刚刚 / X 分钟前 / 今天 HH:mm”必须随时间自己走；跨过午夜后自动变成“昨天 HH:mm”。

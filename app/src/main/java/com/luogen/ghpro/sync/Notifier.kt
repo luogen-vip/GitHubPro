@@ -246,7 +246,7 @@ object Notifier {
             isMedia -> Res.t(R.string.tap_open, name)
             else -> Res.t(R.string.tap_open_share, name)
         }
-        val n = NotificationCompat.Builder(ctx, CH_DOWNLOAD_DONE)
+        val builder = NotificationCompat.Builder(ctx, CH_DOWNLOAD_DONE)
             .setSmallIcon(R.drawable.ic_small)
             .setContentTitle(if (isApk) Res.t(R.string.csv_d42960ffa4) else Res.t(R.string.csv_1e38f6d1b4))
             .setContentText(tip)
@@ -256,8 +256,15 @@ object Notifier {
             .setDefaults(NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_VIBRATE)
             .setContentIntent(openPi)
             .addAction(R.drawable.ic_small, action, openPi)
-            .build()
-        safeNotify(ctx, n, name.hashCode())
+        // 通知大图标直接用刚下载文件自己的图标：安装包显示真实 App 图标（含 xapk/apks/apkm），
+        // 图片和视频显示封面/首帧。取不到就不设大图标，通知照常弹出，绝不为图标拖慢完成提示。
+        runCatching {
+            val f = java.io.File(path)
+            if (f.isFile && com.luogen.ghpro.util.FileThumb.hasThumb(f.name)) {
+                com.luogen.ghpro.util.FileThumb.bitmap(ctx, f, 192)?.let { builder.setLargeIcon(it) }
+            }
+        }
+        safeNotify(ctx, builder.build(), name.hashCode())
     }
 
     /** 删除记录/删除文件后撤掉对应通知；通知栏里的一条已经不存在，就不能再被点开。 */
