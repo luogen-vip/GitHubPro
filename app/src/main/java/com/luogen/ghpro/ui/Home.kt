@@ -650,7 +650,10 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        // 名字必须让位给后面的标签：给它 weight，标签先拿到自己的固有宽度，
+                        // 名字再用剩下的空间省略。否则长名字会把“私有/归档”挤成一条竖线。
                         Text(if (repo.name.isNotBlank()) repo.name else repo.full_name,
+                            modifier = Modifier.weight(1f, fill = false),
                             fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                             overflow = TextOverflow.Ellipsis)
                         if (repo.isPrivate) { Spacer(Modifier.width(6.dp)); TinyTag(stringResource(R.string.home_tag_private), GH.yellow) }
