@@ -641,10 +641,10 @@
     <string name="csv_56894d83b3">只保存其他设置（不改名）</string>
     <string name="csv_fd1f72797e">Topics（逗号分隔）</string>
     <string name="csv_e0b50a4f1b">归档（只读）</string>
-    <string name="csv_3bb44d3824">删除这个仓库（真实删除）</string>
+    <string name="csv_3bb44d3824">删除这个仓库</string>
     <string name="csv_1950599b0e">彻底删除仓库</string>
     <string name="csv_347a861d5f">输入仓库名确认</string>
-    <string name="csv_0a8bab8f53">已从 GitHub 彻底删除</string>
+    <string name="csv_0a8bab8f53">已删除该仓库</string>
     <string name="csv_3fceda21d4">正在准备…</string>
     <string name="csv_fae576d3df">还没有发行版</string>
     <string name="csv_04e7ab009a">这个发行版没有填写说明</string>
@@ -869,7 +869,7 @@
     <string name="csv_6336b4de88">上级</string>
     <string name="csv_443f46c76e">多选</string>
     <string name="csv_e48a715738">新建文件</string>
-    <string name="csv_5a83aca874">正在从 GitHub 真实删除，请稍候…</string>
+    <string name="csv_5a83aca874">正在删除文件，请稍候…</string>
     <string name="csv_a21f6ab17d">空目录</string>
     <string name="csv_be72b70f20">开始下载整包源码…</string>
     <string name="csv_6ec82eca9a">整包下载</string>
@@ -1007,7 +1007,7 @@
     <string name="dyn_74cb342c92">上传失败：%1$s</string>
     <string name="dyn_04aa431382">上传中 %1$s%%</string>
     <string name="dyn_2b4670da10">删除 %1$s 项</string>
-    <string name="dyn_2705f70826">已真实删除 %1$s 个文件</string>
+    <string name="dyn_2705f70826">已删除 %1$s 个文件</string>
     <string name="dyn_7fca1a25ff">删除失败：%1$s（文件仍在）</string>
     <string name="dyn_2639a6f51d">没有找到“%1$s”</string>
     <string name="dyn_7d9d1d8de5">这是 Git LFS 大文件（%1$s MB），不能当字体预览，请点“直接下载文件”</string>
@@ -1370,4 +1370,9 @@
     <string name="wv_open_failed">无法打开该页面</string>
     <string name="dl_search_hint">搜索下载记录 / 文件名 / 仓库</string>
     <string name="dl_search_empty">没有匹配的下载记录</string>
+    <string name="dl_share">分享</string>
+    <string name="home_private_repos">%1$d 个私有仓库</string>
+    <string name="run_queued_duration">排队中</string>
+    <string name="img_loading">正在加载图片…</string>
+    <string name="img_load_failed">图片加载失败，可能是当前网络到 GitHub 图片服务器很慢。可以重试，或直接下载文件查看。</string>
 </resources>

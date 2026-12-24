@@ -42,6 +42,15 @@ object DeepLinkResolver {
     private const val TAB_COMMITS = 6
     private const val TAB_DISCUSSIONS = 7
 
+    /** GitHub 站点自己的单段页面，不能按“用户名”处理。 */
+    private val SITE_ROOTS = setOf(
+        "notifications", "settings", "explore", "marketplace", "topics", "sponsors",
+        "login", "logout", "join", "signup", "features", "about", "pricing", "enterprise",
+        "codespaces", "security", "apps", "collections", "events", "readme", "trends",
+        "dashboard", "search", "issues", "pulls", "discussions", "organizations",
+        "account", "site", "contact", "repositories", "stars", "watching", "new"
+    )
+
     private fun enc(seg: String): String = Api.enc(seg)
 
     fun resolve(raw: String?): DeepLinkOutcome {
@@ -62,6 +71,13 @@ object DeepLinkResolver {
         if (host == "gist.github.com") return DeepLinkOutcome.Unsupported("gist")
 
         if (segs.isEmpty()) return DeepLinkOutcome.Unsupported(null)
+        // 站点级单段路径（/notifications、/settings、/explore…）不是用户名，
+        // 不能当成个人主页打开，交给内置 WebView。
+        if (segs.size == 1 && segs[0].lowercase() in SITE_ROOTS) return DeepLinkOutcome.Unsupported(null)
+        // /users/<login>、/orgs/<login> 是个人/组织主页，映射到站内用户页。
+        if (segs.size >= 2 && segs[0].lowercase() in setOf("users", "orgs")) {
+            return DeepLinkOutcome.Route("user/${enc(segs[1])}")
+        }
         if (segs.size == 1) return DeepLinkOutcome.Route("user/${enc(segs[0])}")
 
         val owner = enc(segs[0])
@@ -87,7 +103,14 @@ object DeepLinkResolver {
                 else repoRoute(TAB_COMMITS)
             }
             "actions", "workflows", "runs" -> {
-                if (kind == "runs" && segs.size >= 4) DeepLinkOutcome.Route("run/$owner/$repo/${segs[3]}")
+                // 站点链接是 /actions/runs/<id>，REST 风格是 /runs/<id>；两种都直接进这次运行详情。
+                val runSeg = when {
+                    kind != "actions" && segs.size >= 4 -> segs[3]
+                    kind == "actions" && segs.size >= 5 && segs[3] == "runs" -> segs[4]
+                    else -> null
+                }
+                val runId = runSeg?.toLongOrNull()
+                if (runId != null && runId > 0L) DeepLinkOutcome.Route("run/$owner/$repo/$runId")
                 else repoRoute(TAB_WORKFLOWS)
             }
             "discussions" -> {

@@ -16,6 +16,8 @@ data class User(
     val bio: String? = null,
     val twitter_username: String? = null,
     val public_repos: Int = 0,
+    val total_private_repos: Int = 0,
+    val owned_private_repos: Int = 0,
     val public_gists: Int = 0,
     val followers: Int = 0,
     val following: Int = 0,

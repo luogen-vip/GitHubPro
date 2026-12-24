@@ -192,7 +192,6 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                 }
                 expanded = rel.id
                 snackbar.showSnackbar(Res.t(R.string.dyn_a7f8efe10b, n))
-                Toast.makeText(ctx, Res.t(R.string.dyn_e263964136, n), Toast.LENGTH_SHORT).show()
                 load(1, true, silent = true)
             } catch (e: Exception) {
                 snackbar.showSnackbar(Res.t(R.string.dyn_74cb342c92, e.message))
@@ -410,7 +409,6 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                             expanded = created.id
                             showCreate = false
                             Toast.makeText(ctx, Res.t(R.string.dyn_6068892c88, created.tag_name), Toast.LENGTH_SHORT).show()
-                            snackbar.showSnackbar(Res.t(R.string.csv_4b130c3195))
                             Bus.poke()
                             load(1, true, silent = true)
                         } catch (e: Exception) {

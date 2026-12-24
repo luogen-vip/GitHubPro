@@ -2,6 +2,7 @@ package com.luogen.ghpro.ui
 
 import com.luogen.ghpro.R
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -29,6 +30,9 @@ import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Upload
@@ -37,6 +41,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +51,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -312,10 +318,14 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                                 }, modifier = Modifier.size(24.dp))
                                 Spacer(Modifier.width(6.dp))
                             }
-                            Icon(
-                                if (item.type == "dir") Icons.Filled.Folder else Icons.Filled.InsertDriveFile,
-                                null, Modifier.size(18.dp),
-                                tint = if (item.type == "dir") GH.blue else MaterialTheme.colorScheme.onSurfaceVariant
+                            RepoFileIcon(
+                                isDir = item.type == "dir",
+                                path = item.path,
+                                fileName = item.name,
+                                size = item.size,
+                                owner = owner,
+                                repo = name,
+                                branch = branch
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(item.name, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -348,7 +358,6 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
             uploadPercent = 0; uploadSent = 0L; uploadTotalBytes = 0L; uploadFileBytes = 0L
             var tmp: java.io.File? = null
             try {
-                Toast.makeText(ctx, Res.t(R.string.csv_92b67b2fee), Toast.LENGTH_SHORT).show()
                 tmp = java.io.File.createTempFile("ghpro_upload_", ".bin", ctx.cacheDir)
                 withContext(Dispatchers.IO) {
                     ctx.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
@@ -412,9 +421,16 @@ fun CodeTab(nav: NavController, owner: String, name: String, repo: Repo) {
                     if (target.isBlank()) return@TextButton
                     if (!validUploadPath(target)) { android.widget.Toast.makeText(ctx, Res.t(R.string.err_bad_upload_path), android.widget.Toast.LENGTH_LONG).show(); return@TextButton }
                     val chosen = pu ?: return@TextButton
+                    // 点了上传就立刻关弹窗、立刻出进度条；查重放到后台做，
+                    // 不然要等一个网络请求回来弹窗才消失，手感像是“点了没反应”。
+                    pendingUpload = null
+                    uploadTarget = target
+                    uploadFileBytes = 0L; uploadSent = 0L; uploadTotalBytes = 0L; uploadPercent = 0
+                    showUploadBar = true
                     scope.launch {
                         val existingSha = runCatching { Api.fileItem(owner, name, target, branch).sha }.getOrNull()
                         if (existingSha != null) {
+                            showUploadBar = false
                             pendingOverwriteUri = chosen; pendingOverwriteTarget = target; overwriteConfirm = true
                         } else runUpload(target, chosen)
                     }
@@ -566,6 +582,12 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
     var knownSize by remember { mutableStateOf(0L) }
     var previewKind by remember { mutableStateOf("text") }
     var imageUrl by remember { mutableStateOf<String?>(null) }
+    // 图片不再直接交给 Coil 去请求远端（raw 域名在部分网络下极慢，页面会长时间空白）：
+    // 先经 GhImage 按「api → 镜像 → 原始」抓成本地文件，抓到后再显示，中间给明确进度。
+    var imgFile by remember { mutableStateOf<java.io.File?>(null) }
+    var imgFetching by remember { mutableStateOf(false) }
+    var imgFailed by remember { mutableStateOf(false) }
+    var imgNonce by remember { mutableStateOf(0) }
     var fontFamily by remember { mutableStateOf<FontFamily?>(null) }
     val snackbar = remember { SnackbarHostState() }
     // 文件内搜索：只搜当前文件的内容，精确子串匹配；查看/编辑共用同一份命中列表。
@@ -625,6 +647,9 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                     if (ext in setOf("png", "jpg", "jpeg", "webp", "gif", "bmp") && f.size in 1..20_000_000) {
                         val raw = f.download_url ?: "https://raw.githubusercontent.com/$owner/$name/${Uri.encode(branch)}/${Api.encPath(path)}"
                         imageUrl = raw
+                        imgFile = com.luogen.ghpro.util.GhImage.cached(ctx, owner, name, branch, path)
+                        imgFetching = imgFile == null
+                        imgFailed = false
                         previewKind = "image"
                         isFile = true
                         fontFamily = null
@@ -794,6 +819,28 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                         }) { Icon(if (searchOpen) Icons.Filled.Close else Icons.Filled.Search, Res.t(R.string.csv_41b545a1ec)) }
                         IconButton({ downloadFile(path.substringAfterLast('/')) }) { Icon(Icons.Filled.Download, Res.t(R.string.csv_f26ef91424)) }
                         if (!isNew) {
+                            // 文件级“复制链接 / 分享”：链接指向 GitHub 上的这个文件页面，别人打开就能看。
+                            var fileMenu by remember { mutableStateOf(false) }
+                            val fileUrl = "https://github.com/$owner/$name/blob/$branch/${Api.encPath(path)}"
+                            Box {
+                                IconButton({ fileMenu = true }) { Icon(Icons.Filled.MoreVert, Res.t(R.string.csv_fff96edebc)) }
+                                DropdownMenu(expanded = fileMenu, onDismissRequest = { fileMenu = false }) {
+                                    DropdownMenuItem(text = { Text(Res.t(R.string.csv_879058ce06), fontSize = 13.sp) }, onClick = {
+                                        fileMenu = false
+                                        copyText(ctx, fileUrl)
+                                    })
+                                    DropdownMenuItem(text = { Text(Res.t(R.string.dl_share), fontSize = 13.sp) }, onClick = {
+                                        fileMenu = false
+                                        val send = Intent(android.content.Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(android.content.Intent.EXTRA_TEXT, fileUrl)
+                                        }
+                                        runCatching { ctx.startActivity(Intent.createChooser(send, Res.t(R.string.dl_share))) }
+                                    })
+                                }
+                            }
+                        }
+                        if (!isNew) {
                             IconButton(enabled = !deletingFile, onClick = { confirmDelete = true }) {
                                 if (deletingFile) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                 else Icon(Icons.Filled.Delete, Res.t(R.string.csv_2f4aaddde3), tint = GH.red)
@@ -840,15 +887,37 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                 }
                 else -> {
                     if (previewKind == "image" && imageUrl != null) {
+                        LaunchedEffect(imageUrl, imgNonce) {
+                            if (imgFile != null) return@LaunchedEffect
+                            imgFetching = true
+                            imgFailed = false
+                            val got = com.luogen.ghpro.util.GhImage.load(ctx, owner, name, branch, path, imageUrl)
+                            imgFile = got
+                            imgFailed = got == null
+                            imgFetching = false
+                        }
                         Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
-                            AsyncImage(
-                                model = ImageRequest.Builder(ctx).data(imageUrl)
-                                    .apply { Cfg.token?.let { addHeader("Authorization", "Bearer $it") } }
-                                    .crossfade(true).build(),
-                                contentDescription = fileName,
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier.fillMaxSize()
-                            )
+                            when {
+                                imgFile != null -> AsyncImage(
+                                    model = ImageRequest.Builder(ctx).data(imgFile).crossfade(true).build(),
+                                    contentDescription = fileName,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                imgFetching -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.5.dp)
+                                    Spacer(Modifier.height(10.dp))
+                                    Text(Res.t(R.string.img_loading), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(Res.t(R.string.img_load_failed), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                                    Spacer(Modifier.height(10.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(onClick = { imgNonce++ }) { Text(Res.t(R.string.csv_64ca9bab92)) }
+                                        OutlinedButton(onClick = { downloadFile(path.substringAfterLast('/')) }) { Text(Res.t(R.string.csv_49a31e0297)) }
+                                        }
+                                }
+                            }
                         }
                     } else if (previewKind == "font" && fontFamily != null) {
                         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
@@ -984,5 +1053,62 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
             },
             dismissButton = { TextButton({ confirmDelete = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
         )
+    }
+}
+
+/** 代码页里当作图片预览的扩展名；其余一律还是灰色文件图标。 */
+private val CODE_IMAGE_EXTS = setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "ico", "avif")
+
+private fun isCodeImageName(name: String): Boolean =
+    name.substringAfterLast('.', "").lowercase() in CODE_IMAGE_EXTS
+
+@Composable
+private fun PlaceholderFileIcon() {
+    Icon(Icons.Filled.InsertDriveFile, null, Modifier.size(18.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/**
+ * 文件列表左侧图标：目录是文件夹；图片文件显示真实缩略图（仍是 18dp）。
+ * 缩略图背后始终垫灰色文件图标：加载中/失败/不是真图片都还是原图标，不出现空白格，也不改行高。
+ * 图片字节由 GhImage 抓（api → 镜像 → 原始），抓到的落本地缓存，第二次进来不用再联网。
+ */
+@Composable
+private fun RepoFileIcon(
+    isDir: Boolean,
+    path: String,
+    fileName: String,
+    size: Long,
+    owner: String,
+    repo: String,
+    branch: String
+) {
+    if (isDir) {
+        Icon(Icons.Filled.Folder, null, Modifier.size(18.dp), tint = GH.blue)
+        return
+    }
+    // 只给体积正常（1B ~ 8MB）的图片取缩略图；超大文件仍旧显示图标，避免滚动列表时猛拉流量。
+    if (!isCodeImageName(fileName) || size !in 1L..(8L * 1024 * 1024)) {
+        PlaceholderFileIcon()
+        return
+    }
+    val ctx = LocalContext.current
+    var file by remember(owner, repo, branch, path) {
+        mutableStateOf(com.luogen.ghpro.util.GhImage.cached(ctx, owner, repo, branch, path))
+    }
+    LaunchedEffect(owner, repo, branch, path) {
+        if (file == null) file = com.luogen.ghpro.util.GhImage.load(ctx, owner, repo, branch, path, mirrorCount = 1)
+    }
+    Box(Modifier.size(18.dp)) {
+        PlaceholderFileIcon()
+        file?.let { f ->
+            AsyncImage(
+                model = ImageRequest.Builder(ctx).data(f).crossfade(120).build(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp))
+            )
+        }
     }
 }

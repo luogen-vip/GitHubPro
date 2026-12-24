@@ -33,7 +33,6 @@ import com.luogen.ghpro.ui.GHTheme
 import com.luogen.ghpro.ui.NavRoot
 import com.luogen.ghpro.ui.FilePreviewDialog
 import com.luogen.ghpro.ui.PreviewBus
-import com.luogen.ghpro.ui.DeepLinkBus
 import com.luogen.ghpro.ui.NetworkPromptHost
 import com.luogen.ghpro.ui.LocaleCompat
 import com.luogen.ghpro.data.NetworkTools
@@ -58,6 +57,19 @@ class MainActivity : ComponentActivity() {
     private var statusJob: Job? = null
     private var browseNetworkCallback: ConnectivityManager.NetworkCallback? = null
     private var lastBrowseKind: NetworkTools.Kind? = null
+
+    // 外链路由不放进全局总线：点链接时系统可能新开一个 Activity 实例，
+    // 旧实例在后台也会消费总线，结果新实例只剩首页。改为每个 Activity 自己持有并消费。
+    private var ownRoute by mutableStateOf<String?>(null)
+    private var ownTab by mutableStateOf<Map<String, Int>>(emptyMap())
+    private var ownFallbackUrl by mutableStateOf<String?>(null)
+
+    private fun openOwnRoute(route: String?, repoTab: Pair<String, Int>? = null, fallbackUrl: String? = null) {
+        if (route.isNullOrBlank()) return
+        if (repoTab != null) ownTab = mapOf(repoTab) else ownTab = emptyMap()
+        ownFallbackUrl = fallbackUrl
+        ownRoute = route
+    }
 
     private fun openRouteFromRepo(repo: String?): String? {
         if (!repo.isNullOrBlank()) return "repo/${repo.trim('/')}"
@@ -134,6 +146,15 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
+        // 其它 App 通过系统分享面板发来一段文本/链接：取出其中的第一个 http(s) 链接，
+        // GitHub 能识别的跳原生页，其余的用内置 WebView 打开。
+        if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
+            val shared = intent.getStringExtra(Intent.EXTRA_TEXT)
+            val link = firstHttpUrl(shared)
+            intent.removeExtra(Intent.EXTRA_TEXT)
+            if (!link.isNullOrBlank()) handleExternalLink(link)
+            return
+        }
         val file = intent.getStringExtra("open_file")
         if (!file.isNullOrBlank()) {
             val f = File(file)
@@ -159,7 +180,7 @@ class MainActivity : ComponentActivity() {
                 this, dlUrl, name, Cfg.token, useMirror = true,
                 source = Res.t(R.string.csv_952b99cf2e), repo = repo, release = release
             )
-            DeepLinkBus.open("downloads")
+            openOwnRoute("downloads")
             android.widget.Toast.makeText(this, Res.t(R.string.download_started, name), android.widget.Toast.LENGTH_SHORT).show()
             intent.removeExtra("notif_download_url")
             intent.removeExtra("notif_download_name")
@@ -174,32 +195,43 @@ class MainActivity : ComponentActivity() {
                 ?: openRouteFromRepo(intent.getStringExtra("open_repo"))
         }
         if (!route.isNullOrBlank()) {
-            DeepLinkBus.open(route)
+            openOwnRoute(route)
         } else {
             // 外部应用 / 浏览器选择本 App 打开 GitHub 链接：解析深链后跳对应页面或入下载队列
             val dataUri = intent.data?.toString()
-            if (!dataUri.isNullOrBlank()) handleExternalLink(dataUri)
+            if (!dataUri.isNullOrBlank()) {
+                intent.data = null
+                handleExternalLink(dataUri)
+            }
         }
         intent.removeExtra("open_route")
         intent.removeExtra("open_url")
         intent.removeExtra("open_repo")
     }
 
+    private fun firstHttpUrl(text: String?): String? {
+        if (text.isNullOrBlank()) return null
+        val m = Regex("https?://[^\\s\"'<>（）()\\[\\]{}，。；、]+").find(text) ?: return null
+        return m.value.trimEnd('.', ',', ';', ')', ']', '}', '，', '。', '、')
+    }
+
     private fun handleExternalLink(url: String) {
+        val isHttp = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
         when (val out = com.luogen.ghpro.ui.DeepLinkResolver.resolve(url)) {
             is com.luogen.ghpro.ui.DeepLinkOutcome.Route ->
-                com.luogen.ghpro.ui.DeepLinkBus.open(out.route, out.repoTab)
+                openOwnRoute(out.route, out.repoTab, url)
             is com.luogen.ghpro.ui.DeepLinkOutcome.Download -> {
                 Downloader.startDownload(
                     this, out.url, out.name, Cfg.token, useMirror = true,
                     source = Res.t(R.string.deep_link_source)
                 )
-                com.luogen.ghpro.ui.DeepLinkBus.open("downloads")
+                openOwnRoute("downloads")
                 android.widget.Toast.makeText(this, Res.t(R.string.download_started, out.name), android.widget.Toast.LENGTH_SHORT).show()
             }
             is com.luogen.ghpro.ui.DeepLinkOutcome.Unsupported -> {
-                // 非 GitHub 域名交给系统；仅对识别到但暂不支持的类型给出提示
-                if (out.reason != null) {
+                // App 内没有对应的原生页面（含 GitHub 站点级页面和非 GitHub 域名）：用内置 WebView 直接打开。
+                if (isHttp) WebViewActivity.open(this, url)
+                else if (out.reason != null) {
                     android.widget.Toast.makeText(this, Res.t(R.string.deep_link_unsupported), android.widget.Toast.LENGTH_LONG).show()
                 }
             }
@@ -332,7 +364,15 @@ class MainActivity : ComponentActivity() {
                                 if (info.kind == NetworkTools.Kind.CELLULAR) NetPrompts.showBrowse()
                             }
                         }
-                        NavRoot(onThemeChange = { themeMode = Cfg.themeMode }, onLanguageChange = ::applyLanguage)
+                        NavRoot(
+                            onThemeChange = { themeMode = Cfg.themeMode },
+                            onLanguageChange = ::applyLanguage,
+                            intentRoute = ownRoute,
+                            intentTab = ownTab,
+                            intentFallbackUrl = ownFallbackUrl,
+                            onIntentRouteConsumed = { ownRoute = null; ownTab = emptyMap(); ownFallbackUrl = null },
+                            onIntentFallback = { url -> WebViewActivity.open(this@MainActivity, url) }
+                        )
                         val preview by PreviewBus.target.collectAsState()
                         preview?.let { file ->
                             FilePreviewDialog(file) { PreviewBus.target.value = null }

@@ -38,18 +38,37 @@ private fun navArgDecode(raw: String): String = try {
 } catch (e: Exception) { raw }
 
 @Composable
-fun NavRoot(onThemeChange: () -> Unit, onLanguageChange: (String) -> Unit) {
+fun NavRoot(
+    onThemeChange: () -> Unit,
+    onLanguageChange: (String) -> Unit,
+    // 本 Activity 自己收到的外部链接路由（不是全局总线）：
+    // 放在这里逐个 Activity 消费，避免后台旧 Activity 和新 Activity 抢同一条链接。
+    intentRoute: String? = null,
+    intentTab: Map<String, Int> = emptyMap(),
+    onIntentRouteConsumed: () -> Unit = {},
+    // 路由导航失败时（比如链接里带了路由匹配不了的字符）用内置 WebView 兜底打开原始链接。
+    intentFallbackUrl: String? = null,
+    onIntentFallback: (String) -> Unit = {}
+) {
     val nav = rememberNavController()
     // 系统返回键兜底：栈内可返回才拦截并安全弹栈；栈底交系统，直接退出 App，不留空栈。
     BackHandler(enabled = nav.previousBackStackEntry != null) { nav.popBackStackSafe() }
     val pendingRoute by DeepLinkBus.target.collectAsState()
     val pendingTab by DeepLinkBus.targetTab.collectAsState()
+    LaunchedEffect(intentRoute) {
+        val route = intentRoute ?: return@LaunchedEffect
+        onIntentRouteConsumed()
+        intentTab.forEach { (full, tab) -> UiCache.repoTab[full] = tab }
+        // 通知点击/外链统一在这里跳：仓库/提交/发行版/工作流/议题/PR；不重置已有返回栈
+        val ok = runCatching { nav.navigate(route) { launchSingleTop = true } }.isSuccess
+        if (!ok && !intentFallbackUrl.isNullOrBlank()) onIntentFallback(intentFallbackUrl)
+    }
     LaunchedEffect(pendingRoute) {
         val route = pendingRoute ?: return@LaunchedEffect
         DeepLinkBus.target.value = null
         pendingTab.forEach { (full, tab) -> UiCache.repoTab[full] = tab }
         DeepLinkBus.targetTab.value = emptyMap()
-        // 通知点击统一在这里跳：仓库/提交/发行版/工作流/议题/PR；不重置已有返回栈
+        // App 内点链接走这里（用户就在当前页面，不存在多实例抢路由的问题）
         runCatching { nav.navigate(route) { launchSingleTop = true } }
     }
     NavHost(nav, startDestination = if (Cfg.token.isNullOrBlank()) "login" else "home") {

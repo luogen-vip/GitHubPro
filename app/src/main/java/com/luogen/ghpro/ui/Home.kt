@@ -469,6 +469,12 @@ fun HomeScreen(nav: NavController) {
                     if (me != null) {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
                             Text(stringResource(R.string.home_public_repos, me!!.public_repos), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // 私有仓库只在真的有（> 0）时显示；没有就不占位置，避免“0 个”凑数。
+                            val privateCount = maxOf(me!!.total_private_repos, me!!.owned_private_repos)
+                            if (privateCount > 0) {
+                                Text("  ·  " + stringResource(R.string.home_private_repos, privateCount), fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                             Text("  ·  " + stringResource(R.string.home_followers, me!!.followers), fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clickable { peopleKind = 0; showPeople = true })

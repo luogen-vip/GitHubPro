@@ -102,7 +102,6 @@ fun CreateRepoScreen(nav: NavController) {
                                 }
                             } catch (e: Exception) {
                                 snackbar.showSnackbar(Res.t(R.string.dyn_d832132e6d, e.message))
-                                android.widget.Toast.makeText(ctx, Res.t(R.string.dyn_d832132e6d, e.message), android.widget.Toast.LENGTH_LONG).show()
                             }
                             busy = false
                         }

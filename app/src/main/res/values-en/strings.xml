@@ -641,10 +641,10 @@
     <string name="csv_56894d83b3">Save only other settings (no renaming)</string>
     <string name="csv_fd1f72797e">Topics (comma-separated)</string>
     <string name="csv_e0b50a4f1b">Archive (read-only)</string>
-    <string name="csv_3bb44d3824">Delete this repository (real deletion)</string>
+    <string name="csv_3bb44d3824">Delete this repository</string>
     <string name="csv_1950599b0e">Delete the repository completely</string>
     <string name="csv_347a861d5f">Enter the repository name to confirm</string>
-    <string name="csv_0a8bab8f53">Deleted from GitHub</string>
+    <string name="csv_0a8bab8f53">Repository deleted</string>
     <string name="csv_3fceda21d4">Preparing...</string>
     <string name="csv_fae576d3df">No release yet</string>
     <string name="csv_04e7ab009a">There are no instructions filled in for this release</string>
@@ -1007,7 +1007,7 @@
     <string name="dyn_74cb342c92">Upload failure: %1$s</string>
     <string name="dyn_04aa431382">Uploading %1$s</string>
     <string name="dyn_2b4670da10">Delete %1$s</string>
-    <string name="dyn_2705f70826">Actually deleted %1$s files</string>
+    <string name="dyn_2705f70826">Deleted %1$s files</string>
     <string name="dyn_7fca1a25ff">Delete failed: %1$s (file still exists)</string>
     <string name="dyn_2639a6f51d">&quot;%1$s&quot; not found</string>
     <string name="dyn_7d9d1d8de5">This is a Git LFS file (%1$s MB) and cannot be previewed as a font. Tap &quot;Download file&quot;.</string>
@@ -1374,4 +1374,9 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="wv_open_failed">Unable to open this page</string>
     <string name="dl_search_hint">Search downloads, file name or repo</string>
     <string name="dl_search_empty">No matching downloads</string>
+    <string name="dl_share">Share</string>
+    <string name="home_private_repos">%1$d private repositories</string>
+    <string name="run_queued_duration">Queued</string>
+    <string name="img_loading">Loading image…</string>
+    <string name="img_load_failed">Could not load the image — the network path to GitHub image server may be slow. Retry, or download the file instead.</string>
 </resources>

@@ -3,6 +3,7 @@ package com.luogen.ghpro.ui
 import com.luogen.ghpro.R
 
 import android.content.ClipData
+import android.content.Intent
 import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -362,6 +364,17 @@ fun DownloadsScreen(nav: NavController) {
                                 }
                                 TextButton({ copy(r.url) }, contentPadding = PaddingValues(horizontal = 8.dp)) {
                                     Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp)); Text(Res.t(R.string.csv_879058ce06), fontSize = 11.sp)
+                                }
+                                TextButton({
+                                    // 分享：链接可用时带上文件名一起发，别人一眼知道是什么；没有链接就只发文件名。
+                                    val text = if (r.url.isNotBlank()) "${r.name}\n${r.url}" else r.name
+                                    val send = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, text)
+                                    }
+                                    runCatching { ctx.startActivity(Intent.createChooser(send, Res.t(R.string.dl_share))) }
+                                }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                                    Icon(Icons.Filled.Share, null, Modifier.size(14.dp)); Text(Res.t(R.string.dl_share), fontSize = 11.sp)
                                 }
                                 TextButton({
                                     // 先记目标再启动，避免状态先出现、pendingScroll 后赋值而错过定位。

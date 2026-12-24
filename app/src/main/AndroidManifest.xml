@@ -56,6 +56,21 @@
                 <data android:scheme="https" android:host="objects.githubusercontent.com" />
                 <data android:scheme="https" android:host="gist.github.com" />
             </intent-filter>
+            <!-- 其它网页链接也允许用本 App 打开：GitHub 内支持的页面跳原生页，
+                 没有对应页面的（含所有非 GitHub 域名）交给内置 WebView 打开。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+            <!-- 系统分享面板：接收其它 App 分享的文本/链接，识别 GitHub 链接后跳对应页面 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <activity

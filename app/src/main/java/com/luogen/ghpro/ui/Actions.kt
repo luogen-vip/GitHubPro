@@ -78,6 +78,15 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
 
     // 有缓存也立刻拉一次：从详情返回或重新进入列表时，不能先拿旧状态顶着。
     LaunchedEffect(owner, name) { load(silent = runs.isNotEmpty()) }
+    // 就算关掉了“自动刷新”，只要列表里还有正在跑的任务，也低频对一次服务端：
+    // 否则任务早已成功、列表还拿着 in_progress 快照，耗时会一直往上加，永远停不下来。
+    LaunchedEffect(autoOn, runs.any { isLiveStatus(it.status) }) {
+        if (autoOn) return@LaunchedEffect
+        while (isActive && runs.any { isLiveStatus(it.status) }) {
+            delay(3_000L)
+            load(true)
+        }
+    }
     LaunchedEffect(autoOn) {
         while (isActive && autoOn) {
             // 工作流列表 1 秒刷新：新运行、开始、成功、失败都尽快出现。
@@ -159,15 +168,23 @@ fun RunRow(run: Run, onClick: () -> Unit) {
                 maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
                 modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
+            // 耗时统一只认 run_started_at：排队阶段这个时间还没生成，显示“排队中”。
+            // 以前用 created_at 顶着算，列表（早一步拿到 created_at）会比详情多算排队的十几秒。
             val runLive = isLiveStatus(run.status)
-            LiveDurationText(
-                startIso = run.run_started_at ?: run.created_at,
-                endIso = run.updated_at,
-                active = runLive,
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                prefix = if (runLive) Res.t(R.string.csv_1d79b3a758) else Res.t(R.string.csv_3495b58d2e)
-            )
+            val startedAt = run.run_started_at
+            if (runLive && startedAt == null) {
+                Text(Res.t(R.string.run_queued_duration), fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+            } else {
+                LiveDurationText(
+                    startIso = startedAt ?: run.created_at,
+                    endIso = run.updated_at,
+                    active = runLive,
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    prefix = if (runLive) Res.t(R.string.csv_1d79b3a758) else Res.t(R.string.csv_3495b58d2e)
+                )
+            }
         }
         Spacer(Modifier.height(3.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -343,13 +360,18 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                                 KeyValue(Res.t(R.string.csv_d4285acb6d), r.actor?.login ?: r.triggering_actor?.login)
                                 KeyValue(Res.t(R.string.csv_592c595891), fullTime(r.run_started_at ?: r.created_at))
                                 val runLive = isLiveStatus(r.status)
-                                KeyValueLiveDuration(
-                                    label = Res.t(R.string.csv_39f1374d36),
-                                    startIso = r.run_started_at ?: r.created_at,
-                                    endIso = r.updated_at,
-                                    active = runLive,
-                                    prefix = if (runLive) Res.t(R.string.csv_1d79b3a758) else Res.t(R.string.csv_c6a9271c51)
-                                )
+                                val startedAt = r.run_started_at
+                                if (runLive && startedAt == null) {
+                                    KeyValue(Res.t(R.string.csv_39f1374d36), Res.t(R.string.run_queued_duration))
+                                } else {
+                                    KeyValueLiveDuration(
+                                        label = Res.t(R.string.csv_39f1374d36),
+                                        startIso = startedAt ?: r.created_at,
+                                        endIso = r.updated_at,
+                                        active = runLive,
+                                        prefix = if (runLive) Res.t(R.string.csv_1d79b3a758) else Res.t(R.string.csv_c6a9271c51)
+                                    )
+                                }
                                 KeyValue(Res.t(R.string.csv_939d5345ad), r.head_sha?.take(7))
                                 KeyValue(Res.t(R.string.csv_93f959ef1b), r.head_commit?.message?.lineSequence()?.firstOrNull())
                             }
