@@ -1375,4 +1375,5 @@
     <string name="run_queued_duration">排队中</string>
     <string name="img_loading">正在加载图片…</string>
     <string name="img_load_failed">图片加载失败，可能是当前网络到 GitHub 图片服务器很慢。可以重试，或直接下载文件查看。</string>
+    <string name="account_type_label">GitHub Pro 账户</string>
 </resources>

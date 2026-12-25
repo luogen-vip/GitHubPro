@@ -12,6 +12,7 @@ import com.luogen.ghpro.sync.CrashReporter
 import com.luogen.ghpro.sync.Notifier
 import com.luogen.ghpro.sync.SyncScheduler
 import com.luogen.ghpro.sync.SyncEngine
+import com.luogen.ghpro.accounts.SystemAccounts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,6 +22,8 @@ import com.luogen.ghpro.download.Downloader
 object AppCtx {
     lateinit var app: Application
     fun get(): Context = app
+    /** 还没初始化时返回 null（例如极少数在 Application.onCreate 之前触发的数据层调用）。 */
+    fun orNull(): Context? = if (::app.isInitialized) app else null
 }
 
 class App : Application(), ImageLoaderFactory {
@@ -38,6 +41,8 @@ class App : Application(), ImageLoaderFactory {
         Favorites.init(this)
         Downloader.markInterrupted()
         Cfg.seedSingleAccountIfNeeded()
+        // 已登录用户（含从旧版本升级上来的）：启动时补一条系统账户，让 设置 → 账户 里能看到本 App
+        Cfg.login?.let { SystemAccounts.ensure(this, it) }
         Api.token = Cfg.token
         Notifier.createChannels(this)
         CrashReporter.install(this)

@@ -1375,4 +1375,5 @@
     <string name="run_queued_duration">排隊中</string>
     <string name="img_loading">正在載入圖片…</string>
     <string name="img_load_failed">圖片載入失敗，可能是目前網路到 GitHub 圖片伺服器很慢。可以重試，或直接下載檔案查看。</string>
+    <string name="account_type_label">GitHub Pro 帳戶</string>
 </resources>

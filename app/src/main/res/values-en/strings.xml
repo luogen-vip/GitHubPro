@@ -1379,4 +1379,5 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="run_queued_duration">Queued</string>
     <string name="img_loading">Loading image…</string>
     <string name="img_load_failed">Could not load the image — the network path to GitHub image server may be slow. Retry, or download the file instead.</string>
+    <string name="account_type_label">GitHub Pro account</string>
 </resources>

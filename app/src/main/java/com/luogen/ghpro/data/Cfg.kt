@@ -2,10 +2,15 @@ package com.luogen.ghpro.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.luogen.ghpro.AppCtx
+import com.luogen.ghpro.accounts.SystemAccounts
 import com.google.gson.Gson
 
 object Cfg {
     private const val NAME = "ghpro_cfg"
+
+    /** 系统账户条目的写入需要 Context；App 还没初始化时返回 null，直接跳过。 */
+    private fun appCtx(): Context? = AppCtx.orNull()
     private lateinit var sp: SharedPreferences
 
     // 实测 ghfast 支持 Range 分片；gh-proxy 在 2026-11 多次 503。快的放第一位，避免每次先撞死线路。
@@ -127,6 +132,8 @@ object Cfg {
 
     private fun applyIdentity(acc: AccountProfile) {
         Api.token = acc.token
+        // 让 设置 → 账户 里的条目跟当前登录身份一致（登录、切号都会走到这里）
+        SystemAccounts.ensure(appCtx(), acc.login)
         sp.edit()
             .putString("token", acc.token)
             .putString("login", acc.login)
@@ -172,6 +179,7 @@ object Cfg {
                 currentLogin = null
                 sp.edit().remove("token").remove("login").remove("uname").remove("avatar").apply()
                 Api.token = null
+                SystemAccounts.remove(appCtx())
             }
         }
     }
@@ -472,6 +480,7 @@ object Cfg {
     fun logoutPreservingSettings() {
         sp.edit().remove("token").remove("login").remove("uname").remove("avatar").remove("current_login").apply()
         Api.token = null
+        SystemAccounts.remove(appCtx())
     }
 
     fun clearAll() {
@@ -482,6 +491,7 @@ object Cfg {
             .putString("oauth_cid", cid)
             .putBoolean("mirrors_seeded", true).apply()
         Api.token = null
+        SystemAccounts.remove(appCtx())
     }
 
     // 精选仓库上次真实搜索结果：App 冷启动先显示这一份，再后台校准，避免每次都干等 Search API。
