@@ -19,6 +19,8 @@ object Bus {
     val followPoke = MutableStateFlow(0L)
     /** 仓库订阅/取消订阅后，订阅管理页和仓库详情都要立刻换成真实状态。 */
     val watchPoke = MutableStateFlow(0L)
+    /** 移动数据提醒开关被弹窗内的“不再提醒”改掉后，设置页要立刻同步显示，不能等退出重进。 */
+    val mobileWarnPoke = MutableStateFlow(0L)
     fun poke() { tick.value = tick.value + 1 }
     fun starChanged() { starPoke.value = starPoke.value + 1 }
     fun repoChanged() { repoPoke.value = System.currentTimeMillis() }
@@ -28,4 +30,5 @@ object Bus {
     fun statusChanged() { statusPoke.value = statusPoke.value + 1 }
     fun followChanged() { followPoke.value = followPoke.value + 1 }
     fun watchChanged() { watchPoke.value = watchPoke.value + 1 }
+    fun mobileWarnChanged() { mobileWarnPoke.value = mobileWarnPoke.value + 1 }
 }

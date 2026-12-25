@@ -61,6 +61,13 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
     // 直接传 Cfg.crashUpload 时点完开关不会重组，界面要等别的开关刷新才变，所以这里必须用局部状态。
     var crashUploadOn by remember { mutableStateOf(Cfg.crashUpload) }
     var mobileBrowseWarn by remember { mutableStateOf(Cfg.mobileBrowseWarn) }
+    // 网络弹窗里勾「以后不再提醒」会直接改 Cfg；设置页当时就停在原地，必须立刻跟着变，
+    // 否则开关还显示开着，要退出页面重进才刷新。
+    val mobileWarnTick by Bus.mobileWarnPoke.collectAsState()
+    LaunchedEffect(mobileWarnTick) {
+        mobileDlWarn = Cfg.mobileDownloadWarn
+        mobileBrowseWarn = Cfg.mobileBrowseWarn
+    }
     var theme by remember { mutableStateOf(Cfg.themeMode) }
     var transAuto by remember { mutableStateOf(Cfg.translateAuto) }
     var transTarget by remember { mutableStateOf(Cfg.translateTarget) }

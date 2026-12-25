@@ -266,12 +266,18 @@ object Cfg {
     /** 打开 App 正在用流量时，浏览类操作的提醒；勾选不再提醒后关闭。 */
     var mobileBrowseWarn: Boolean
         get() = sp.getBoolean("mobile_browse_warn", true)
-        set(v) { sp.edit().putBoolean("mobile_browse_warn", v).apply() }
+        set(v) {
+            sp.edit().putBoolean("mobile_browse_warn", v).apply()
+            Bus.mobileWarnChanged()
+        }
 
     /** 开始用流量下载时的确认提醒；下载过程中仍会统计实际流量。 */
     var mobileDownloadWarn: Boolean
         get() = sp.getBoolean("mobile_download_warn", true)
-        set(v) { sp.edit().putBoolean("mobile_download_warn", v).apply() }
+        set(v) {
+            sp.edit().putBoolean("mobile_download_warn", v).apply()
+            Bus.mobileWarnChanged()
+        }
 
     var autoRefresh: Boolean
         get() = sp.getBoolean("auto_refresh", true)
