@@ -21,6 +21,14 @@ import kotlinx.coroutines.withTimeout
 /**
  * 前台实时监听服务：即使 App 在后台，也按设定间隔拉取工作流状态与通知，
  * 工作流一结束立刻本地通知。
+ *
+ * 生命周期要点（修复“关掉再打开后通知栏不再出现、也不再监听”）：
+ * 1. 启动请求不再拿内存里的 running 当闸门。以前 running 为 true 就直接 return，
+ *    而“关闭”是异步的 stopSelf，用户关掉后马上又开时 running 还没翻回 false，
+ *    启动请求被直接吞掉，随后服务才真正销毁 —— 于是永远不再监听，只能杀进程重进。
+ * 2. onStartCommand 每次都自检前台通知与轮询协程，实例被复用时也能拉回正常状态。
+ * 3. 关闭改为让现存实例自己撤通知、停轮询、结束；没在运行就直接 stopService，
+ *    不再靠发 ACTION_STOP（那会在服务未运行时先把它创建出来、弹一下通知再自杀）。
  */
 class WatchService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -30,16 +38,34 @@ class WatchService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         running.value = true
-        runCatching {
-            startForeground(1001, Notifier.serviceNotification(this, Res.t(R.string.watch_listening)))
-        }.onFailure {
-            // 个别厂商/系统在前台服务受限场景下拒绝 startForeground；不能再让异常穿透到 Activity 崩溃。
-            stopSelf()
+        if (!ensureForeground()) {
+            running.value = false
+            instance = null
             return
         }
+        ensureJobs()
+    }
+
+    /** 前台通知是本服务的存活凭据；个别厂商会拒绝，这里兜住并自杀，绝不让异常穿透到 Activity。 */
+    private fun ensureForeground(): Boolean = runCatching {
+        startForeground(1001, Notifier.serviceNotification(this, Res.t(R.string.watch_listening)))
+        true
+    }.getOrElse {
+        runCatching { stopSelf() }
+        false
+    }
+
+    /**
+     * 轮询协程必须可重建：实例被复用（只走 onStartCommand 不走 onCreate）、
+     * 或上一次 job 因异常提前结束，都由这里把两个轮询重新拉起来。
+     */
+    private fun ensureJobs() {
+        if (job?.isActive == true) return
+        job?.cancel()
         job = scope.launch {
-            // 通知巡检和全量扫描彻底分开：全量扫描再慢，也不会把 2 秒一次的通知堵住。
+            // 通知巡检和全量扫描彻底分开：全量扫描再慢，也不会把通知巡检堵住。
             launch {
                 while (isActive) {
                     try {
@@ -67,15 +93,37 @@ class WatchService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            stopSelf()
+            shutdown()
             return START_NOT_STICKY
         }
+        // 每次显式启动都重新确认前台通知与轮询：关闭后立刻再开启时，
+        // 上一次的 stopSelf 可能还没走完，这里能把服务状态拉回来。
+        running.value = true
+        instance = this
+        if (!ensureForeground()) {
+            running.value = false
+            instance = null
+            return START_NOT_STICKY
+        }
+        ensureJobs()
         return START_STICKY
     }
 
-    override fun onDestroy() {
-        running.value = false
+    private fun shutdown() {
         job?.cancel()
+        job = null
+        running.value = false
+        instance = null
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        runCatching { stopSelf() }
+    }
+
+    override fun onDestroy() {
+        job?.cancel()
+        job = null
+        running.value = false
+        instance = null
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         super.onDestroy()
     }
 
@@ -84,19 +132,32 @@ class WatchService : Service() {
         val running = MutableStateFlow(false)
         val lastText = MutableStateFlow("")
 
+        /** 现存的活实例；用来区分“直接关掉它”和“它本来就没在运行”。 */
+        @Volatile
+        private var instance: WatchService? = null
+
         fun start(ctx: Context) {
-            if (running.value) return
+            // 故意不判断 running：它只是给界面显示的状态。拿它当闸门，会在“关→立刻开”
+            // 时把启动请求吞掉。重复启动本身是安全的：onCreate 只跑一次，onStartCommand 幂等。
             runCatching {
-                val i = Intent(ctx, WatchService::class.java)
-                ContextCompat.startForegroundService(ctx, i)
+                ContextCompat.startForegroundService(ctx, Intent(ctx, WatchService::class.java))
             }.onFailure {
+                running.value = false
                 // 系统不允许从当前上下文启动前台服务时，保留普通后台同步，不抛异常。
             }
         }
 
         fun stop(ctx: Context) {
-            val i = Intent(ctx, WatchService::class.java).setAction(ACTION_STOP)
-            ctx.startService(i)
+            running.value = false
+            val live = instance
+            if (live != null) {
+                // 服务正在运行：让它自己撤通知、停轮询、结束，避免“开关显示关了但服务还活着”。
+                runCatching { live.stopForeground(STOP_FOREGROUND_REMOVE) }
+                runCatching { live.stopSelf() }
+            } else {
+                // 没在运行：兜底停掉可能残留的实例，不要为了发指令反而把它创建出来。
+                runCatching { ctx.stopService(Intent(ctx, WatchService::class.java)) }
+            }
         }
     }
 }

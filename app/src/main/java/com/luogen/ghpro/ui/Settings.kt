@@ -108,7 +108,11 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
     var showCrash by remember { mutableStateOf(false) }
     var showCrashHistory by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) { watching = WatchService.running.value }
+    LaunchedEffect(Unit) {
+        watching = WatchService.running.value
+        // 服务被系统回收或自行结束时，开关要跟着翻回关，不能一直显示"开"却没人监听。
+        WatchService.running.collect { watching = it }
+    }
 
     // 我的状态由 MainActivity 的前台监听统一同步；这里不再单独轮询，避免多个请求互相覆盖。
 
@@ -315,7 +319,17 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             SwitchRow(stringResource(R.string.background_watch), watching) {
                 watching = it
                 Cfg.watchEnabled = it
-                if (it) WatchService.start(ctx) else WatchService.stop(ctx)
+                if (it) {
+                    WatchService.start(ctx)
+                    // 个别机型会把启动前台服务的请求静默吞掉：确认真起来了，没起来就补发，
+                    // 不能让用户只能杀进程重进 App 才恢复监听。
+                    scope.launch {
+                        repeat(2) {
+                            delay(700L)
+                            if (!WatchService.running.value) WatchService.start(ctx)
+                        }
+                    }
+                } else WatchService.stop(ctx)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.watch_repos, watch.size), fontSize = 13.sp, modifier = Modifier.weight(1f))
