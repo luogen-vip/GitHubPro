@@ -1386,4 +1386,8 @@
     <string name="notif_clear_sel_text">选中的 %1$d 条通知会在本机永久隐藏，刷新、重进 App 都不会再出现，但不会动 GitHub 服务端的记录。</string>
     <string name="account_delete_title">删除这个账号</string>
     <string name="account_delete_text">会从本机移除 %1$s 的登录信息，之后需要重新登录才能加回来。</string>
+    <string name="feature_issues">议题</string>
+    <string name="feature_wiki">Wiki</string>
+    <string name="feature_projects">Projects</string>
+    <string name="feature_discussions">讨论区</string>
 </resources>

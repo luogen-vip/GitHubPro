@@ -410,10 +410,10 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
             Spacer(Modifier.height(10.dp))
             SwitchRow(Res.t(R.string.csv_3dc5185d81), private) { private = it }
             SwitchRow(Res.t(R.string.csv_e0b50a4f1b), archived) { archived = it }
-            SwitchRow("Issues", hasIssues) { hasIssues = it }
-            SwitchRow("Wiki", hasWiki) { hasWiki = it }
-            SwitchRow("Projects", hasProjects) { hasProjects = it }
-            SwitchRow("Discussions", hasDiscussions) { hasDiscussions = it }
+            SwitchRow(Res.t(R.string.feature_issues), hasIssues) { hasIssues = it }
+            SwitchRow(Res.t(R.string.feature_wiki), hasWiki) { hasWiki = it }
+            SwitchRow(Res.t(R.string.feature_projects), hasProjects) { hasProjects = it }
+            SwitchRow(Res.t(R.string.feature_discussions), hasDiscussions) { hasDiscussions = it }
             Spacer(Modifier.height(16.dp))
             OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(Res.t(R.string.csv_3bb44d3824), color = GH.red)

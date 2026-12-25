@@ -29,7 +29,7 @@
     <string name="login_subtitle">Luogen Build · Cliente</string>
     <string name="login_feature_repos">Repos &amp; Código</string>
     <string name="login_feature_workflows">Workflows</string>
-    <string name="login_feature_issues_prs">Issues &amp; PRs</string>
+    <string name="login_feature_issues_prs">Issues &amp; PR</string>
     <string name="login_feature_releases">Lançamentos</string>
     <string name="login_feature_discussions">Discussões</string>
     <string name="login_feature_notifications">Notificações</string>
@@ -89,7 +89,7 @@
     <string name="enable_mirror">Activar os espelhos de aceleração</string>
     <string name="multithread">Transferência multithreaded blocked</string>
     <string name="thread_count">Tópicos (por omissão 64, máx 128)</string>
-    <string name="thread_label">%1$d threads</string>
+    <string name="thread_label">%1$d tópicos</string>
     <string name="mirror_note">Arquivos pequenos usam automaticamente menos threads. Se a leitura múltipla for rejeitada ou falhar repetidamente, o aplicativo cai para download de fio único com suporte de currículo automaticamente; nenhuma mudança manual é necessária.</string>
     <string name="probe_mirrors">Sonda estes espelhos.</string>
     <string name="probing">A verificar...</string>
@@ -151,7 +151,7 @@
     <string name="home_favorite_desc">Favorito</string>
     <string name="home_full_text">Completo</string>
     <string name="home_updated">Atualizado %1$s</string>
-    <string name="home_issues">%1$d issues</string>
+    <string name="home_issues">%1$d problemas</string>
     <string name="home_favorited_to">Salvo em “%1$s”</string>
     <string name="home_desc_title">Repository descrição para %1$s</string>
     <string name="home_copy">Copiar</string>
@@ -277,10 +277,10 @@
     <string name="csv_f4f38064f7">Seguindo</string>
     <string name="csv_0a6d2cb2b5">Nenhuma atividade pública ainda</string>
     <string name="csv_043b3793f9">Desconhecido Repository</string>
-    <string name="csv_c270fc6fc9">Repository</string>
-    <string name="csv_42eebd7c9d">PULL request</string>
+    <string name="csv_c270fc6fc9">Repositório</string>
+    <string name="csv_42eebd7c9d">Pull request</string>
     <string name="csv_14d342362f">Tags</string>
-    <string name="csv_93f959ef1b">Commit</string>
+    <string name="csv_93f959ef1b">Mensagem do commit</string>
 <string name="csv_951a339c52">(sem commit)</string>
     <string name="csv_5b0520a9bf">Aplicação</string>
     <string name="csv_20def79426">Imagens</string>
@@ -361,7 +361,7 @@
     <string name="csv_1ec119dc32">O status é salvo pelo GraphQL oficial do GitHub, não só nesta máquina; as mudanças externas serão sincronizadas silenciosamente nesta página, e serão atualizadas assim que estiver definido/limpado.</string>
     <string name="csv_df16968550">(previsão do estatuto)</string>
     <string name="csv_3598b3811a">Configuração do estado do GitHub</string>
-    <string name="csv_60d4e1905a">Emoticons</string>
+    <string name="csv_60d4e1905a">Emojis</string>
     <string name="csv_6bde64ce53">Comentários (até 80 caracteres)</string>
     <string name="csv_406c435935">Disponibilidade ocupada/limitada</string>
     <string name="csv_f1618938b1">Aparecerá como “Busy” para que outros possam vê-lo</string>
@@ -452,7 +452,7 @@
     <string name="csv_917b6e69bb">Cabeça de origem branch</string>
     <string name="csv_87bd675f4b">Descrição (opcional)</string>
     <string name="csv_25dff498e3">Criar como rascunho</string>
-    <string name="csv_93134eeefe">Commit.</string>
+    <string name="csv_93134eeefe">Commit…</string>
     <string name="csv_30509e2233">Commit fusão</string>
     <string name="csv_82005836e8">Sem Seguimento</string>
     <string name="csv_4c0a3ab48e">Seguir</string>
@@ -476,12 +476,12 @@
     <string name="csv_0c7a9dc7af">Empurrando o código</string>
     <string name="csv_ff40a42440">Criadobranch/repository/tag</string>
     <string name="csv_bfc99a5d5c">Issue é manipulado</string>
-    <string name="csv_381e256c19">PULL request</string>
+    <string name="csv_381e256c19">Ação em pull request</string>
     <string name="csv_040de08aa2">Avaliado o pull request</string>
     <string name="csv_a943b4cbae">Reexame do pull request</string>
     <string name="csv_db0af9ed61">Estrela</string>
     <string name="csv_38e1414590">Forkarepository</string>
-    <string name="csv_83fda10671">Released</string>
+    <string name="csv_83fda10671">Versão publicada</string>
     <string name="csv_8db9fec2cf">Comentário sobre o issue</string>
     <string name="csv_607b1aa15b">Removido branch/etiqueta</string>
     <string name="csv_ca89c643bd">Colaboradores alterados</string>
@@ -496,13 +496,13 @@
     <string name="csv_83611abd5f">Publicar</string>
     <string name="csv_32ac152be1">Atualizar</string>
     <string name="csv_2b6bc0f293">Acção</string>
-    <string name="csv_59a6f68a0c">Issue</string>
+    <string name="csv_59a6f68a0c">Link da issue</string>
     <string name="csv_0a60ac8f02">Sim.</string>
     <string name="csv_c9744f45e7">Não</string>
     <string name="csv_58b0f08468">Ligação PR</string>
     <string name="csv_0344849235">Conteúdo das observações</string>
     <string name="csv_84a3a7a018">Link para comentários</string>
-    <string name="csv_0fc4b3b5d0">Release</string>
+    <string name="csv_0fc4b3b5d0">Link da versão</string>
     <string name="csv_12020e7aeb">Fork para</string>
     <string name="csv_db22437a07">Atribuído a</string>
     <string name="csv_d7f894f017">Status da revisão</string>
@@ -534,7 +534,7 @@
     <string name="csv_313dfaf151">De</string>
     <string name="csv_c759f298c7">Localização Repository</string>
     <string name="csv_6c9bb9b3b0">O novo download começou e este progresso está sendo localizado</string>
-    <string name="csv_754569beed">Re-download</string>
+    <string name="csv_754569beed">Baixar novamente</string>
     <string name="csv_f3b07ee4c7">Registo apagado (arquivo local retido)</string>
     <string name="csv_370888fb8e">Registros excluídos, caches locais e downloads de sistema</string>
     <string name="csv_5672958735">Os registos foram apagados, mas os ficheiros locais não podem ser encontrados ou apagados</string>
@@ -567,7 +567,7 @@
     <string name="csv_a894a2b760">A ler o registo deste passo...</string>
     <string name="csv_5efa66f681">Sem saída do log a partir desta etapa</string>
     <string name="csv_8d01610144">Baixar o registro completo</string>
-    <string name="csv_421991af6c">MMM d</string>
+    <string name="csv_421991af6c">d MMM</string>
     <string name="csv_aa12d6cb8c">Ayyy MMM d</string>
     <string name="csv_4181f7fe2a">Agora mesmo.</string>
     <string name="csv_28c644cd52">Menos de um segundo</string>
@@ -656,7 +656,7 @@
     <string name="csv_4b130c3195">Release criado</string>
     <string name="csv_fa6362d9b2">Markdown</string>
     <string name="csv_70b516446c">Release actualizado</string>
-    <string name="csv_b23f68cb6f">&lt;loc_0&gt;</string>
+    <string name="csv_b23f68cb6f">Traduzindo…</string>
     <string name="csv_001f28364a">Códigos/Símbolos</string>
     <string name="csv_0375083d8d">Reconhecimento automático</string>
     <string name="csv_b8bb8388b2">Tradução...</string>
@@ -686,7 +686,7 @@
     <string name="csv_0f5849c44b">Repository actualizações</string>
     <string name="csv_c989d2dc24">Push de código recente</string>
     <string name="csv_33318a4afa">Recente releases</string>
-    <string name="csv_972d5f82f3">Volume</string>
+    <string name="csv_972d5f82f3">Tamanho</string>
     <string name="csv_1a8f1f1b9d">Página inicial do autor</string>
     <string name="csv_ea0009993a">Transferir o código- fonte</string>
     <string name="csv_f3255c435b">Não traduzidas</string>
@@ -698,7 +698,7 @@
     <string name="csv_64bceb848a">Readme salvo</string>
     <string name="csv_3ba63d4da6">Não commit registo</string>
     <string name="csv_d60825c7a7">Pessoas que clicaram em Star</string>
-    <string name="csv_23a5bcc71d">Forked Repository</string>
+    <string name="csv_23a5bcc71d">Repositório com fork</string>
     <string name="csv_a99c715907">Pessoas que se preocupam com o repositório</string>
     <string name="csv_5584b3522a">Contribuidores</string>
 <string name="csv_9424720512">O GitHub não torna pública a lista de stars deste repositório (limitação da API oficial); os seus próprios repositórios costumam ser visíveis.</string>
@@ -819,7 +819,7 @@
     <string name="csv_b85270cd3c">Reproduzir</string>
     <string name="csv_6a6af6da87">Toque em para jogar/pausar e arraste a barra de progresso para avançar rapidamente ou rebobinar</string>
     <string name="csv_62a33abd9b">A ler...</string>
-    <string name="csv_430bb5a05c">Click + on the right to select directly from your repository and the already-Star repository; the input box is only used to manually fill in owner/repo. The deletion on the left simply removes the focus poll and does not block the repository; to stop the notification of the repository completely, click the mute button on the right.</string>
+    <string name="csv_430bb5a05c">Toque em + à direita para escolher diretamente dos seus repositórios e dos que você favoritou.</string>
     <string name="csv_2b442d578b">Todos os três espelhos embutidos estão disponíveis atualmente; o gitmirror/MOEYY/LLKKK desativado será limpo automaticamente. O espelho só está disponível para github.com/raw/codeload, workflowartifact e log deve ir para a API oficial.</string>
     <string name="csv_c63cd591bc">Https://endereço de espelho/</string>
     <string name="csv_e6ee3b75fd">Enviando...</string>
@@ -860,7 +860,7 @@
     <string name="csv_3e46c6ac1b">Respostas aceites</string>
     <string name="csv_4a126da5ac">Não foi encontrada tal discussão</string>
     <string name="csv_7671debae7">Respostas</string>
-    <string name="csv_f2f51e16e7">&lt;per_0&gt; .</string>
+    <string name="csv_f2f51e16e7">Respondendo à discussão…</string>
     <string name="csv_4bea887d8d">Resposta recebida</string>
     <string name="csv_4cbdc074f5">Este ramo não tem código para ler no momento; se o repositório estiver vazio, ele mostrará uma pasta vazia. Clique novamente para tentar puxar novamente</string>
     <string name="csv_6336b4de88">Superior</string>
@@ -880,7 +880,7 @@
     <string name="csv_ab07fc5fe5">Indique o que deseja procurar primeiro</string>
     <string name="csv_4fe3ad9137">Esta é uma pasta, por favor retorne à lista</string>
     <string name="csv_763204400e">O arquivo pode ter sido excluído ou renomeado e não está presente na ramificação atual,</string>
-<string name="csv_ba022002ae">or the file name may contain special characters such as + ,% , etc. . N</string>
+    <string name="csv_ba022002ae">ou o nome do arquivo pode conter caracteres especiais como + , %</string>
     <string name="csv_719b303539">Você pode retornar para a lista de arquivos de atualização anterior para confirmar; ou clique em "Baixar arquivo diretamente" para tentar o endereço original.</string>
     <string name="csv_121c568115">Processando o endereço de arquivo grande do Git LFS...</string>
     <string name="csv_c20818ddd0">Digite o nome completo do arquivo (atualmente apenas o caminho da pasta)</string>
@@ -954,8 +954,8 @@
     <string name="csv_6d2142ebff">Workflow notificação</string>
     <string name="csv_2dfa2a6481">Notificação GitHub</string>
     <string name="csv_c8807ac295">Nova Estrela</string>
-    <string name="csv_6c811f39be">Workflow status</string>
-    <string name="csv_212510fb1a">Release</string>
+    <string name="csv_6c811f39be">Status do workflow</string>
+    <string name="csv_212510fb1a">Atualização de versão</string>
     <string name="csv_fc227d289b">Transferência completa</string>
     <string name="csv_ae38f4eda5">Escuta de fundo</string>
     <string name="csv_d89a0b161b">Versão sem nome</string>
@@ -1053,8 +1053,8 @@
     <string name="dyn_8c91826c08">%1$s foi removido (retenção de pontos de paragem)</string>
     <string name="dyn_87f78ed483">%1$s · %2$s · de %3$s</string>
     <string name="dyn_e10c6c59a0">Quando os dados móveis %1$s</string>
-    <string name="dyn_88a024a5a2">%1$s repository</string>
-    <string name="dyn_c5d461f1e6">%1$s repository</string>
+    <string name="dyn_88a024a5a2">%1$s repositório</string>
+    <string name="dyn_c5d461f1e6">%1$s repositório</string>
     <string name="dyn_aa56ad2f47">Adicionar a %1$s</string>
     <string name="dyn_4244d4897e">Colecção criada: %1$s</string>
     <string name="dyn_94b6f1c270">Excluir "%1$s"? Os repositórios dentro não serão excluídos do GitHub, apenas removidos desta coleção.</string>
@@ -1093,7 +1093,7 @@
     <string name="dyn_df978d330f">Enviando %1$s...</string>
     <string name="dyn_a7f8efe10b">Enviando %1$s</string>
     <string name="dyn_e263964136">Activo %1$s enviado</string>
-    <string name="dyn_98f5a3e1c5">Releases (%1$s)</string>
+    <string name="dyn_98f5a3e1c5">Versões (%1$s)</string>
     <string name="dyn_6ff9b4326a">%1$s GitHub downloads cumulativos %2$s</string>
     <string name="dyn_99021a48c0">Iniciar a transferência %1$s...</string>
     <string name="dyn_6068892c88">Release %1$s foi criado</string>
@@ -1123,7 +1123,7 @@
     <string name="dyn_d71994e064">%1$s carregado</string>
     <string name="dyn_ba18a80f9f">%1$s Contribuições</string>
     <string name="dyn_9ee5e589ab">Total %1$s resultados carregados %2$s</string>
-    <string name="dyn_598ab3a498">%1$s repository</string>
+    <string name="dyn_598ab3a498">%1$s repositório</string>
     <string name="dyn_907594da0d">A carga falhou: %1$s</string>
     <string name="dyn_b38bb1e5c2">Sucesso (%1$s): %2$s</string>
     <string name="dyn_c1f68f36ef">A tradução falhou: %1$s</string>
@@ -1154,14 +1154,14 @@
     <string name="dyn_f685f1c099">Alvo: %1$s □</string>
     <string name="dyn_765b662b1a">Traduzido de %1$s ·</string>
     <string name="dyn_e9e9580237">Falha: %1$s</string>
-    <string name="dyn_63d9883b9b">%1$s repository</string>
+    <string name="dyn_63d9883b9b">%1$s repositório</string>
     <string name="dyn_ca8cbc9333">%1$s seguidor</string>
     <string name="dyn_9bc9b98070">%1$s a seguir</string>
     <string name="dyn_75bf66411c">Empresa: %1$s</string>
     <string name="dyn_2f059af9f0">Localização: %1$s</string>
     <string name="dyn_b1b8f730bb">Blog: %1$s</string>
     <string name="dyn_0438a9b57e">Adicionar a %1$s</string>
-    <string name="dyn_a7efb3c717">Repositories %1$s</string>
+    <string name="dyn_a7efb3c717">Repositórios %1$s</string>
     <string name="dyn_f6b651cbf9">%1$s · toque em para ver os detalhes</string>
     <string name="dyn_734301ad96">Sem seguimento %1$s</string>
     <string name="dyn_ecf2febe3d">Falha ao seguir: %1$s</string>
@@ -1259,7 +1259,7 @@
     <string name="search_failed_retry">Falha na solicitação de pesquisa: %1$s, toque novamente</string>
     <string name="translate_already">Já em %1$s</string>
     <string name="fork_notify_title">Alguém fork a repository</string>
-    <string name="fork_notify_body">%1$s forked %2$s</string>
+    <string name="fork_notify_body">%1$s fez fork de %2$s</string>
     <string name="watch_notify_title">Alguém assistiu a repository</string>
     <string name="watch_notify_body">%1$s observou %2$s</string>
     <string name="follow_notify_title">Alguém te seguiu.</string>
@@ -1280,7 +1280,7 @@
     <string name="dl_slow_large_body">%1$s é grande (cerca de %2$d MB) e a conexão é lenta; pode demorar um pouco. Você pode continuar esperando ou cancelar.</string>
 <string name="dl_saving">100% transferido · A guardar…</string>
     <string name="dl_single_download">Transferência de fio único</string>
-    <string name="dl_mt_threads">%1$s threads</string>
+    <string name="dl_mt_threads">%1$s tópicos</string>
     <string name="dl_segment_unsupported_http">Este espelho não suporta solicitações de intervalo (HTTP %1$d, mudando para thread único</string>
     <string name="dl_segment_start_mismatch">Segmento inicial descompasso: %1$s</string>
     <string name="dl_segment_incomplete">Segmento incompleto: %1$s/%2$s</string>
@@ -1379,4 +1379,8 @@
     <string name="notif_clear_sel_text">A%1$dAs notificações seleccionadas serão ocultadas neste dispositivo permanentemente. Elas não voltarão depois de actualizar ou reiniciar, e nada mudará no GitHub.</string>
     <string name="account_delete_title">Apagar esta conta</string>
     <string name="account_delete_text">%1$s será removido deste dispositivo. Você precisa entrar novamente para adicioná-lo de volta.</string>
+    <string name="feature_issues">Issues</string>
+    <string name="feature_wiki">Wiki</string>
+    <string name="feature_projects">Projects</string>
+    <string name="feature_discussions">Discussões</string>
 </resources>

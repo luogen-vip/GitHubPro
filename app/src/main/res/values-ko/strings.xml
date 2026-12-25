@@ -36,7 +36,7 @@
     <string name="login_token_tab">액세스 토큰</string>
     <string name="login_oauth_tab">웹 오스</string>
     <string name="login_token_title">개인 액세스토큰</string>
-    <string name="login_recommended">Recommended</string>
+    <string name="login_recommended">추천</string>
     <string name="login_token_hint">ghp_... 또는 github_pat_...</string>
     <string name="login_token_scope">구성 범위: repo / 워크플로우 / 알림 / 사용자 / delete_repo / 쓰기:discussion</string>
     <string name="login_generate_token">의 확장토큰GitHub에서</string>
@@ -171,7 +171,7 @@
     <string name="filter_closed">종료됨</string>
     <string name="filter_star_most">스타 많은 순</string>
     <string name="filter_recent_updated">최근 업데이트</string>
-    <string name="filter_fork_most">Most forks</string>
+    <string name="filter_fork_most">포크 많은 순</string>
     <string name="filter_best_match">가장 좋은 경기</string>
     <string name="common_repos">리포지터리</string>
     <string name="common_users">사용자 이름</string>
@@ -206,7 +206,7 @@
     <string name="csv_2f4aaddde3">삭제</string>
     <string name="csv_939d5345ad">커밋</string>
     <string name="csv_22b4334f91">퀵메뉴</string>
-    <string name="csv_912302cb02">Browser</string>
+    <string name="csv_912302cb02">브라우저</string>
     <string name="csv_7610aba076">이슈</string>
     <string name="csv_e74989eb5c">릴리스</string>
     <string name="csv_06e004ef21">코드</string>
@@ -368,7 +368,7 @@
     <string name="csv_2098cd66d9">얼마나 길게 지울 것</string>
     <string name="csv_7a3bc120a0">1시간</string>
     <string name="csv_b54746a436">4시간</string>
-    <string name="csv_800dfdd902">Today</string>
+    <string name="csv_800dfdd902">오늘</string>
     <string name="csv_7252058021">이번 주</string>
     <string name="csv_a496394d4d">누가 볼 수 있습니다</string>
     <string name="csv_dbe48d4698">- 한국어</string>
@@ -568,12 +568,12 @@
     <string name="csv_5efa66f681">이 단계에서 로그 출력 없음</string>
     <string name="csv_8d01610144">전체 로그 다운로드</string>
     <string name="csv_421991af6c">₢ 킹</string>
-    <string name="csv_aa12d6cb8c">yyyy MMM d</string>
+    <string name="csv_aa12d6cb8c">yyyy년 M월 d일</string>
     <string name="csv_4181f7fe2a">뚱 베어</string>
     <string name="csv_28c644cd52">두 번째 미만</string>
 <string name="csv_1da7adbbd9">%.1f s</string>
     <string name="csv_52e6abbe5c">뚱 베어</string>
-    <string name="csv_97d0761438">Text</string>
+    <string name="csv_97d0761438">텍스트</string>
     <string name="csv_0705f71c49">당신에 게 할당</string>
     <string name="csv_14f79eb5d7">견적 요청</string>
     <string name="csv_ff42355b04">팀에 대해</string>
@@ -654,7 +654,7 @@
     <string name="csv_8e293d430c">태그 (예: V1.0.0)</string>
 <string name="csv_c5acebf21e">설명(Markdown 지원)</string>
     <string name="csv_4b130c3195">릴리스 생성</string>
-    <string name="csv_fa6362d9b2">Markdown</string>
+    <string name="csv_fa6362d9b2">설명(Markdown)</string>
     <string name="csv_70b516446c">릴리스 업데이트</string>
     <string name="csv_b23f68cb6f">&lt;loc_0&gt;을</string>
     <string name="csv_001f28364a">부호/symbols</string>
@@ -712,7 +712,7 @@
     <string name="csv_def9e98b60">뚱 베어</string>
     <string name="csv_c9d522fe73">현재 리포지터리</string>
     <string name="csv_4fba1a220b">현재 범위는 실제로 비어있다 (true 0, 권한 실패).</string>
-    <string name="csv_6c92bfdbf1">Gists</string>
+    <string name="csv_6c92bfdbf1">Gist 코드 스니펫</string>
     <string name="csv_17228a71dc">Gist의 모든 목록, 클릭 항목을 복사/보기 브라우저에서</string>
     <string name="csv_77d29083e7">계정이 아직 공개되지 않습니다; 오른쪽 상단을 클릭 + 새로운 것을 만들.</string>
     <string name="csv_7f714d67a9">403은 토큰이 gist 권한이 부족한다는 것을 나타냅니다. GitHub Settings → 응용 프로그램으로 이동하고 gist를 확인하고 로그인하십시오.</string>
@@ -860,7 +860,7 @@
     <string name="csv_3e46c6ac1b">자주 묻는 질문</string>
     <string name="csv_4a126da5ac">그런 토론이 발견되지 않았습니다.</string>
     <string name="csv_7671debae7">이름 *</string>
-    <string name="csv_f2f51e16e7">&lt;per_0&gt; .</string>
+    <string name="csv_f2f51e16e7">토론에 답글…</string>
     <string name="csv_4bea887d8d">답변 받기</string>
     <string name="csv_4cbdc074f5">이 지점은 순간에 읽는 코드가 없습니다. 저장소가 비어있는 경우 빈 디렉토리를 표시 할 것입니다. 다시 끌어 넣기 위해 다시 구문을 클릭합니다.</string>
     <string name="csv_6336b4de88">의 특징</string>
@@ -880,7 +880,7 @@
     <string name="csv_ab07fc5fe5">먼저 검색하고 싶은 것을 입력하십시오.</string>
     <string name="csv_4fe3ad9137">이 디렉토리는 목록으로 돌아갑니다.</string>
     <string name="csv_763204400e">파일이 삭제되거나 이름을 변경하고 현재 지점에서 제시되지 않을 수 있습니다.</string>
-<string name="csv_ba022002ae">or the file name may contain special characters such as + ,% , etc. . N</string>
+    <string name="csv_ba022002ae">또는 파일 이름에 + , % 같은 특수 문자가 포함되어 있을 수 있습니다</string>
     <string name="csv_719b303539">이전의 새로 고침 파일 목록으로 돌아갈 수 있습니다. 또는 "파일을 직접 다운로드"를 클릭하여 원본 주소를 시도하십시오.</string>
     <string name="csv_121c568115">Parsing Git LFS 큰 파일 주소 ...</string>
     <string name="csv_c20818ddd0">전체 파일 이름을 입력하십시오 (현재 폴더 경로 만)</string>
@@ -1049,7 +1049,7 @@
     <string name="dyn_a221929911">거울 %1$s</string>
     <string name="dyn_ac378476b1">모바일 데이터 %1$s</string>
     <string name="dyn_d82566fe26">%1$s 실패 (지원되는 이력서)</string>
-    <string name="dyn_bf64e103fb">%1$s reserved</string>
+    <string name="dyn_bf64e103fb">%1$s 예약됨</string>
     <string name="dyn_8c91826c08">%1$s 제거되었습니다 (breakpoint 보유)</string>
     <string name="dyn_87f78ed483">%1$s · %2$s · %3$s</string>
     <string name="dyn_e10c6c59a0">모바일 데이터 %1$s</string>
@@ -1114,7 +1114,7 @@
     <string name="dyn_c98304dcce">삭제 실패: %1$s</string>
     <string name="dyn_d665280c61">원본 텍스트는 이미 %1$s, 번역을 강제 할 필요가 없습니다</string>
     <string name="dyn_5dd7f7b052">README 번역 실패: %1$s</string>
-    <string name="dyn_67d73fb8f5">Already %1$s</string>
+    <string name="dyn_67d73fb8f5">이미 %1$s</string>
     <string name="dyn_30540d3aac">대상: %1$s ▾</string>
     <string name="dyn_8ab14b7df3">번역 실패: %1$s</string>
     <string name="dyn_5de5c16886">%1$s 커밋</string>
@@ -1149,7 +1149,7 @@
     <string name="dyn_c7dd7352c1">%1$s 선택</string>
     <string name="dyn_5e9ad191cf">업데이트 %1$s</string>
     <string name="dyn_ada5505a9d">업데이트 %1$s 추종자 %2$s</string>
-    <string name="dyn_fdef69f170">Already %1$s</string>
+    <string name="dyn_fdef69f170">이미 %1$s</string>
     <string name="dyn_54f2cf9aaf">출처: %1$s</string>
     <string name="dyn_f685f1c099">대상: %1$s ▾</string>
     <string name="dyn_765b662b1a">%1$s ·</string>
@@ -1310,7 +1310,7 @@
     <string name="shortcut_create">...리포지터리</string>
     <string name="shortcut_newissue">...이슈</string>
     <string name="shortcut_notifications">알림</string>
-    <string name="shortcut_downloads">Downloads</string>
+    <string name="shortcut_downloads">다운로드 관리</string>
     <string name="shortcut_account">계좌정보</string>
     <string name="shortcut_switch_account">스위치 계정</string>
     <string name="shortcut_add_account">계정 만들기</string>
@@ -1349,7 +1349,7 @@
     <string name="detect_en_latin">English (라틴 스크립트)</string>
     <string name="wv_refresh">새로고침</string>
     <string name="wv_copy_link">링크 복사</string>
-    <string name="wv_share">Share</string>
+    <string name="wv_share">공유</string>
     <string name="wv_more">더보기</string>
     <string name="wv_open_external">다른 앱에서 열기</string>
     <string name="wv_ua_title">사용자 에이전트 (UA)</string>
@@ -1363,7 +1363,7 @@
     <string name="wv_open_failed">이 페이지를 열 수 없습니다</string>
     <string name="dl_search_hint">다운로드 검색, 파일 이름 또는 리포지터리</string>
     <string name="dl_search_empty">일치하는 다운로드 없음</string>
-    <string name="dl_share">Share</string>
+    <string name="dl_share">공유</string>
     <string name="home_private_repos">%1$d 개인 리포지터리</string>
     <string name="run_queued_duration">대기 중</string>
     <string name="img_loading">로딩 ...</string>
@@ -1379,4 +1379,8 @@
     <string name="notif_clear_sel_text">%1$d 선택된 알림은 이 장치에서 영구적으로 숨길 것입니다. 새로 고침하거나 재시작 후 다시 돌아올 수 없으며 GitHub에서 변경할 수 없습니다.</string>
     <string name="account_delete_title">이 계정 삭제</string>
     <string name="account_delete_text">%1$s이 장치에서 제거됩니다. 다시 다시 추가하려면 로그인해야합니다.</string>
+    <string name="feature_issues">이슈</string>
+    <string name="feature_wiki">Wiki</string>
+    <string name="feature_projects">Projects</string>
+    <string name="feature_discussions">토론</string>
 </resources>

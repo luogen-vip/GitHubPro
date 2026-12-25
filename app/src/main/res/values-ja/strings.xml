@@ -29,7 +29,7 @@
     <string name="login_subtitle">ルーゲンビルド・クライアント</string>
     <string name="login_feature_repos">リポジトリ&amp;コード</string>
     <string name="login_feature_workflows">ワークフロー</string>
-    <string name="login_feature_issues_prs">Issues &amp; PRs</string>
+    <string name="login_feature_issues_prs">イシューと PR</string>
     <string name="login_feature_releases">リリース</string>
     <string name="login_feature_discussions">ディスカッション</string>
     <string name="login_feature_notifications">通知</string>
@@ -117,7 +117,7 @@
     <string name="app_version">GitHub Pro %1$s · Luogen 制作</string>
     <string name="data_source">GitHub の REST/GraphQL API からのすべてのデータが取得できます。</string>
     <string name="common_all_languages">すべての言語</string>
-    <string name="home_public_repos">%1$d public repositories</string>
+    <string name="home_public_repos">%1$d 件の公開リポジトリ</string>
     <string name="home_followers">%1$d フォロワー</string>
     <string name="home_following">%1$d 以下</string>
     <string name="home_sort_updated">最近更新</string>
@@ -151,7 +151,7 @@
     <string name="home_favorite_desc">お気に入り</string>
     <string name="home_full_text">ふるさと</string>
     <string name="home_updated">%1$s 更新</string>
-    <string name="home_issues">%1$d issues</string>
+    <string name="home_issues">%1$d 件のイシュー</string>
     <string name="home_favorited_to">%1$s に保存</string>
     <string name="home_desc_title">リポジトリ の記述 %1$s</string>
     <string name="home_copy">コピー</string>
@@ -328,7 +328,7 @@
     <string name="csv_fc1ba0e06e">リポジトリを削除</string>
     <string name="csv_31760bfcc5">まだコントリビューターのデータはありません。</string>
     <string name="csv_5cc938c178">パッケージ</string>
-    <string name="csv_5092c7200a">Create a new Gist</string>
+    <string name="csv_5092c7200a">新しい Gist を作成</string>
     <string name="csv_ef17979507">新しいタグを作成する</string>
     <string name="csv_fdf2745e78">新しいマイルストーンを作成する</string>
     <string name="csv_e83db65e83">説明(空)</string>
@@ -447,12 +447,12 @@
     <string name="csv_0881570719">送信する..。</string>
     <string name="csv_4f02d2efe0">リクエストの送信</string>
     <string name="csv_76ee3d7e23">新規作成 プルリクエスト</string>
-    <string name="csv_539e02efe7">Current repository branch</string>
+    <string name="csv_539e02efe7">現在のリポジトリのブランチ</string>
     <string name="csv_b9132435c8">ターゲット ブランチ ベース (マージ)</string>
     <string name="csv_917b6e69bb">ソース ブランチ ヘッド</string>
     <string name="csv_87bd675f4b">記述(任意)</string>
     <string name="csv_25dff498e3">草案として作成</string>
-    <string name="csv_93134eeefe">Commit.</string>
+    <string name="csv_93134eeefe">コミット中…</string>
     <string name="csv_30509e2233">コミットマージ</string>
     <string name="csv_82005836e8">フォロー解除</string>
     <string name="csv_4c0a3ab48e">フォロー</string>
@@ -621,7 +621,7 @@
     <string name="csv_cfc662d64a">MIT ライセンスの完全なテキストで貼り付ける。これは LICENSE ファイルとして作成されます。</string>
     <string name="csv_99c30adce7">ヒント： 左空白の場合は上のテンプレートを使用します。 LICENSEファイルとして実際のコミットとして入力されます。</string>
     <string name="csv_b9613078b8">機能スイッチ</string>
-    <string name="csv_5aafc239ba">Enable issue Issues</string>
+    <string name="csv_5aafc239ba">イシュー機能を有効化</string>
     <string name="csv_497152493c">Wiki を有効にする</string>
     <string name="csv_cdaf10183c">プロジェクトを有効活用</string>
     <string name="csv_8a22811eac">ディスカッションの有効化</string>
@@ -654,9 +654,9 @@
     <string name="csv_8e293d430c">タグ (例： V1.0.0)</string>
 <string name="csv_c5acebf21e">説明（Markdown 対応）</string>
     <string name="csv_4b130c3195">リリース 作成</string>
-    <string name="csv_fa6362d9b2">Markdown</string>
+    <string name="csv_fa6362d9b2">説明（Markdown）</string>
     <string name="csv_70b516446c">リリース 更新</string>
-    <string name="csv_b23f68cb6f">&lt;loc_0&gt;</string>
+    <string name="csv_b23f68cb6f">翻訳中</string>
     <string name="csv_001f28364a">コード/シンボル</string>
     <string name="csv_0375083d8d">自動認識</string>
     <string name="csv_b8bb8388b2">翻訳..。</string>
@@ -712,7 +712,7 @@
     <string name="csv_def9e98b60">それを離れて置く</string>
     <string name="csv_c9d522fe73">現在のリポジトリ</string>
     <string name="csv_4fba1a220b">現在のスコープは確かに空です(true 0、権限の失敗ではありません)。</string>
-    <string name="csv_6c92bfdbf1">Gists</string>
+    <string name="csv_6c92bfdbf1">Gist コードスニペット</string>
     <string name="csv_17228a71dc">リストの全てのGistをクリックし、アイテムをクリックしてブラウザでコピー/ビューします。</string>
     <string name="csv_77d29083e7">アカウントは公開/プライベートではなく、右上の+をクリックして新しいアカウントを作成します。</string>
     <string name="csv_7f714d67a9">403 は、トークンが gist 権限を欠いていることを示します。 GitHub 設定 → アプリケーションに移動し、 gs をチェックして、 ログをバックアップします。</string>
@@ -838,7 +838,7 @@
     <string name="csv_288f0c404c">クリア</string>
 <string name="csv_786fd32175">GitHub の検索には制限があります（コード/イシューは REST 検索で毎分上限あり）。30〜60 秒待って再試行してください。リポジトリとユーザーの検索は GraphQL に切り替わっており、制限はありません。</string>
     <string name="csv_e1898c28dd">タイムアウト、ネットワーク、または GitHub の応答を遅すぎると、再試行をクリックします。</string>
-    <string name="csv_977676f238">Search Repository/user/code/issue</string>
+    <string name="csv_977676f238">リポジトリ / ユーザー / コード / イシューを検索</string>
     <string name="csv_c3fc93abca">探す..。</string>
     <string name="csv_ec6049efef">失敗した検索</string>
     <string name="csv_afbf4833dd">人気 リポジトリ 推奨事項</string>
@@ -860,7 +860,7 @@
     <string name="csv_3e46c6ac1b">回答の受け付け</string>
     <string name="csv_4a126da5ac">そのような議論が見つかりませんでした</string>
     <string name="csv_7671debae7">回答</string>
-    <string name="csv_f2f51e16e7">&lt;per_0&gt; 。</string>
+    <string name="csv_f2f51e16e7">ディスカッションに返信…</string>
     <string name="csv_4bea887d8d">返信 受付</string>
     <string name="csv_4cbdc074f5">このブランチには、リポジトリが空の場合、空のディレクトリが表示されます。再試行をクリックしてもう一度プルします。</string>
     <string name="csv_6336b4de88">スーペリア</string>
@@ -880,7 +880,7 @@
     <string name="csv_ab07fc5fe5">最初に検索したいものを入力してください</string>
     <string name="csv_4fe3ad9137">ディレクトリです。リストに戻る</string>
     <string name="csv_763204400e">ファイルが削除されたり名前を変更したり、現在のブランチに表示されていない場合があります。</string>
-<string name="csv_ba022002ae">or the file name may contain special characters such as + ,% , etc. . N</string>
+    <string name="csv_ba022002ae">またはファイル名に +、% などの特殊文字が含まれている</string>
     <string name="csv_719b303539">以前のリフレッシュファイルリストに戻り、確認するか、「ファイルを直接ダウンロード」をクリックして元のアドレスを試すことができます。</string>
     <string name="csv_121c568115">Git LFS の大きなファイルアドレスをパースする..。</string>
     <string name="csv_c20818ddd0">ファイル名を入力してください(現在のフォルダパスのみ)</string>
@@ -1053,8 +1053,8 @@
     <string name="dyn_8c91826c08">%1$sを削除しました(ブレイクポイント保持)</string>
     <string name="dyn_87f78ed483">%1$s・%2$s・%3$sから</string>
     <string name="dyn_e10c6c59a0">モバイルデータ%1$s</string>
-    <string name="dyn_88a024a5a2">%1$s repository</string>
-    <string name="dyn_c5d461f1e6">%1$s repository</string>
+    <string name="dyn_88a024a5a2">%1$s 件のリポジトリ</string>
+    <string name="dyn_c5d461f1e6">%1$s 件のリポジトリ</string>
     <string name="dyn_aa56ad2f47">%1$s に追加</string>
     <string name="dyn_4244d4897e">コレクション作成： %1$s</string>
     <string name="dyn_94b6f1c270">「%1$s」を削除しますか? 内部のリポジトリはGitHubから削除されず、このコレクションから削除されます。</string>
@@ -1066,7 +1066,7 @@
     <string name="dyn_c373a434b9">反応失敗： %1$s</string>
     <string name="dyn_18126e0380">ディスカッション(%1$s) 。。</string>
     <string name="dyn_00b191a243">[写真 ] %1$s</string>
-    <string name="dyn_ee919c5026">More capabilities · %1$s/%2$s</string>
+    <string name="dyn_ee919c5026">その他の機能 · %1$s/%2$s</string>
     <string name="dyn_161cb6ca1c">ここでは、[現在のリポジトリ]の[%1$s/%2$sの機能は次のとおりです。ページ、デプロイメント、環境、ブランチ保護、依存ボット、チェック、ラベル、マイルストーン、PR、トラフィックはすべてこのリポジトリに属しています。 ホームページ「もっと」は、同じレベルのデータセットではありません。</string>
     <string name="dyn_1af85e5459">失敗した負荷： %1$s</string>
     <string name="dyn_83acaecf63">操作失敗： %1$s</string>
@@ -1096,7 +1096,7 @@
     <string name="dyn_98f5a3e1c5">リリース (%1$s))</string>
     <string name="dyn_6ff9b4326a">%1$s GitHub 累積ダウンロード %2$s</string>
     <string name="dyn_99021a48c0">ダウンロードを開始 %1$s..。</string>
-    <string name="dyn_6068892c88">Release %1$s has been created</string>
+    <string name="dyn_6068892c88">リリース %1$s が作成されました</string>
     <string name="dyn_dd6d8cc21f">「%1$s」にスターレッド</string>
     <string name="dyn_3c0649c5d2">操作失敗： %1$s</string>
     <string name="dyn_a66919e370">操作失敗： %1$s</string>
@@ -1110,20 +1110,20 @@
     <string name="dyn_8245ac235d">・イシュー %1$s</string>
     <string name="dyn_5d1866b2f9">GitHub サーバーから %1$s/%2$s を実際に削除します。 リポジトリ名を入力して確認します。</string>
     <string name="dyn_aecbd47721">%1$s に記入します。</string>
-    <string name="dyn_f6d7b6047e">Repository %1$s/%2$s has been deleted</string>
+    <string name="dyn_f6d7b6047e">リポジトリ %1$s/%2$s は削除されました</string>
     <string name="dyn_c98304dcce">失敗した削除： %1$s</string>
     <string name="dyn_d665280c61">元のテキストは既に %1$s で、翻訳を強制する必要はありません。</string>
     <string name="dyn_5dd7f7b052">README 翻訳が失敗しました： %1$s</string>
     <string name="dyn_67d73fb8f5">すでに %1$s</string>
     <string name="dyn_30540d3aac">ターゲット： %1$s ⁇</string>
     <string name="dyn_8ab14b7df3">翻訳失敗： %1$s</string>
-    <string name="dyn_5de5c16886">%1$s commits</string>
-    <string name="dyn_c89a315da2">%1$s times commit</string>
+    <string name="dyn_5de5c16886">%1$s コミット</string>
+    <string name="dyn_c89a315da2">%1$s 回コミット</string>
     <string name="dyn_0a3d124c8f">失敗した負荷： %1$s</string>
     <string name="dyn_d71994e064">%1$s 読み込み</string>
     <string name="dyn_ba18a80f9f">%1$s 貢献</string>
     <string name="dyn_9ee5e589ab">%1$s 結果、読み込まれた%2$s</string>
-    <string name="dyn_598ab3a498">%1$s repository</string>
+    <string name="dyn_598ab3a498">%1$s 件のリポジトリ</string>
     <string name="dyn_907594da0d">失敗した負荷： %1$s</string>
     <string name="dyn_b38bb1e5c2">成功(%1$s))： %2$s</string>
     <string name="dyn_c1f68f36ef">翻訳失敗： %1$s</string>
@@ -1137,7 +1137,7 @@
     <string name="dyn_6cc240886c">ステータスが変更されない： %1$s</string>
     <string name="dyn_340685d378">クリア失敗： %1$s</string>
     <string name="dyn_a3e423d006">いくつかの unfollows が失敗しました： %1$s</string>
-    <string name="dyn_a8f771cc7f">Unsubscribed %1$s repositories</string>
+    <string name="dyn_a8f771cc7f">%1$s 件のリポジトリの購読を解除しました</string>
     <string name="dyn_12bfc3eb6f">Undo が失敗しました： %1$s</string>
     <string name="dyn_7a0e0146f0">いくつかの unfollows が失敗しました： %1$s</string>
     <string name="dyn_f0b38f784a">フォロー解除 %1$s ユーザ</string>
@@ -1154,7 +1154,7 @@
     <string name="dyn_f685f1c099">ターゲット： %1$s ⁇</string>
     <string name="dyn_765b662b1a">%1$sから翻訳 ·</string>
     <string name="dyn_e9e9580237">失敗した： %1$s</string>
-    <string name="dyn_63d9883b9b">%1$s repository</string>
+    <string name="dyn_63d9883b9b">%1$s 件のリポジトリ</string>
     <string name="dyn_ca8cbc9333">%1$sフォローア</string>
     <string name="dyn_9bc9b98070">%1$s 以下</string>
     <string name="dyn_75bf66411c">会社名：%1$s</string>
@@ -1165,8 +1165,8 @@
     <string name="dyn_f6b651cbf9">%1$s ・ タップすると詳細が表示されます</string>
     <string name="dyn_734301ad96">フォロー解除 %1$s</string>
     <string name="dyn_ecf2febe3d">Unfollow が失敗しました： %1$s</string>
-    <string name="dyn_844440e11e">%1$s public repository</string>
-    <string name="dyn_db7847fea0">%1$s public Gists</string>
+    <string name="dyn_844440e11e">%1$s 件の公開リポジトリ</string>
+    <string name="dyn_db7847fea0">%1$s 件の公開 Gist</string>
     <string name="dyn_20472871f6">リポジトリ：%1$sを開くことはできません。</string>
     <string name="notif_unread_count">%1$d 未読 / %2$d</string>
     <string name="issue_empty_filter">なし %1$s</string>
@@ -1211,13 +1211,13 @@
     <string name="release_name_line">名前： %1$s</string>
     <string name="release_files">ファイル(%1$d)：</string>
     <string name="release_more">..。%1$d より多くのファイル</string>
-    <string name="release_open">Tap to open this release</string>
+    <string name="release_open">タップしてこのリリースを開く</string>
     <string name="release_asset_title">リリース アセット変更・%1$s</string>
     <string name="release_new_title">リリース %1$s・%2$s</string>
     <string name="release_no_asset">%1$s・%2$s・資産なし</string>
     <string name="release_count">%1$s・%2$s・%3$d)ファイル</string>
     <string name="release_one">%1$s・%2$s・%3$s</string>
-    <string name="release_many">%1$s · %2$s files · First: %3$s</string>
+    <string name="release_many">%1$s · %2$s 個のファイル · 先頭: %3$s</string>
     <string name="action_install">今すぐインストール</string>
     <string name="tap_install">インストールする通知をタップする · %1$s</string>
     <string name="tap_open">GitHub Pro で開くための通知をタップします。 %1$s</string>
@@ -1259,7 +1259,7 @@
     <string name="search_failed_retry">検索失敗： %1$s、再試行をタップ</string>
     <string name="translate_already">%1$s で既にある</string>
     <string name="fork_notify_title">誰かが フォーク を リポジトリ にしました。</string>
-    <string name="fork_notify_body">%1$s forked %2$s</string>
+    <string name="fork_notify_body">%1$s が %2$s をフォークしました</string>
     <string name="watch_notify_title">リポジトリ を見た人</string>
     <string name="watch_notify_body">%1$sウォッチ%2$s</string>
     <string name="follow_notify_title">誰かがあなたをフォロー</string>
@@ -1274,15 +1274,14 @@
     <string name="issue_comment_body">%1$sコメント%2$s： ： ： ：%3$s</string>
     <string name="dl_mobile_resume_body">%1$sは、モバイルデータのダウンロードを継続し、必要に応じてダウンロードをキャンセルします。 ダウンロードされた部品は保存されます。</string>
     <string name="dl_offline_paused_body">%1$s は、パユースです。ダウンロードした部分は保存され、オンラインでバックアップしたときに自動的に続行します。</string>
-    <string name="dl_offline_cannot_body">%1$s cannot download for now: %2$s
-It will start automatically when you are online. Downloaded parts are kept.</string>
+    <string name="dl_offline_cannot_body">%1$s は現在ダウンロードできません: %2$s\nインターネット接続後に自動で開始します。ダウンロード済みの部分は保持されます。</string>
     <string name="dl_online_resumed_body">ネットワーク復元。%1$sは自動的に起動します。</string>
     <string name="dl_wait_wifi_body">%1$sはパユースされ、Wi-Fiで自動的に続行されます。 ダウンロードされた部品は保存されます。</string>
     <string name="dl_slow_large_body">%1$s は大きい(%2$d) MB)で、接続が遅くなります。しばらく時間がかかることがあります。 待機またはキャンセルを続けることができます。</string>
 <string name="dl_saving">100% ダウンロード済み · 保存中…</string>
     <string name="dl_single_download">シングルスレッドのダウンロード</string>
     <string name="dl_mt_threads">%1$s スレッド</string>
-    <string name="dl_segment_unsupported_http">This mirror does not support range requests (HTTP %1$d), switching to single thread</string>
+    <string name="dl_segment_unsupported_http">この回線は分割ダウンロード（HTTP %1$d）に対応していません。自動で単一接続に切り替えます。</string>
     <string name="dl_segment_start_mismatch">セグメント起動の不一致： %1$s</string>
     <string name="dl_segment_incomplete">セグメント不完全： %1$s/%2$s</string>
     <string name="dl_segment_failed">セグメントのダウンロードが失敗しました： %1$s</string>
@@ -1316,7 +1315,7 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="shortcut_switch_account">スイッチアカウント</string>
     <string name="shortcut_add_account">アカウントの追加</string>
     <string name="back">戻る</string>
-    <string name="pick_issue_repo_mine">Your repositories</string>
+    <string name="pick_issue_repo_mine">自分のリポジトリ</string>
     <string name="pick_issue_repo_starred">スター</string>
     <string name="pr_review_title">レビューを提出する</string>
     <string name="pr_review_changes">変更リクエスト</string>
@@ -1365,7 +1364,7 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="dl_search_hint">ダウンロード、ファイル名、またはリポジトリを検索します。</string>
     <string name="dl_search_empty">マッチングダウンロードなし</string>
     <string name="dl_share">シェアする</string>
-    <string name="home_private_repos">%1$d private repositories</string>
+    <string name="home_private_repos">%1$d 件のプライベートリポジトリ</string>
     <string name="run_queued_duration">待機中</string>
     <string name="img_loading">画像をロードする..。</string>
     <string name="img_load_failed">GitHubイメージサーバへのネットワークパスが遅くなる可能性があるため、再試行、またはファイルのダウンロードは代わりにできます。</string>
@@ -1380,4 +1379,8 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="notif_clear_sel_text">%1$d 選択した通知は、このデバイスに永久に隠されます。 それらは、リフレッシュまたは再起動後に戻って来て、GitHubで何も変更しません。</string>
     <string name="account_delete_title">このアカウントを削除</string>
     <string name="account_delete_text">%1$sは、このデバイスから削除されます。 もう一度サインインして、それを戻す必要があります。</string>
+    <string name="feature_issues">イシュー</string>
+    <string name="feature_wiki">Wiki</string>
+    <string name="feature_projects">Projects</string>
+    <string name="feature_discussions">ディスカッション</string>
 </resources>

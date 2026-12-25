@@ -29,7 +29,7 @@
     <string name="login_subtitle">โปรแกรมลูกข่ายการสร้างภาษาลูเจนName</string>
     <string name="login_feature_repos">รีโพซิทอรี รหัส</string>
     <string name="login_feature_workflows">เวิร์กโฟลว์</string>
-    <string name="login_feature_issues_prs">issues&amp; PROD</string>
+    <string name="login_feature_issues_prs">Issues และ PR</string>
     <string name="login_feature_releases">รีลีส</string>
     <string name="login_feature_discussions">การสนทนา</string>
     <string name="login_feature_notifications">การแจ้งเตือน</string>
@@ -151,7 +151,7 @@
     <string name="home_favorite_desc">รายการโปรด</string>
     <string name="home_full_text">เต็ม</string>
     <string name="home_updated">ปรับปรุงแล้ว%1$s</string>
-    <string name="home_issues">%1$d issues</string>
+    <string name="home_issues">%1$d ปัญหา</string>
     <string name="home_favorited_to">ได้ รับ การ ช่วย ให้ รอด “%1$s”</string>
     <string name="home_desc_title">รีโพซิทอรี คําอธิบายสําหรับ%1$s</string>
     <string name="home_copy">คัดลอก</string>
@@ -496,7 +496,7 @@
     <string name="csv_83611abd5f">เผยแพร่</string>
     <string name="csv_32ac152be1">ปรับปรุง</string>
     <string name="csv_2b6bc0f293">การกระทํา</string>
-    <string name="csv_59a6f68a0c">issues</string>
+    <string name="csv_59a6f68a0c">ลิงก์ issue</string>
     <string name="csv_0a60ac8f02">ใช่</string>
     <string name="csv_c9744f45e7">ไม่</string>
     <string name="csv_58b0f08468">ลิงก์ PR</string>
@@ -567,8 +567,8 @@
     <string name="csv_a894a2b760">กําลังอ่านบันทึกของขั้นตอนนี้...</string>
     <string name="csv_5efa66f681">ไม่มีส่วนปูมบันทึกจากขั้นตอนนี้</string>
     <string name="csv_8d01610144">ดาวน์โหลดปูมบันทึกเต็ม</string>
-    <string name="csv_421991af6c">MMMD</string>
-    <string name="csv_aa12d6cb8c">Yyyy MMMD</string>
+    <string name="csv_421991af6c">d MMM</string>
+    <string name="csv_aa12d6cb8c">d MMM yyyy</string>
     <string name="csv_4181f7fe2a">ตอนนี้</string>
     <string name="csv_28c644cd52">น้อยกว่าวินาที</string>
 <string name="csv_1da7adbbd9">%.1f s</string>
@@ -636,7 +636,7 @@
     <string name="csv_18d00d7d23">คงชื่อเดิมไว้เมื่อมีการบันทึก</string>
     <string name="csv_f961c15b26">เรียกคืนชื่อปัจจุบัน</string>
     <string name="csv_56894d83b3">บันทึกเฉพาะการตั้งค่าอื่น ๆ (ไม่มีการเปลี่ยนชื่อ)</string>
-    <string name="csv_fd1f72797e">Topics (comma-ripped)</string>
+    <string name="csv_fd1f72797e">หัวข้อ (คั่นด้วยจุลภาค)</string>
     <string name="csv_e0b50a4f1b">แฟ้มจัดเก็บ (อ่านได้อย่างเดียว)</string>
     <string name="csv_3bb44d3824">ลบนี่รีโพซิทอรี</string>
     <string name="csv_1950599b0e">ลบรีโพซิทอรี ทั้งหมด</string>
@@ -654,9 +654,9 @@
     <string name="csv_8e293d430c">ป้ายกํากับ (e.g. v1. 0)</string>
 <string name="csv_c5acebf21e">คำอธิบาย (รองรับ Markdown)</string>
     <string name="csv_4b130c3195">รีลีส สร้าง</string>
-    <string name="csv_fa6362d9b2">Markdown</string>
+    <string name="csv_fa6362d9b2">คำอธิบาย (Markdown)</string>
     <string name="csv_70b516446c">รีลีส ปรับปรุง</string>
-    <string name="csv_b23f68cb6f">&lt;logc_ 0&gt;</string>
+    <string name="csv_b23f68cb6f">กำลังแปล</string>
     <string name="csv_001f28364a">โค้ด/ สymbols</string>
     <string name="csv_0375083d8d">ปรับค่าอัตโนมัติ</string>
     <string name="csv_b8bb8388b2">แปล...</string>
@@ -860,7 +860,7 @@
     <string name="csv_3e46c6ac1b">คําตอบที่ยอมรับได้</string>
     <string name="csv_4a126da5ac">ไม่พบการสนทนาดังกล่าว</string>
     <string name="csv_7671debae7">คํา ตอบ</string>
-    <string name="csv_f2f51e16e7">&lt;per_0&gt;</string>
+    <string name="csv_f2f51e16e7">ตอบกลับการสนทนา…</string>
     <string name="csv_4bea887d8d">ได้รับตอบกลับแล้ว</string>
     <string name="csv_4cbdc074f5">สาขานี้ไม่มีรหัสที่จะอ่านได้ในขณะนี้; หากคลังแพกเกจว่าง มันจะแสดงไดเรกทอรีว่างไว้ คลิกที่ regress เพื่อดึงอีกครั้ง</string>
     <string name="csv_6336b4de88">สูง กว่า</string>
@@ -880,7 +880,7 @@
     <string name="csv_ab07fc5fe5">เติมสิ่งที่คุณต้องการที่จะค้นหาก่อน</string>
     <string name="csv_4fe3ad9137">นี่เป็นไดเรกทอรี โปรดกลับไปยังรายการ</string>
     <string name="csv_763204400e">แฟ้มอาจจะถูกลบหรือเปลี่ยนชื่อ และไม่ได้อยู่ในสาขาปัจจุบัน</string>
-<string name="csv_ba022002ae">or the file name may contain special characters such as + ,% , etc. . N</string>
+    <string name="csv_ba022002ae">หรือชื่อไฟล์มีอักขระพิเศษ เช่น + , %</string>
     <string name="csv_719b303539">คุณสามารถกลับไปใช้รายการรีเฟรชแฟ้มก่อนหน้า เพื่อยืนยันหรือคลิกที่ "ดาวน์โหลดแฟ้มโดยตรง" เพื่อลองที่อยู่เดิม</string>
     <string name="csv_121c568115">กําลังวิเคราะห์ที่อยู่แฟ้มขนาดใหญ่ของ LFS...</string>
     <string name="csv_c20818ddd0">โปรดป้อนชื่อแฟ้มเต็มรูปแบบ (ปัจจุบันเป็นเพียงพาธของโฟลเดอร์)</string>
@@ -1062,7 +1062,7 @@
     <string name="dyn_62d76f4ea0">รวม%1$s ปรับปรุงอัตโนมัติทุก 40 วินาที</string>
     <string name="dyn_00bbb6c475">การเล่นวิดีโอล้มเหลว:%1$s</string>
     <string name="dyn_88d03edef8">การโหลดล้มเหลว:%1$s</string>
-    <string name="dyn_e94f804a36">issues#%1$s</string>
+    <string name="dyn_e94f804a36">issue #%1$s</string>
     <string name="dyn_c373a434b9">การตอบกลับล้มเหลว:%1$s</string>
     <string name="dyn_18126e0380">การอภิปราย (Shortcut)%1$s)</string>
     <string name="dyn_00b191a243">(รูปถ่าย)%1$s</string>
@@ -1379,4 +1379,8 @@
     <string name="notif_clear_sel_text">เดอะ%1$dการแจ้งให้ทราบที่เลือกไว้จะถูกซ่อนบนอุปกรณ์นี้อย่างถาวร ซึ่งมันจะไม่กลับมาอีกหลังจากรีเฟรชหรือเริ่มการทํางานใหม่ และไม่มีอะไรเปลี่ยนแปลงบน Github</string>
     <string name="account_delete_title">ลบบัญชีผู้ใช้นี้</string>
     <string name="account_delete_text">%1$s จะถูกลบออกจากอุปกรณ์นี้ คุณต้องลงชื่ออีกครั้งเพื่อทําการเพิ่มข้อมูล</string>
+    <string name="feature_issues">Issues</string>
+    <string name="feature_wiki">Wiki</string>
+    <string name="feature_projects">Projects</string>
+    <string name="feature_discussions">การสนทนา</string>
 </resources>

@@ -1390,4 +1390,8 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="notif_clear_sel_text">The %1$d selected notifications will be hidden on this device permanently. They will not come back after refresh or restart, and nothing changes on GitHub.</string>
     <string name="account_delete_title">Delete this account</string>
     <string name="account_delete_text">%1$s will be removed from this device. You need to sign in again to add it back.</string>
+    <string name="feature_issues">Issues</string>
+    <string name="feature_wiki">Wiki</string>
+    <string name="feature_projects">Projects</string>
+    <string name="feature_discussions">Discussions</string>
 </resources>
