@@ -4,6 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -40,7 +43,7 @@ fun LanguagePicker(current: String, onSelect: (String) -> Unit) {
             onDismissRequest = { open = false },
             title = { Text(stringResource(R.string.language), fontSize = 15.sp, fontWeight = FontWeight.SemiBold) },
             text = {
-                Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                     AppLocales.all.forEach { locale ->
                         Row(
                             Modifier

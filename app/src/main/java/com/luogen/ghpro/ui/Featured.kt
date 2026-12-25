@@ -207,7 +207,9 @@ fun FeaturedScreen(nav: NavController) {
             if (loading) continue
             if (list.isEmpty()) {
                 // 首屏失败/超时后不要停在那里；每轮循环都会自动重试。
-                runCatching { load() }
+                // 必须用静默刷新：非静默会把 loading 打回 true，转圈把“加载失败，重试”的提示盖住，
+                // 表现就是一直转圈永远看不到错误（第三方报告里“精选页永远转圈”的真因）。
+                runCatching { load(true) }
             } else if (System.currentTimeMillis() - lastSync >= 5_000L) {
                 runCatching { load(true) }
             }

@@ -116,8 +116,8 @@
     <string name="section_api_usage">API Usage · Auto-refresh every 8 seconds</string>
     <string name="remaining_quota">Remaining quota</string>
     <string name="reading">Reading…</string>
-    <string name="api_note">The reset time is the future time when GitHub quota recovers, not the current time. Both times are shown in Beijing time.</string>
-    <string name="app_version">GitHub Pro 1.0.76 · Built by Luogen</string>
+    <string name="api_note">The reset time is when the GitHub quota will be restored. Both times are shown in your device time zone.</string>
+    <string name="app_version">GitHub Pro %1$s · Built by Luogen</string>
     <string name="data_source">All data comes from GitHub’s official REST / GraphQL APIs</string>
     <string name="common_all_languages">All languages</string>
     <string name="home_public_repos">%1$d public repositories</string>
@@ -1380,4 +1380,14 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="img_loading">Loading image…</string>
     <string name="img_load_failed">Could not load the image — the network path to GitHub image server may be slow. Retry, or download the file instead.</string>
     <string name="account_type_label">GitHub Pro account</string>
+    <string name="csv_83eb1d53ef">This cannot be undone. The logs and artifacts of this run will be removed.</string>
+    <string name="artifact_delete_title">Delete artifact</string>
+    <string name="crash_upload_switch">Upload crash logs automatically</string>
+    <string name="crash_upload_note">When on, crash logs are posted as a public issue in the configured repo under your account. Off by default: nothing is uploaded.</string>
+    <string name="dl_delete_file_title">Delete local file</string>
+    <string name="dl_delete_file_text">This removes the download record and deletes the local file "%1$s". It cannot be undone.</string>
+    <string name="notif_clear_sel_title">Delete selected notifications</string>
+    <string name="notif_clear_sel_text">The %1$d selected notifications will be hidden on this device permanently. They will not come back after refresh or restart, and nothing changes on GitHub.</string>
+    <string name="account_delete_title">Delete this account</string>
+    <string name="account_delete_text">%1$s will be removed from this device. You need to sign in again to add it back.</string>
 </resources>

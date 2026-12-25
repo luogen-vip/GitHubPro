@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -31,6 +32,7 @@ import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.AppLocales
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
+import com.luogen.ghpro.data.NetPrompts
 import com.luogen.ghpro.data.TranslateApi
 import com.luogen.ghpro.download.Downloader
 import com.luogen.ghpro.sync.CrashReporter
@@ -55,6 +57,9 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
     var notifAutoClear by remember { mutableStateOf(Cfg.notifAutoClearHours) }
     var auto by remember { mutableStateOf(Cfg.autoRefresh) }
     var mobileDlWarn by remember { mutableStateOf(Cfg.mobileDownloadWarn) }
+    // Cfg 的 getter 读的是 SharedPreferences，不是 Compose 状态；
+    // 直接传 Cfg.crashUpload 时点完开关不会重组，界面要等别的开关刷新才变，所以这里必须用局部状态。
+    var crashUploadOn by remember { mutableStateOf(Cfg.crashUpload) }
     var mobileBrowseWarn by remember { mutableStateOf(Cfg.mobileBrowseWarn) }
     var theme by remember { mutableStateOf(Cfg.themeMode) }
     var transAuto by remember { mutableStateOf(Cfg.translateAuto) }
@@ -62,8 +67,13 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
     var testingTrans by remember { mutableStateOf(false) }
     var pendingTransConsent by remember { mutableStateOf(false) }
     var mirrors by remember { mutableStateOf(Cfg.mirrors.toList()) }
+    // watchRepos 是 StringSet，本身没有顺序；展示时按本地记录的订阅时间倒序，
+    // 新添加 / 新建的仓库自然排在最上面，没有时间戳的老条目按名称排到后面。
     var watch by remember { mutableStateOf(Cfg.watchRepos.toList()) }
+    val watchTimesNow = remember(watch) { Cfg.watchTimes }
     var accountsTick by remember { mutableStateOf(0) }
+    // 删除已保存账号不可撤回（要重新登录才能加回来），先确认
+    var confirmDelAccount by remember { mutableStateOf<String?>(null) }
     var newMirror by remember { mutableStateOf("") }
     var newWatch by remember { mutableStateOf("") }
     var muteTick by remember { mutableStateOf(0) }
@@ -150,18 +160,29 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
         }
         item {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(remember(profileVer) { Cfg.avatar }, 46)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(Cfg.userName ?: Cfg.login ?: stringResource(R.string.not_logged_in), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("@" + (Cfg.login ?: ""), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(if (Cfg.token.isNullOrBlank()) stringResource(R.string.not_logged_in) else stringResource(R.string.token_saved), fontSize = 11.sp, color = GH.green)
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Avatar(remember(profileVer) { Cfg.avatar }, 46)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(Cfg.userName ?: Cfg.login ?: stringResource(R.string.not_logged_in), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text("@" + (Cfg.login ?: ""), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(if (Cfg.token.isNullOrBlank()) stringResource(R.string.not_logged_in) else stringResource(R.string.token_saved), fontSize = 11.sp, color = GH.green)
+                        }
                     }
+                    Spacer(Modifier.height(10.dp))
                     OutlinedButton(onClick = {
                         Cfg.logoutPreservingSettings()
+                        // 退出后必须停掉后台通知轮询：否则它还拿着刚清掉的令牌继续请求，
+                        // 登录页/新账号下会冒出上一个账号的通知。
+                        WatchService.stop(ctx)
+                        UiCache.invalidateAccountScoped()
+                        Bus.statusChanged()
+                        accountsTick++
                         nav.navigate("login") { popUpTo("home") { inclusive = true } }
-                    }) { Text(stringResource(R.string.logout)) }
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.logout), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -192,16 +213,9 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                                     Toast.makeText(ctx, Res.t(R.string.account_switched, a.login), Toast.LENGTH_SHORT).show()
                                 }) { Text(stringResource(R.string.account_switch), fontSize = 11.sp) }
                             }
-                            IconButton(onClick = {
-                                Cfg.removeAccount(a.login)
-                                UiCache.invalidateAccountScoped()
-                                Bus.statusChanged()
-                                accountsTick++
-                                // 删掉最后一个账号后已无身份：回到登录页，不能还留在仓库/通知界面。
-                                if (Cfg.token.isNullOrBlank()) {
-                                    nav.navigate("login") { popUpTo("home") { inclusive = true } }
-                                }
-                            }) { Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red) }
+                            IconButton(onClick = { confirmDelAccount = a.login }) {
+                                Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red)
+                            }
                         }
                     }
                 }
@@ -285,8 +299,16 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             }
             Text(stringResource(R.string.auto_clear_note),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+            SwitchRow(stringResource(R.string.crash_upload_switch), crashUploadOn) { crashUploadOn = it; Cfg.crashUpload = it }
+            Text(stringResource(R.string.crash_upload_note), fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
             SwitchRow(stringResource(R.string.mobile_download_confirm), mobileDlWarn) { mobileDlWarn = it; Cfg.mobileDownloadWarn = it }
-            SwitchRow(stringResource(R.string.mobile_browse_warn), mobileBrowseWarn) { mobileBrowseWarn = it; Cfg.mobileBrowseWarn = it }
+            SwitchRow(stringResource(R.string.mobile_browse_warn), mobileBrowseWarn) {
+                mobileBrowseWarn = it; Cfg.mobileBrowseWarn = it
+                // 之前因为“不再提醒”被关掉、现在重新打开时，不能等下次冷启动才提醒：
+                // 如果此刻正走流量，马上补一次提示。
+                if (it) NetPrompts.checkBrowse(ctx)
+            }
             SliderRow(stringResource(R.string.watch_interval), poll, 1f..120f, stringResource(R.string.seconds).let { s -> "$poll $s" }) {
                 poll = it; Cfg.pollSeconds = it
             }
@@ -301,15 +323,20 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             if (watch.isEmpty()) Text(stringResource(R.string.watch_empty), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.watch_note),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 3.dp))
-            watch.forEach { w ->
+            watch.sortedWith(
+                compareByDescending<String> { watchTimesNow[it] ?: 0L }.thenBy { it.lowercase() }
+            ).forEach { w ->
                 val muted = remember(w, muteTick) { Cfg.isRepoMuted(w) }
                 Row(Modifier.fillMaxWidth()
                     .background(if (muted) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f) else Color.Transparent)
                     .padding(vertical = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(w, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    // 当前真实状态直接写在行里，不靠会排队的 Toast
-                    Text(if (muted) stringResource(R.string.muted) else stringResource(R.string.notifying), fontSize = 10.sp,
-                        color = if (muted) GH.muted else GH.green, modifier = Modifier.padding(end = 4.dp))
+                    // 名称与状态各占一行：状态词长短不再挤压仓库名（俄/德/泰语曾因此竖排成列）
+                    Column(Modifier.weight(1f)) {
+                        Text(w, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // 当前真实状态直接写在行里，不靠会排队的 Toast
+                        Text(if (muted) stringResource(R.string.muted) else stringResource(R.string.notifying), fontSize = 10.sp,
+                            color = if (muted) GH.muted else GH.green, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     IconButton(onClick = {
                         Cfg.setRepoMuted(w, !muted)
                         muteTick++          // 立刻重组，图标和文字同一帧切换
@@ -319,7 +346,7 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                             Modifier.size(18.dp), tint = if (muted) GH.muted else GH.green)
                     }
                     IconButton(onClick = {
-                        val s = Cfg.watchRepos; s.remove(w); Cfg.watchRepos = s; watch = s.toList(); muteTick++
+                        Cfg.markWatch(w, false); watch = Cfg.watchRepos.toList(); muteTick++
                     }) { Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red) }
                 }
             }
@@ -338,10 +365,8 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                     scope.launch {
                         runCatching { Api.repo(owner, repoName) }.onSuccess { found ->
                             val canonical = found.full_name
-                            val s = Cfg.watchRepos
-                            if (!s.contains(canonical)) s.add(canonical)
-                            Cfg.watchRepos = s
-                            watch = s.toList(); newWatch = ""; muteTick++
+                            Cfg.markWatch(canonical, true)
+                            watch = Cfg.watchRepos.toList(); newWatch = ""; muteTick++
                             Toast.makeText(ctx, Res.t(R.string.watch_repo_added, canonical), Toast.LENGTH_SHORT).show()
                         }.onFailure {
                             Toast.makeText(ctx, Res.t(R.string.watch_repo_not_found), Toast.LENGTH_LONG).show()
@@ -371,10 +396,8 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                                     Text(stringResource(R.string.repo_already_added), fontSize = 11.sp, color = GH.green)
                                 } else {
                                     TextButton(onClick = {
-                                        val s = Cfg.watchRepos
-                                        if (!s.contains(r.full_name)) s.add(r.full_name)
-                                        Cfg.watchRepos = s
-                                        watch = s.toList(); muteTick++
+                                        Cfg.markWatch(r.full_name, true)
+                                        watch = Cfg.watchRepos.toList(); muteTick++
                                         Toast.makeText(ctx, Res.t(R.string.watch_repo_added, r.full_name), Toast.LENGTH_SHORT).show()
                                     }) {
                                         Icon(Icons.Filled.Add, null, Modifier.size(16.dp), tint = GH.green)
@@ -559,13 +582,35 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
 
         item {
             Spacer(Modifier.height(40.dp))
-            Text(stringResource(R.string.app_version), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.app_version, appVersionName(ctx)), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.data_source), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(30.dp))
         }
     }
     if (showCrash && crash != null) CrashDialog(crash!!) { showCrash = false }
     if (showCrashHistory && crashHistory != null) CrashHistoryDialog(crashHistory!!) { showCrashHistory = false }
+    confirmDelAccount?.let { login ->
+        AlertDialog(
+            onDismissRequest = { confirmDelAccount = null },
+            title = { Text(Res.t(R.string.account_delete_title), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.account_delete_text, login), fontSize = 12.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelAccount = null
+                    Cfg.removeAccount(login)
+                    UiCache.invalidateAccountScoped()
+                    Bus.statusChanged()
+                    accountsTick++
+                    // 删掉最后一个账号后已无身份：回到登录页，不能还留在仓库/通知界面。
+                    if (Cfg.token.isNullOrBlank()) {
+                        WatchService.stop(ctx)
+                        nav.navigate("login") { popUpTo("home") { inclusive = true } }
+                    }
+                }) { Text(Res.t(R.string.csv_631cd22018), color = GH.red) }
+            },
+            dismissButton = { TextButton({ confirmDelAccount = null }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
+    }
 
     LaunchedEffect(showRepoPicker) {
         if (!showRepoPicker) return@LaunchedEffect

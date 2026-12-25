@@ -56,7 +56,7 @@ class App : Application(), ImageLoaderFactory {
         // 前台服务不在 Application.onCreate 直接拉起：Android 12+ 在后台/冷启动阶段限制
         // startForegroundService，直接启动会抛 ForegroundServiceStartNotAllowedException 并导致启动崩溃。
         // 改由 MainActivity 进入前台后按开关启动；后台同步仍由 WorkManager/一次性同步兜底。
-        if (Cfg.token.isNullOrBlank().not() && CrashReporter.lastCrash(this) != null) {
+        if (Cfg.crashUpload && Cfg.token.isNullOrBlank().not() && CrashReporter.lastCrash(this) != null) {
             CrashReporter.autoUpload(this)
         }
     }

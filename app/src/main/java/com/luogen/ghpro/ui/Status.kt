@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luogen.ghpro.data.Api
@@ -318,8 +319,9 @@ fun AvatarCard() {
                         fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(enabled = !refreshing, onClick = {
+            Spacer(Modifier.height(6.dp))
+            Column(Modifier.fillMaxWidth()) {
+                TextButton(enabled = !refreshing, modifier = Modifier.fillMaxWidth(), onClick = {
                     refreshing = true
                     scope.launch {
                         try {
@@ -336,9 +338,16 @@ fun AvatarCard() {
                             Toast.makeText(ctx, Res.t(R.string.dyn_3a45878802, e.message), Toast.LENGTH_LONG).show()
                         } finally { refreshing = false }
                     }
-                }) { Icon(Icons.Filled.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(if (refreshing) Res.t(R.string.csv_622b1040f2) else Res.t(R.string.csv_6652d13af3), fontSize = 11.sp) }
-                TextButton(onClick = { openUrl(ctx, "https://github.com/settings/profile") }) {
-                    Icon(Icons.Filled.OpenInNew, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(Res.t(R.string.csv_586c0e20df), fontSize = 11.sp)
+                }) {
+                    Icon(Icons.Filled.Refresh, null, Modifier.size(15.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (refreshing) Res.t(R.string.csv_622b1040f2) else Res.t(R.string.csv_6652d13af3),
+                        fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { openUrl(ctx, "https://github.com/settings/profile") }) {
+                    Icon(Icons.Filled.OpenInNew, null, Modifier.size(15.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(Res.t(R.string.csv_586c0e20df), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

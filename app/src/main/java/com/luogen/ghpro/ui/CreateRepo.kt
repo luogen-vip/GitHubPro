@@ -76,7 +76,8 @@ fun CreateRepoScreen(nav: NavController) {
                                     homepage.trim().ifBlank { null }, gitignore.ifBlank { null }, license.ifBlank { null },
                                     hasIssues, hasWiki, hasProjects, hasDiscussions)
                                 Cfg.touchRepo(repo.full_name)
-                                val wl = Cfg.watchRepos; wl.add(repo.full_name); Cfg.watchRepos = wl
+                                // 用 markWatch 记时间戳，设置里的监听列表才能把新建的仓库排到最上面
+                                Cfg.markWatch(repo.full_name, true)
                                 UiCache.invalidateHome()
                                 Bus.poke()
                                 android.widget.Toast.makeText(ctx, Res.t(R.string.dyn_71deb2a685, repo.full_name), android.widget.Toast.LENGTH_LONG).show()
@@ -429,7 +430,22 @@ fun EditRepoScreen(nav: NavController, owner: String, name: String) {
             text = {
                 Column {
                     Text(Res.t(R.string.dyn_69f38494b3, owner, name), fontSize = 12.sp)
-                    OutlinedTextField(input, { input = it }, label = { Text(Res.t(R.string.csv_347a861d5f)) }, singleLine = true)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(input, { input = it }, label = { Text(name) }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(Res.t(R.string.csv_347a861d5f), fontSize = 12.sp) },
+                        isError = input.isNotBlank() && input != name)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { input = name }) { Text(Res.t(R.string.dyn_aecbd47721, name), fontSize = 12.sp) }
+                        TextButton(onClick = {
+                            val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+                            val txt = cm?.primaryClip?.getItemAt(0)?.text?.toString()?.trim().orEmpty()
+                            if (txt.isNotEmpty()) input = txt
+                        }) { Text(Res.t(R.string.csv_eafbece101), fontSize = 12.sp) }
+                        if (input.isNotBlank() && input != name) {
+                            Text(Res.t(R.string.csv_bf2db1f5c2), fontSize = 11.sp, color = GH.red)
+                        }
+                    }
                 }
             },
             confirmButton = {

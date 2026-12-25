@@ -806,7 +806,17 @@ fun FileScreen(nav: NavController, owner: String, name: String, branch: String, 
                                         snackbar.showSnackbar(Res.t(R.string.csv_87711e5947))
                                         Cfg.touchRepo("$owner/$name")
                                         editing = false; original = content
-                                        load()
+                                        if (isNew || renamed) {
+                                            // 新建/改名成功后跳到真实文件地址（isNew=0）。
+                                            // 不跳的话页面仍按“草稿”逻辑工作：sha 还是旧的空值、path 还是旧路径，
+                                            // 再点保存要么重复创建报 422，要么把内容写回旧文件名。
+                                            val route = "file?owner=${Uri.encode(owner)}&repo=${Uri.encode(name)}" +
+                                                "&branch=${Uri.encode(branch)}&path=${Uri.encode(newPath)}&isNew=0"
+                                            runCatching {
+                                                val cur = nav.currentDestination
+                                                nav.navigate(route) { if (cur != null) popUpTo(cur.id) { inclusive = true } }
+                                            }.onFailure { load() }
+                                        } else load()
                                     } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_a1820dd95c, e.message)) }
                                 }
                             }) { Icon(Icons.Filled.Save, Res.t(R.string.csv_be5fbbe34c), tint = GH.green) }

@@ -736,9 +736,19 @@ object Downloader {
         else -> "application/octet-stream"
     }
 
+    /** GitHub 自身域名白名单：精确匹配或用 . 前缀的域名后缀，杜绝 github.com.evil.com 这类仿冒。 */
+    private fun hostAllowsToken(host: String): Boolean {
+        val h = host.lowercase().trim().trimEnd('.')
+        if (h.isEmpty()) return false
+        val roots = arrayOf("github.com", "githubusercontent.com", "githubapp.com")
+        return roots.any { h == it || h.endsWith("." + it) }
+    }
+
     private fun fetch(url: String, outFile: File, token: String?, threadsWanted: Int, name: String, notify: Boolean, epoch: Long, expectedTotal: Long = -1L) {
         val host = runCatching { java.net.URI(url).host ?: "" }.getOrDefault("")
-        val sendAuth = token != null && (host.contains("github.com") || host.contains("githubusercontent.com"))
+        // 只对 GitHub 自己的域名带登录令牌。以前用 contains 判断，
+        // github.com.example.com 这种仿冒域名会被当成 GitHub，令牌就发出去了。
+        val sendAuth = !token.isNullOrBlank() && hostAllowsToken(host)
         val head = Request.Builder().url(url)
             .header("User-Agent", "GitHubPro/1.0")
             .apply { if (sendAuth) header("Authorization", "Bearer $token") }

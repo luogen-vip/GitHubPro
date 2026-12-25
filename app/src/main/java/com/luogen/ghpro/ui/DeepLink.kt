@@ -71,13 +71,14 @@ object DeepLinkResolver {
         if (host == "gist.github.com") return DeepLinkOutcome.Unsupported("gist")
 
         if (segs.isEmpty()) return DeepLinkOutcome.Unsupported(null)
-        // 站点级单段路径（/notifications、/settings、/explore…）不是用户名，
-        // 不能当成个人主页打开，交给内置 WebView。
-        if (segs.size == 1 && segs[0].lowercase() in SITE_ROOTS) return DeepLinkOutcome.Unsupported(null)
         // /users/<login>、/orgs/<login> 是个人/组织主页，映射到站内用户页。
         if (segs.size >= 2 && segs[0].lowercase() in setOf("users", "orgs")) {
             return DeepLinkOutcome.Route("user/${enc(segs[1])}")
         }
+        // 站点级路径不能按“用户名/仓库”处理：/settings/profile、/settings/tokens、
+        // /marketplace/xxx、/sponsors/xxx、/topics/xxx、/apps/xxx 这些第二段都不是仓库名，
+        // 以前只判单段，导致 /settings/profile 被当成仓库去查，最终报“仓库不存在或已删除”。
+        if (segs[0].lowercase() in SITE_ROOTS) return DeepLinkOutcome.Unsupported(null)
         if (segs.size == 1) return DeepLinkOutcome.Route("user/${enc(segs[0])}")
 
         val owner = enc(segs[0])
@@ -157,11 +158,24 @@ object DeepLinkResolver {
 
     private fun resolveDownload(raw: String, segs: List<String>): DeepLinkOutcome.Download {
         // 链接里带未编码的裸 % 时，URLDecoder 会抛 IllegalArgumentException，必须兜住。
-        val last = segs.lastOrNull()?.let {
-            runCatching { Api.enc(java.net.URLDecoder.decode(it, "UTF-8")) }.getOrDefault(Api.enc(it))
-        } ?: "download.bin"
-        // 源码包 codeload/archive 通常是 owner-repo-ref.zip；末段缺失时给个兜底名
-        val name = last.ifBlank { "download.bin" }
+        fun dec(x: String) = runCatching { java.net.URLDecoder.decode(x, "UTF-8") }.getOrDefault(x)
+        val last = segs.lastOrNull()?.let { Api.enc(dec(it)) } ?: "download.bin"
+        val host = runCatching { java.net.URI(raw).host.lowercase() }.getOrNull() ?: ""
+        // 源码包（codeload 的 owner/repo/zip|tar.gz/refs/heads/x，或站点上的 /archive/…）
+        // 末段只是分支名（main/master），直接拿来当文件名会让不同仓库的源码包都叫 main，
+        // 下载队列里互相顶掉；这里还原成 GitHub 自己的 owner-repo-ref.zip 形式。
+        val archiveIdx = segs.indexOf("archive")
+        val codeloadIdx = if (host == "codeload.github.com") segs.indexOfFirst { it == "zip" || it == "tar.gz" || it == "legacy.zip" || it == "legacy.tar.gz" } else -1
+        val fmtIdx = if (codeloadIdx >= 2) codeloadIdx else if (archiveIdx in 1..2) archiveIdx else -1
+        val name = if (fmtIdx >= 0 && segs.size > fmtIdx + 1) {
+            val fmt = segs[fmtIdx]
+            var ref = dec(segs.drop(fmtIdx + 1).joinToString("/"))
+            ref = ref.removeSuffix(".zip").removeSuffix(".tar.gz").removePrefix("refs/heads/").removePrefix("refs/tags/")
+            val suffix = if (fmt.contains("tar.gz")) ".tar.gz" else ".zip"
+            val repoName = segs.getOrNull(1) ?: "repo"
+            val ownerName = segs[0]
+            "$ownerName-$repoName-" + (ref.ifBlank { "archive" }).replace("/", "-") + suffix
+        } else last.ifBlank { "download.bin" }
         return DeepLinkOutcome.Download(raw, name)
     }
 }

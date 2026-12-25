@@ -156,6 +156,12 @@ object NetPrompts {
         }
     }
 
+    /** 开关刚被打开、或刚回到前台时统一走这里：只有当前确实在移动数据才提示。 */
+    fun checkBrowse(ctx: android.content.Context) {
+        if (!Cfg.mobileBrowseWarn) return
+        if (NetworkTools.info(ctx, true).kind == NetworkTools.Kind.CELLULAR) showBrowse()
+    }
+
     fun showBrowse() {
         if (!Cfg.mobileBrowseWarn) return
         if (current.value != null) return

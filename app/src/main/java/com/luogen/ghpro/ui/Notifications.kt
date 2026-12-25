@@ -87,6 +87,8 @@ fun NotificationsScreen(nav: NavController) {
     var selecting by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var confirmClearAll by remember { mutableStateOf(false) }
+    // 批量删除会在本机永久隐藏（刷新、重进都不会回来），先确认
+    var confirmClearSel by remember { mutableStateOf(false) }
     var clockMs by remember { mutableStateOf(System.currentTimeMillis()) }
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState(firstSnap?.index ?: 0, firstSnap?.offset ?: 0)
@@ -402,7 +404,7 @@ fun NotificationsScreen(nav: NavController) {
                         }
                         TextButton(
                             enabled = selected.isNotEmpty(),
-                            onClick = { clearSelected() }
+                            onClick = { confirmClearSel = true }
                         ) { Text(Res.t(R.string.csv_4fd80c0cae), fontSize = 12.sp, color = GH.red) }
                         IconButton({ exitSelecting() }) {
                             Icon(Icons.Filled.Close, Res.t(R.string.csv_9b2e1da0e2))
@@ -530,6 +532,20 @@ fun NotificationsScreen(nav: NavController) {
                 }
             }
         }
+    }
+
+    if (confirmClearSel) {
+        AlertDialog(
+            onDismissRequest = { confirmClearSel = false },
+            title = { Text(Res.t(R.string.notif_clear_sel_title), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.notif_clear_sel_text, selected.size), fontSize = 12.sp) },
+            confirmButton = {
+                TextButton(onClick = { confirmClearSel = false; clearSelected() }) {
+                    Text(Res.t(R.string.csv_631cd22018), color = GH.red)
+                }
+            },
+            dismissButton = { TextButton({ confirmClearSel = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
     }
 
     if (confirmClearAll) {

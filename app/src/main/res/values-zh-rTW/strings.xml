@@ -116,8 +116,8 @@
     <string name="section_api_usage">API 用量 · 每 8 秒自動重新整理</string>
     <string name="remaining_quota">剩餘額度</string>
     <string name="reading">讀取中…</string>
-    <string name="api_note">重置時間是 GitHub 額度恢復的未來時間，不是目前時間；兩者都按北京時間顯示。</string>
-    <string name="app_version">GitHub Pro 1.0.76 · 由 羅根 打造</string>
+    <string name="api_note">重置時間是 GitHub 額度恢復的未來時間，不是目前時間；兩者都依本機時區顯示。</string>
+    <string name="app_version">GitHub Pro %1$s · 由 羅根 打造</string>
     <string name="data_source">資料全部來自 GitHub 官方 REST / GraphQL API</string>
     <string name="common_all_languages">全部語言</string>
     <string name="home_public_repos">%1$d 個公開倉庫</string>
@@ -308,7 +308,7 @@
     <string name="csv_84777ebf8b">安全提醒</string>
     <string name="csv_fe17d00fc6">工作流動態</string>
     <string name="csv_f142dbd801">新發行版</string>
-    <string name="csv_80b156af8b">%.1f萬</string>
+<string name="csv_80b156af8b">%.1fK</string>
     <string name="csv_5dc731b518">正在同步最新內容…</string>
     <string name="csv_a62c75a3bd">正在使用行動資料</string>
     <string name="csv_9c5a1d67d1">網路請求失敗</string>
@@ -574,7 +574,7 @@
     <string name="csv_aa12d6cb8c">yyyy年M月d日</string>
     <string name="csv_4181f7fe2a">剛剛</string>
     <string name="csv_28c644cd52">不到1秒</string>
-    <string name="csv_1da7adbbd9">%.1f秒</string>
+<string name="csv_1da7adbbd9">%.1f s</string>
     <string name="csv_52e6abbe5c">已複製</string>
     <string name="csv_97d0761438">文字</string>
     <string name="csv_0705f71c49">指派給你</string>
@@ -850,7 +850,7 @@
     <string name="csv_0465e382ae">正在搜尋…</string>
     <string name="csv_88c9bfb35a">檢視主頁</string>
     <string name="csv_9c20be26c4">已全部載入（GitHub 搜尋最多返回前 1000 條）</string>
-    <string name="csv_51364df574">%.1f億</string>
+<string name="csv_51364df574">%.1fB</string>
     <string name="csv_3aa31b4ff4">GitHub 返回：這個倉庫還沒有開啟 Discussions</string>
     <string name="csv_2646e04063">這個倉庫還沒有開啟 Discussions</string>
     <string name="csv_bf3bef3156">開啟後，討論會顯示在這裡；和“議題”不是同一個功能。議題用來報 Bug / 提需求，討論更像論壇帖子。</string>
@@ -883,7 +883,7 @@
     <string name="csv_ab07fc5fe5">先輸入要搜尋的內容</string>
     <string name="csv_4fe3ad9137">這是一個目錄，請返回列表</string>
     <string name="csv_763204400e">可能是檔案已刪除或改名、當前分支裡沒有這個檔案，</string>
-    <string name="csv_ba022002ae">也可能是檔名含 +、% 等特殊字元。\n</string>
+<string name="csv_ba022002ae">or the file name may contain special characters such as + ,% , etc. . N</string>
     <string name="csv_719b303539">可以返回上一級重新整理檔案列表確認；或點“直接下載檔案”試原始地址。</string>
     <string name="csv_121c568115">正在解析 Git LFS 大檔案地址…</string>
     <string name="csv_c20818ddd0">請輸入完整檔名（當前只填了資料夾路徑）</string>
@@ -967,7 +967,7 @@
     <string name="csv_81d8d65d93">下載 APK</string>
     <string name="csv_bac89b1f43">開啟/分享</string>
     <string name="csv_d42960ffa4">下載完成 · APK 安裝包</string>
-    <string name="csv_1e38f6d1b4">下載完成 · 100%</string>
+<string name="csv_1e38f6d1b4">下載完成 · 100%</string>
     <string name="csv_8b228e0ba9">已取消下載</string>
     <string name="csv_9d775b42e0">GitHub Pro 實時監聽中</string>
     <string name="csv_7b72bfdb3e">多執行緒下載</string>
@@ -1005,7 +1005,7 @@
     <string name="dyn_314ae1457a">大檔案走 Git LFS（%1$s MB），請稍等…</string>
     <string name="dyn_45d7453da3">已上傳 %1$s</string>
     <string name="dyn_74cb342c92">上傳失敗：%1$s</string>
-    <string name="dyn_04aa431382">上傳中 %1$s%%</string>
+<string name="dyn_04aa431382">上傳中 %1$s</string>
     <string name="dyn_2b4670da10">刪除 %1$s 項</string>
     <string name="dyn_2705f70826">已刪除 %1$s 個檔案</string>
     <string name="dyn_7fca1a25ff">刪除失敗：%1$s（檔案仍在）</string>
@@ -1285,7 +1285,7 @@
     <string name="dl_online_resumed_body">已偵測到網路，%1$s 正在自動開始下載。</string>
     <string name="dl_wait_wifi_body">%1$s 已暫停；連線 Wi‑Fi 後自動繼續，已下載部分保留。</string>
     <string name="dl_slow_large_body">%1$s 較大（約 %2$d MB），目前頻寬較低，下載可能較慢；可繼續等待或取消。</string>
-    <string name="dl_saving">已下載 100% · 正在儲存…</string>
+<string name="dl_saving">已下載 100% · 正在儲存…</string>
     <string name="dl_single_download">單執行緒下載</string>
     <string name="dl_mt_threads">%1$s 執行緒</string>
     <string name="dl_segment_unsupported_http">這個線路不支援分片（HTTP %1$d），自動改單執行緒</string>
@@ -1302,7 +1302,7 @@
     <string name="account_current">目前</string>
     <string name="account_switch">切換</string>
     <string name="account_add">新增帳號</string>
-    <string name="account_switched">已切換到 @%1$s</string>
+<string name="account_switched">已切換至 @%1$s</string>
     <string name="account_already_added">此帳號已新增，已為你切換登入</string>
     <string name="login_saved_accounts">已儲存帳號</string>
     <string name="login_quick_signin">快速登入</string>
@@ -1376,4 +1376,14 @@
     <string name="img_loading">正在載入圖片…</string>
     <string name="img_load_failed">圖片載入失敗，可能是目前網路到 GitHub 圖片伺服器很慢。可以重試，或直接下載檔案查看。</string>
     <string name="account_type_label">GitHub Pro 帳戶</string>
+    <string name="csv_83eb1d53ef">刪除後無法復原，這次執行的紀錄與產物都會一起清掉。</string>
+    <string name="artifact_delete_title">刪除建置產物</string>
+    <string name="crash_upload_switch">自動回報當機紀錄</string>
+    <string name="crash_upload_note">開啟後當機紀錄會以你的名義在設定的倉庫建立公開 Issue；預設關閉，不會上傳任何內容。</string>
+    <string name="dl_delete_file_title">刪除本機檔案</string>
+    <string name="dl_delete_file_text">會把這筆下載紀錄和本機檔案「%1$s」一起刪掉，無法復原。</string>
+    <string name="notif_clear_sel_title">刪除選取的通知</string>
+    <string name="notif_clear_sel_text">選取的 %1$d 則通知會在本機永久隱藏，重新整理、重開 App 都不會再出現，但不會動到 GitHub 服務端的紀錄。</string>
+    <string name="account_delete_title">刪除這個帳號</string>
+    <string name="account_delete_text">會從本機移除 %1$s 的登入資訊，之後需要重新登入才能加回來。</string>
 </resources>

@@ -166,6 +166,8 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
     var commentsHasMore by remember { mutableStateOf(false) }
     var commentsLoadingMore by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
+    // 发送中禁用按钮，避免连点重复发评论
+    var sendingComment by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val dkey = "$owner/$name#$number"
     val scrollState = rememberScrollState()
@@ -318,7 +320,9 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(Res.t(R.string.csv_f2f51e16e7)) }, minLines = 2)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(enabled = text.isNotBlank(), onClick = {
+                            TextButton(enabled = text.isNotBlank() && !sendingComment, onClick = {
+                                if (sendingComment) return@TextButton
+                                sendingComment = true
                                 scope.launch {
                                     try {
                                         Api.addDiscussionComment(owner, name, number, text)
@@ -326,6 +330,7 @@ fun DiscussionDetailScreen(nav: NavController, owner: String, name: String, numb
                                         load()
                                         snackbar.showSnackbar(Res.t(R.string.csv_4bea887d8d))
                                     } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
+                                    finally { sendingComment = false }
                                 }
                             }) { Icon(Icons.Filled.Send, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_1535fcfa4c)) }
                         }

@@ -141,7 +141,12 @@ fun SearchScreen(nav: NavController) {
         else -> list
     }
 
+    // 每次搜索的编号：旧请求被取消（用户继续输入）时，它的 finally 不能再把 loading 打回 false，
+    // 否则“没有结果”的空态会在新结果回来前闪一下。
+    val genHolder = remember { intArrayOf(0) }
+
     suspend fun runFresh(text: String, resetScroll: Boolean) {
+        val myGen = ++genHolder[0]
         if (text.isBlank()) { clearAll(); cacheWrite(); return }
         loading = true
         error = null
@@ -187,7 +192,7 @@ fun SearchScreen(nav: NavController) {
                 else -> raw
             }
         } finally {
-            loading = false
+            if (genHolder[0] == myGen) loading = false
         }
     }
 
@@ -238,6 +243,7 @@ fun SearchScreen(nav: NavController) {
             if (UiCache.searchRan && UiCache.searchKey == "$key|$q" &&
                 countForType(type, repos, users, codes, issues) > 0) {
                 lastFilterKey = key
+                loading = false
                 return@LaunchedEffect
             }
         }

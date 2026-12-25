@@ -34,7 +34,8 @@
         <!-- 账户认证器：系统设置里的“账户 / 添加账户”通过这个服务识别本 App -->
         <service
             android:name=".accounts.GhAuthenticatorService"
-            android:exported="true">
+            android:exported="true"
+            android:permission="android.permission.ACCOUNT_MANAGER">
             <intent-filter>
                 <action android:name="android.accounts.AccountAuthenticator" />
             </intent-filter>
@@ -58,8 +59,6 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="ghpro" android:host="oauth" />
-                <data android:scheme="ghpro" android:host="repo" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

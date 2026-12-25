@@ -69,6 +69,8 @@ object CrashReporter {
 
     /** 后台线程上报，失败就算了，下次启动再试。 */
     fun autoUpload(ctx: Context) {
+        // 用户没在设置里同意就绝不上报：崩溃日志里可能带着仓库名、私有链接等隐私信息。
+        if (!Cfg.crashUpload) return
         val text = lastCrash(ctx) ?: return
         val token = Cfg.token ?: return
         val repo = Cfg.crashRepo

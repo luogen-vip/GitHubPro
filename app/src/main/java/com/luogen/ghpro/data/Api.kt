@@ -71,6 +71,13 @@ private class ProgressRequestBody(
 }
 
 object Api {
+    /** 有令牌才带 Authorization；没有令牌时不要发出 "Bearer null"（会被 GitHub 判成 401）。 */
+    private fun okhttp3.Request.Builder.authIfPresent(): okhttp3.Request.Builder {
+        val tk = token
+        if (!tk.isNullOrBlank()) header("Authorization", "Bearer $tk")
+        return this
+    }
+
 
     @Volatile var token: String? = null
     @Volatile var base: String = "https://api.github.com"
@@ -489,7 +496,7 @@ object Api {
             val req = Request.Builder().url(url)
                 .header("Accept", "application/vnd.github.raw")
                 .header("User-Agent", "GitHubPro/1.0")
-                .header("Authorization", "Bearer $token")
+                .authIfPresent()
                 .build()
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
@@ -964,7 +971,7 @@ object Api {
                 .url("$base/repos/$o/$r/actions/jobs/$jobId/logs")
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "GitHubPro/1.0")
-                .header("Authorization", "Bearer $token")
+                .authIfPresent()
                 .build()
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.luogen.ghpro.data.Api
+import com.luogen.ghpro.data.Artifact
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Job
@@ -217,6 +218,9 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
     var stepLog by remember { mutableStateOf("") }
     var stepLogLoading by remember { mutableStateOf(false) }
     var stepLogError by remember { mutableStateOf<String?>(null) }
+    // 删除是不可恢复操作，必须先确认：删除运行记录 / 删除构建产物
+    var confirmDelRun by remember { mutableStateOf(false) }
+    var confirmDelArtifact by remember { mutableStateOf<Artifact?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
     suspend fun load(showToast: Boolean = false, includeArtifacts: Boolean = true) {
@@ -346,10 +350,7 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                                 })
                                 DropdownMenuItem(text = { Text(Res.t(R.string.csv_c9b2b78830), fontSize = 13.sp, color = GH.red) }, onClick = {
                                     more = false
-                                    scope.launch {
-                                        try { Api.deleteRun(owner, name, runId); snackbar.showSnackbar(Res.t(R.string.csv_af21d1368e)); nav.popBackStackSafe() }
-                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
-                                    }
+                                    confirmDelRun = true
                                 })
                             }
                         }
@@ -406,12 +407,9 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                                             onDone = { },
                                             onError = { m -> Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show() })
                                     }) { Icon(Icons.Filled.Download, null, Modifier.size(18.dp), tint = GH.blue) }
-                                    IconButton(onClick = {
-                                        scope.launch {
-                                            try { Api.deleteArtifact(owner, name, a.id); load() }
-                                            catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_fc4d4c7bed, e.message)) }
-                                        }
-                                    }) { Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red) }
+                                    IconButton(onClick = { confirmDelArtifact = a }) {
+                                        Icon(Icons.Filled.Delete, null, Modifier.size(16.dp), tint = GH.red)
+                                    }
                                 }
                                 Divider1()
                             }
@@ -494,6 +492,41 @@ fun RunDetailScreen(nav: NavController, owner: String, name: String, runId: Long
                 }
             }
         }
+    }
+
+    if (confirmDelRun) {
+        AlertDialog(
+            onDismissRequest = { confirmDelRun = false },
+            title = { Text(Res.t(R.string.csv_c9b2b78830), fontSize = 15.sp) },
+            text = { Text(Res.t(R.string.csv_83eb1d53ef), fontSize = 12.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelRun = false
+                    scope.launch {
+                        try { Api.deleteRun(owner, name, runId); snackbar.showSnackbar(Res.t(R.string.csv_af21d1368e)); nav.popBackStackSafe() }
+                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
+                    }
+                }) { Text(Res.t(R.string.csv_631cd22018), color = GH.red) }
+            },
+            dismissButton = { TextButton({ confirmDelRun = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
+    }
+    confirmDelArtifact?.let { art ->
+        AlertDialog(
+            onDismissRequest = { confirmDelArtifact = null },
+            title = { Text(Res.t(R.string.artifact_delete_title), fontSize = 15.sp) },
+            text = { Text(art.name, fontSize = 12.sp) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelArtifact = null
+                    scope.launch {
+                        try { Api.deleteArtifact(owner, name, art.id); load() }
+                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_fc4d4c7bed, e.message)) }
+                    }
+                }) { Text(Res.t(R.string.csv_631cd22018), color = GH.red) }
+            },
+            dismissButton = { TextButton({ confirmDelArtifact = null }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+        )
     }
 
     stepSel?.let { (job, step) ->

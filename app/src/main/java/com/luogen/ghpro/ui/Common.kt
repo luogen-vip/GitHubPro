@@ -582,6 +582,10 @@ fun downloadStatusText(status: String?): String = when (status) {
     }
 }
 
+fun appVersionName(ctx: android.content.Context): String = runCatching {
+    ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
+}.getOrDefault("")
+
 object Res {
     fun t(id: Int, vararg args: Any?): String {
         val ctx = LocaleCompat.wrap(AppCtx.get(), AppLocales.resolvedCode(AppCtx.get()))

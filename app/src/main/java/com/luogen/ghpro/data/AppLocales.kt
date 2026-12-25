@@ -23,7 +23,16 @@ object AppLocales {
         AppLocale(SYSTEM, "System default", null, null),
         AppLocale("zh-CN", "简体中文", "zh-CN", "zh-CN"),
         AppLocale("zh-TW", "繁體中文", "zh-TW", "zh-TW"),
-        AppLocale("en", "English", "en", "en")
+        AppLocale("en", "English", "en", "en"),
+        AppLocale("ja", "日本語", "ja", null),
+        AppLocale("ko", "한국어", "ko", null),
+        AppLocale("ru", "Русский", "ru", null),
+        AppLocale("de", "Deutsch", "de", null),
+        AppLocale("th", "ไทย", "th", null),
+        AppLocale("fr", "Français", "fr", null),
+        AppLocale("pt", "Português", "pt", null),
+        AppLocale("es", "Español", "es", null),
+        AppLocale("ar", "العربية", "ar", null)
     )
 
     fun byCode(code: String?): AppLocale =

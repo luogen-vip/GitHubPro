@@ -282,9 +282,7 @@ class MainActivity : ComponentActivity() {
         registerDynamicShortcuts()
         if (Cfg.watchEnabled && !Cfg.token.isNullOrBlank()) WatchService.start(this)
         registerBrowseNetworkCallback()
-        if (Cfg.mobileBrowseWarn && NetworkTools.info(this, true).kind == NetworkTools.Kind.CELLULAR) {
-            NetPrompts.showBrowse()
-        }
+        NetPrompts.checkBrowse(this)
         // 只要 App 在前台就轻量轮询“我的状态”：外部 GitHub 改/清除后，首页和设置最多约 2 秒内同步。
         statusJob?.cancel()
         statusJob = statusScope.launch {
@@ -359,10 +357,7 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxSize()) {
                         LaunchedEffect(Unit) {
-                            if (Cfg.mobileBrowseWarn) {
-                                val info = NetworkTools.info(this@MainActivity)
-                                if (info.kind == NetworkTools.Kind.CELLULAR) NetPrompts.showBrowse()
-                            }
+                            NetPrompts.checkBrowse(this@MainActivity)
                         }
                         NavRoot(
                             onThemeChange = { themeMode = Cfg.themeMode },

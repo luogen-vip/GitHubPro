@@ -318,6 +318,8 @@ fun DownloadsScreen(nav: NavController) {
                     }
                     items(shown, key = { it.id + it.time }) { r ->
                         val local = r.localPath?.let { File(it) }
+                        // 连文件删除会把本地下载的文件一起删掉，不可恢复，必须先确认
+                        var confirmDelFile by remember(r.id) { mutableStateOf(false) }
                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 // 安装包显示真实 App 图标、视频显示首帧、图片显示缩略图；
@@ -394,15 +396,28 @@ fun DownloadsScreen(nav: NavController) {
                                 }, contentPadding = PaddingValues(horizontal = 8.dp)) {
                                     Text(Res.t(R.string.csv_a790208caf), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                TextButton({
-                                    val ok = Downloader.removeRecord(ctx, r.id, true)
-                                    Toast.makeText(ctx,
-                                        if (ok) Res.t(R.string.csv_370888fb8e) else Res.t(R.string.csv_5672958735),
-                                        Toast.LENGTH_SHORT).show()
-                                }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                                TextButton({ confirmDelFile = true },
+                                    contentPadding = PaddingValues(horizontal = 8.dp)) {
                                     Icon(Icons.Filled.Delete, null, Modifier.size(14.dp), tint = GH.red)
                                     Text(Res.t(R.string.csv_d74f76a1db), fontSize = 11.sp, color = GH.red)
                                 }
+                            }
+                            if (confirmDelFile) {
+                                AlertDialog(
+                                    onDismissRequest = { confirmDelFile = false },
+                                    title = { Text(Res.t(R.string.dl_delete_file_title), fontSize = 15.sp) },
+                                    text = { Text(Res.t(R.string.dl_delete_file_text, r.name), fontSize = 12.sp) },
+                                    confirmButton = {
+                                        TextButton(onClick = {
+                                            confirmDelFile = false
+                                            val ok = Downloader.removeRecord(ctx, r.id, true)
+                                            Toast.makeText(ctx,
+                                                if (ok) Res.t(R.string.csv_370888fb8e) else Res.t(R.string.csv_5672958735),
+                                                Toast.LENGTH_SHORT).show()
+                                        }) { Text(Res.t(R.string.csv_631cd22018), color = GH.red) }
+                                    },
+                                    dismissButton = { TextButton({ confirmDelFile = false }) { Text(Res.t(R.string.csv_625fb26b4b)) } }
+                                )
                             }
                         }
                         Divider1()

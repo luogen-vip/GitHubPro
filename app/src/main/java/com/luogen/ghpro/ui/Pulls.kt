@@ -191,6 +191,8 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var text by remember { mutableStateOf("") }
+    // 发送中禁用按钮：网络慢时连点会重复发出两条相同的评论
+    var sendingComment by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var mergeMethod by remember { mutableStateOf("merge") }
     val snackbar = remember { SnackbarHostState() }
@@ -285,7 +287,10 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_2d1d2eced9), fontSize = 12.sp) }
                             } else {
                                 if (canClosePr) OutlinedButton(onClick = {
-                                    scope.launch { runCatching { Api.reopenPr(owner, name, number) }; load() }
+                                    scope.launch {
+                                        try { Api.reopenPr(owner, name, number); load() }
+                                        catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
+                                    }
                                 }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(Res.t(R.string.csv_72db77a071), fontSize = 12.sp) }
                             }
                         }
@@ -348,12 +353,15 @@ fun PullDetailScreen(nav: NavController, owner: String, name: String, number: In
                             .onFocusChanged { if (it.isFocused) scope.launch { runCatching { commentBring.bringIntoView() } } },
                             label = { Text(Res.t(R.string.csv_d778db2bb6)) }, minLines = 2)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(enabled = text.isNotBlank(), onClick = {
+                            TextButton(enabled = text.isNotBlank() && !sendingComment, onClick = {
+                                if (sendingComment) return@TextButton
+                                sendingComment = true
                                 scope.launch {
                                     try {
                                         Api.addComment(owner, name, number, text)
                                         text = ""; load(); snackbar.showSnackbar(Res.t(R.string.csv_93d159228b))
                                     } catch (e: Exception) { snackbar.showSnackbar(Res.t(R.string.dyn_b0ef7f238c, e.message)) }
+                                    finally { sendingComment = false }
                                 }
                             }) { Icon(Icons.Filled.Send, null, Modifier.size(16.dp)); Text(Res.t(R.string.csv_1535fcfa4c)) }
                         }

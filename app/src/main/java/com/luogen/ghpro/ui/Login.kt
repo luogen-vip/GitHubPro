@@ -548,7 +548,7 @@ fun LoginScreen(onLoggedIn: (User) -> Unit, onLanguageChange: (String) -> Unit) 
                 )
             }
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.app_version), fontSize = 10.sp, color = MaterialTheme.colorScheme.outline)
+            Text(stringResource(R.string.app_version, appVersionName(ctx)), fontSize = 10.sp, color = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.height(36.dp))
         }
     }

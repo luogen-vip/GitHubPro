@@ -23,6 +23,12 @@ object Cfg {
         if (!sp.getBoolean("mirrors_seeded", false)) {
             sp.edit().putString("mirrors", DEFAULT_MIRRORS).putBoolean("mirrors_seeded", true).apply()
         }
+        // 镜像默认值按地区决定：预设镜像都是中国大陆可用的加速节点，能明显提速；
+        // 但在境外往往直连 GitHub 更稳、这些节点可能根本连不上，反而拖慢甚至失败。
+        // 用户之前手动设过值的保持不动，只有从未设置过才按地区给默认。
+        if (!sp.contains("use_mirror")) {
+            sp.edit().putBoolean("use_mirror", defaultMirrorEnabled()).apply()
+        }
         // v1.0.9 及更早版本把“纯浏览”也记成最近使用；升级到 1.0.11 清一次旧活动时间，
         // 之后只有新建/跑任务/发版/上传/Star/关注/议题等真实操作才会排到最上面。
         if (!sp.getBoolean("activity_clean_v11", false)) {
@@ -42,7 +48,7 @@ object Cfg {
         }
         // 1.0.12 起默认 64 线程（可调到 128），多线程和加速镜像默认开启
         if (!sp.getBoolean("download_cfg_v12", false)) {
-            sp.edit().putInt("threads", 64).putBoolean("mt", true).putBoolean("use_mirror", true)
+            sp.edit().putInt("threads", 64).putBoolean("mt", true).putBoolean("use_mirror", sp.getBoolean("use_mirror", defaultMirrorEnabled()))
                 .putBoolean("download_cfg_v12", true).apply()
         }
         // v1.0.36：默认镜像顺序改成实测能分片、且当前可用的 ghfast 优先；只动“纯默认三条”的用户，自定义镜像不碰。
@@ -197,8 +203,16 @@ object Cfg {
         get() = (sp.getString("mirrors", DEFAULT_MIRRORS) ?: "").split("|").filter { it.isNotBlank() }.toMutableSet()
         set(v) { sp.edit().putString("mirrors", v.joinToString("|")).apply() }
 
+    /** 中国大陆（按时区和系统地区判断）默认用镜像；境外默认直连，可用性优先。 */
+    fun defaultMirrorEnabled(): Boolean {
+        val country = java.util.Locale.getDefault().country
+        val tz = java.util.TimeZone.getDefault().id
+        return country.equals("CN", true) || country.equals("CN", true) ||
+            tz in setOf("Asia/Shanghai", "Asia/Chongqing", "Asia/Harbin", "Asia/Urumqi", "Asia/Kashgar", "PRC", "Asia/Macau")
+    }
+
     var useMirror: Boolean
-        get() = sp.getBoolean("use_mirror", true)
+        get() = sp.getBoolean("use_mirror", defaultMirrorEnabled())
         set(v) { sp.edit().putBoolean("use_mirror", v).apply() }
 
     var multiThread: Boolean
@@ -238,6 +252,11 @@ object Cfg {
     var notifyEnabled: Boolean
         get() = sp.getBoolean("notify", true)
         set(v) { sp.edit().putBoolean("notify", v).apply() }
+
+    /** 崩溃日志自动上报：默认关闭。开启后才会用当前账号在 Cfg.crashRepo 里建公开 Issue。 */
+    var crashUpload: Boolean
+        get() = sp.getBoolean("crash_upload", false)
+        set(v) { sp.edit().putBoolean("crash_upload", v).apply() }
 
     var watchEnabled: Boolean
         // 新装默认开启；关闭过的用户仍保留自己的选择。

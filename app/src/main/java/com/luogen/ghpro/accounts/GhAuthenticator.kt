@@ -53,15 +53,13 @@ class GhAuthenticator(private val ctx: Context) : AbstractAccountAuthenticator(c
         authTokenType: String?,
         options: Bundle?
     ): Bundle {
-        val token = Cfg.token
-        if (token.isNullOrBlank()) {
-            // 没有令牌就别给假凭证，交回 App 去登录。
-            return Bundle().apply { putParcelable(AccountManager.KEY_INTENT, openApp()) }
-        }
+        // 这里故意不把真实令牌交出去：认证令牌只要经过 AccountManager，
+        // 任何在清单里声明了 AUTHENTICATE_ACCOUNTS（普通权限，装包即授予）的 App
+        // 都能直接读到，等于把登录凭证公开。系统账户条目只需要“存在 + 能跳回 App”，
+        // 令牌仍只留在 App 自己的存储里。
         return Bundle().apply {
             putString(AccountManager.KEY_ACCOUNT_NAME, account?.name)
             putString(AccountManager.KEY_ACCOUNT_TYPE, SystemAccounts.TYPE)
-            putString(AccountManager.KEY_AUTHTOKEN, token)
         }
     }
 
