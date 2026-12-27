@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,6 +91,7 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     var error by remember { mutableStateOf<String?>(null) }
     var page by remember { mutableStateOf(1) }
     var hasNext by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(-1L) }
     val dlVer by Downloader.historyVersion.collectAsState()
     val downloadedNames = remember(dlVer) {
@@ -229,6 +231,16 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                         }
                     }
                 }
+            }
+            // 发行版也支持滑到底自动续拉。
+            LaunchedEffect(listState, list.size, hasNext) {
+                snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+                    .collect { last ->
+                        if (hasNext && !loadingMore && last >= list.size - 3) {
+                            loadingMore = true
+                            try { load(page + 1, false) } finally { loadingMore = false }
+                        }
+                    }
             }
             when {
                 loading && list.isEmpty() -> LoadingBox()

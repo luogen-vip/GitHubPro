@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,6 +45,10 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
     var error by remember { mutableStateOf<String?>(null) }
     var msg by remember { mutableStateOf<String?>(null) }
     var canDiscuss by remember { mutableStateOf(repo.has_discussions) }
+    // 讨论原先一次只取 20 条且不能翻页；现在带游标续拉，能拉到 GitHub 给的全部。
+    var hasNext by remember { mutableStateOf(false) }
+    var cursor by remember { mutableStateOf<String?>(null) }
+    var loadingMore by remember { mutableStateOf(false) }
 
     // 编辑仓库设置后 repo 会立刻换成新对象：这里同帧刷新开关状态。
     // 关闭时马上显示“未开启”，不再反复请求两三次才变。
@@ -62,7 +68,13 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
         try {
             val page = Api.discussions(owner, name)
             canDiscuss = page.enabled
-            list = page.items
+            // 刷新只换第一页并保留已加载的后续页，避免 2 秒一次轮询把长列表砍回 20 条。
+            list = if (list.size <= page.items.size) page.items
+                   else {
+                       val nums = page.items.map { it.number }.toHashSet()
+                       page.items + list.filter { it.number !in nums }
+                   }
+            if (list.size <= page.items.size) { hasNext = page.hasNext; cursor = page.endCursor }
             if (page.enabled) UiCache.repoDiscussions[dk] = list else UiCache.repoDiscussions.remove(dk)
             error = null
             msg = if (!page.enabled) Res.t(R.string.csv_3aa31b4ff4) else null
@@ -74,6 +86,23 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
         }
         loading = false
     }
+    suspend fun loadMore() {
+        if (loadingMore || !hasNext) return
+        loadingMore = true
+        try {
+            val page = Api.discussions(owner, name, 20, cursor)
+            if (page.items.isEmpty()) hasNext = false
+            else {
+                val known = list.map { it.number }.toHashSet()
+                list = list + page.items.filter { it.number !in known }
+                hasNext = page.hasNext
+                cursor = page.endCursor
+                UiCache.repoDiscussions[dk] = list
+            }
+        } catch (_: Exception) {
+        } finally { loadingMore = false }
+    }
+
     LaunchedEffect(owner, name, repo.has_discussions) {
         // 有缓存也先展示，紧接着静默复查；停留期间每 4 秒补一次最新讨论。
         if (!repo.has_discussions) {
@@ -128,7 +157,13 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
                     color = if (canDiscuss) MaterialTheme.colorScheme.onSurfaceVariant else GH.red)
             }
         }
-        else -> LazyColumn(Modifier.fillMaxSize()) {
+        else -> {
+        val listState = rememberLazyListState()
+        LaunchedEffect(listState, list.size, hasNext) {
+            snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+                .collect { last -> if (hasNext && !loadingMore && last >= list.size - 3) loadMore() }
+        }
+        LazyColumn(Modifier.fillMaxSize(), state = listState) {
             items(list, key = { it.number }) { d ->
                 Column(Modifier.fillMaxWidth().clickable { nav.navigate("discussion/$owner/$name/${d.number}") }.padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -150,6 +185,16 @@ fun DiscussionsTab(nav: NavController, owner: String, name: String, repo: Repo) 
                 }
                 Divider1()
             }
+            if (hasNext) item {
+                TextButton(onClick = { scope.launch { loadMore() } }, modifier = Modifier.fillMaxWidth()) {
+                    Text(Res.t(R.string.csv_7728154995), fontSize = 12.sp)
+                }
+            } else if (list.isNotEmpty()) item {
+                Text(Res.t(R.string.home_end_count, list.size), fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(14.dp), textAlign = TextAlign.Center)
+            }
+        }
         }
     }
 }

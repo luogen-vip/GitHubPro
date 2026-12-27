@@ -64,6 +64,8 @@ fun IssueListTab(nav: NavController, owner: String, name: String) {
     var error by remember { mutableStateOf<String?>(null) }
     var page by remember { mutableStateOf(1) }
     var hasNext by remember { mutableStateOf(false) }
+    // 自动续拉的防重入：避免滑到底瞬间并发发出好几次同一个 page。
+    var loadingMore by remember { mutableStateOf(false) }
     val issuePoke by Bus.issuePoke.collectAsState()
     val issueLocalPoke by Bus.issueLocalPoke.collectAsState()
 
@@ -156,6 +158,16 @@ fun IssueListTab(nav: NavController, owner: String, name: String) {
         }
     }
 
+    // 滑到倒数第 3 条自动续拉下一页：不用非得到底部点“加载更多”。
+    LaunchedEffect(listState, list.size, hasNext) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+            .collect { last ->
+                if (hasNext && !loadingMore && last >= list.size - 3) {
+                    loadingMore = true
+                    try { load(page + 1, false) } finally { loadingMore = false }
+                }
+            }
+    }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             FilterChip(selected = state == "open", onClick = { pick("open") }, label = { Text(stringResource(R.string.filter_open), fontSize = 12.sp) })

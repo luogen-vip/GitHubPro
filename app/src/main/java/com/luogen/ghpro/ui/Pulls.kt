@@ -58,6 +58,8 @@ fun PullListTab(nav: NavController, owner: String, name: String) {
     var error by remember { mutableStateOf<String?>(null) }
     var page by remember { mutableStateOf(1) }
     var hasNext by remember { mutableStateOf(false) }
+    // 自动续拉的防重入：避免滑到底瞬间并发发出好几次同一个 page。
+    var loadingMore by remember { mutableStateOf(false) }
     var showCreate by remember { mutableStateOf(false) }
 
     // 列表筛选、滚动位置跨详情返回保存；返回时不会又跳回“打开中”。
@@ -111,6 +113,16 @@ fun PullListTab(nav: NavController, owner: String, name: String) {
         }
     }
 
+    // 滑到倒数第 3 条自动续拉，和议题列表一致。
+    LaunchedEffect(listState, list.size, hasNext) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+            .collect { last ->
+                if (hasNext && !loadingMore && last >= list.size - 3) {
+                    loadingMore = true
+                    try { load(page + 1, false) } finally { loadingMore = false }
+                }
+            }
+    }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {

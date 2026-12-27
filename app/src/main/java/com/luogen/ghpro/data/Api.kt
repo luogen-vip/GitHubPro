@@ -6,6 +6,7 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
+import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.io.IOException
@@ -901,8 +902,19 @@ object Api {
     }
 
     // ---------------- Actions 工作流 ----------------
-    suspend fun workflows(o: String, r: String): List<Workflow> =
-        callList<Workflow>("/repos/$o/$r/actions/workflows", mapOf("per_page" to "50")).items
+    /** 工作流定义一次取全：以前固定只取前 50 条，超过就静默截断，用户看不到后面的工作流。 */
+    suspend fun workflows(o: String, r: String): List<Workflow> {
+        val out = ArrayList<Workflow>()
+        var page = 1
+        while (page <= 20) {
+            val pg = callList<Workflow>("/repos/$o/$r/actions/workflows",
+                mapOf("per_page" to "100", "page" to "$page"))
+            out += pg.items
+            if (pg.items.size < 100) break
+            page++
+        }
+        return out
+    }
     suspend fun runs(o: String, r: String, page: Int = 1, branch: String? = null, status: String? = null): Pair<List<Run>, Boolean> {
         val body = raw("/repos/$o/$r/actions/runs",
             query = mapOf("per_page" to "20", "page" to "$page", "branch" to branch, "status" to status))
@@ -1491,12 +1503,13 @@ object Api {
     }
 
     // ---------------- 讨论区 (GraphQL) ----------------
-    suspend fun discussions(o: String, r: String, first: Int = 20): DiscussionsPage {
+    suspend fun discussions(o: String, r: String, first: Int = 20, after: String? = null): DiscussionsPage {
         val q = """
-            query(${'$'}owner:String!,${'$'}name:String!,${'$'}first:Int!){
+            query(${'$'}owner:String!,${'$'}name:String!,${'$'}first:Int!,${'$'}after:String){
               repository(owner:${'$'}owner,name:${'$'}name){
                 hasDiscussionsEnabled
-                discussions(first:${'$'}first,orderBy:{field:UPDATED_AT,direction:DESC}){
+                discussions(first:${'$'}first,after:${'$'}after,orderBy:{field:UPDATED_AT,direction:DESC}){
+                  pageInfo{hasNextPage endCursor}
                   nodes{
                     number title body createdAt updatedAt url answerChosenAt
                     author{login avatarUrl url}
@@ -1509,14 +1522,19 @@ object Api {
         """.trimIndent()
         val vars = JsonObject().apply {
             addProperty("owner", o); addProperty("name", r); addProperty("first", first)
+            if (after != null) addProperty("after", after) else add("after", JsonNull.INSTANCE)
         }
         val data = graphql(q, vars)
         val repoObj = data.getAsJsonObject("repository") ?: return DiscussionsPage(false, emptyList())
         // 以 GitHub 服务端返回的开关为唯一权威：没开启就是 false，绝不靠“列表为空”猜成已开启
         val enabled = repoObj.get("hasDiscussionsEnabled")?.takeIf { !it.isJsonNull }?.asBoolean ?: false
         if (!enabled) return DiscussionsPage(false, emptyList())
-        val nodes = repoObj.getAsJsonObject("discussions")?.getAsJsonArray("nodes") ?: return DiscussionsPage(true, emptyList())
-        return DiscussionsPage(true, arr<Discussion>(nodes))
+        val discObj = repoObj.getAsJsonObject("discussions") ?: return DiscussionsPage(true, emptyList())
+        val nodes = discObj.getAsJsonArray("nodes") ?: return DiscussionsPage(true, emptyList())
+        val pi = discObj.getAsJsonObject("pageInfo")
+        val hasNext = pi?.get("hasNextPage")?.takeIf { !it.isJsonNull }?.asBoolean ?: false
+        val endCursor = pi?.get("endCursor")?.takeIf { !it.isJsonNull }?.asString
+        return DiscussionsPage(true, arr<Discussion>(nodes), hasNext, endCursor)
     }
 
     suspend fun discussionDetail(o: String, r: String, number: Int): Discussion? {

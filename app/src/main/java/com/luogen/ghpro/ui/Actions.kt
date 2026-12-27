@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +60,11 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
     var workflows by remember { mutableStateOf<List<Workflow>>(emptyList()) }
     var runs by remember { mutableStateOf(UiCache.repoRuns[cacheKey] ?: emptyList()) }
     var loading by remember { mutableStateOf(runs.isEmpty()) }
+    // 分页：以前只拉第 1 页 20 条并且每秒刷新会把它冲回 20 条，
+    // 用户滑到底就再也看不到更早的工作流。现在按页累积，滑到底自动续拉。
+    var page by remember { mutableStateOf(maxOf(1, (UiCache.repoRuns[cacheKey]?.size ?: 0) / 20)) }
+    var hasNext by remember { mutableStateOf(true) }
+    var loadingMore by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var lastSync by remember { mutableStateOf(0L) }
     var autoOn by remember { mutableStateOf(Cfg.autoRefresh) }
@@ -68,13 +75,39 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
     suspend fun load(silent: Boolean = false) {
         if (!silent) loading = true
         try {
-            runs = Api.runs(owner, name, 1).first
+            val (fresh, more) = Api.runs(owner, name, 1)
+            // 刷新只覆盖第一页，已经加载出来的旧页原样保留，避免一秒一次刷新把列表砍回 20 条。
+            runs = if (runs.size <= fresh.size) fresh
+                   else {
+                       val ids = fresh.map { it.id }.toHashSet()
+                       fresh + runs.filter { it.id !in ids }
+                   }
+            if (runs.size <= fresh.size) { page = 1; hasNext = more } 
             UiCache.repoRuns[cacheKey] = runs
             if (workflows.isEmpty()) workflows = runCatching { Api.workflows(owner, name) }.getOrDefault(emptyList())
             error = null
             lastSync = System.currentTimeMillis()
         } catch (e: Exception) { if (!silent) error = e.message }
         loading = false
+    }
+
+    // 续拉下一页；用 id 去重，避免和刷新回来的第一页重复。
+    suspend fun loadMore() {
+        if (loadingMore || !hasNext) return
+        loadingMore = true
+        try {
+            val (items, more) = Api.runs(owner, name, page + 1)
+            if (items.isEmpty()) hasNext = false
+            else {
+                val known = runs.map { it.id }.toHashSet()
+                val add = items.filter { it.id !in known }
+                runs = runs + add
+                page = page + 1
+                hasNext = more
+                UiCache.repoRuns[cacheKey] = runs
+            }
+        } catch (_: Exception) {
+        } finally { loadingMore = false }
     }
 
     // 有缓存也立刻拉一次：从详情返回或重新进入列表时，不能先拿旧状态顶着。
@@ -113,8 +146,9 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
         }
 
         if (showWf && workflows.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(10.dp)) {
-                workflows.take(8).forEach { w ->
+            Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).verticalScroll(rememberScrollState())
+                .background(MaterialTheme.colorScheme.surface).padding(10.dp)) {
+                workflows.forEach { w ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(w.name, fontSize = 11.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         TinyTag(w.state, if (w.state == "active") GH.green else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -137,10 +171,29 @@ fun ActionsTab(nav: NavController, owner: String, name: String, repo: Repo) {
             loading && runs.isEmpty() -> LoadingBox()
             error != null -> ErrorBox(error) { scope.launch { load() } }
             runs.isEmpty() -> EmptyBox(Res.t(R.string.csv_8a46f14afd))
-            else -> LazyColumn(Modifier.fillMaxSize()) {
-                items(runs, key = { "${it.id}-${it.run_number}" }) { run ->
-                    RunRow(run) { nav.navigate("run/$owner/$name/${run.id}") }
-                    Divider1()
+            else -> {
+                val listState = rememberLazyListState()
+                // 滑到倒数第 3 条就预取下一页：手感到“一直能往下滑”，不是滑到底点按钮。
+                LaunchedEffect(listState, runs.size, hasNext) {
+                    snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+                        .collect { last ->
+                            if (hasNext && !loadingMore && last >= runs.size - 3) loadMore()
+                        }
+                }
+                LazyColumn(Modifier.fillMaxSize(), state = listState) {
+                    items(runs, key = { "${it.id}-${it.run_number}" }) { run ->
+                        RunRow(run) { nav.navigate("run/$owner/$name/${run.id}") }
+                        Divider1()
+                    }
+                    if (hasNext) item {
+                        TextButton(onClick = { scope.launch { loadMore() } }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (loadingMore) Res.t(R.string.csv_7728154995) else Res.t(R.string.csv_7728154995), fontSize = 12.sp)
+                        }
+                    } else if (runs.isNotEmpty()) item {
+                        Text(Res.t(R.string.home_end_count, runs.size), fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth().padding(14.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
                 }
             }
         }

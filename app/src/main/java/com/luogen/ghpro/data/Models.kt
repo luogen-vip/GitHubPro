@@ -417,7 +417,12 @@ data class DiscussionComment(
     val isAnswer: Boolean = false
 )
 data class DiscussionComments(val totalCount: Int = 0, val nodes: List<DiscussionComment> = emptyList(), val endCursor: String? = null, val hasNext: Boolean = false)
-data class DiscussionsPage(val enabled: Boolean = false, val items: List<Discussion> = emptyList())
+data class DiscussionsPage(
+    val enabled: Boolean = false,
+    val items: List<Discussion> = emptyList(),
+    val hasNext: Boolean = false,
+    val endCursor: String? = null
+)
 
 data class Discussion(
     val number: Int = 0,
