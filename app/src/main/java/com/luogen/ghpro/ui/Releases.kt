@@ -101,8 +101,18 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     val assetsAnchor = remember { mutableStateMapOf<Long, BringIntoViewRequester>() }
     var focusAssets by remember { mutableStateOf<Long?>(null) }
     val dlVer by Downloader.historyVersion.collectAsState()
-    val downloadedNames = remember(dlVer) {
-        Downloader.history(ctx).filter { it.repo == cacheKey }.map { it.name }.toSet()
+    val dlRecords = remember(dlVer) {
+        Downloader.history(ctx).filter { it.repo == cacheKey }
+    }
+    // “已下载”不能只看文件名：同一个仓库里不同发行版可以有同名附件，同一位置也可能被换成新文件。
+    // 有资产 ID 的按 ID 精确比对；老记录退回“发行版 tag + 大小”，并确认本地文件还在。
+    fun isDownloaded(a: Asset, tag: String?): Boolean = dlRecords.any { r ->
+        if (r.name != a.name) return@any false
+        val localOk = r.localPath?.let { java.io.File(it).exists() } ?: true
+        if (!localOk) return@any false
+        if (r.assetId != 0L) r.assetId == a.id
+        else (r.release == null || r.release == tag) &&
+            (r.size <= 0L || a.size <= 0L || r.size == a.size)
     }
     // 已经下到本机的附件才能取到真实图标：安装包直接读归档里的应用图标，
     // 图片/视频直接读封面。没下载过的附件不联网猜图标，保持原来的类型标签。
@@ -345,7 +355,7 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                             Text(Res.t(R.string.dyn_6ff9b4326a, humanSize(a.size), a.download_count),
                                                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                            if (a.name in downloadedNames) {
+                                            if (isDownloaded(a, rel.tag_name)) {
                                                 TinyTag(Res.t(R.string.csv_9719fec8fe), GH.green)
                                                 Spacer(Modifier.width(2.dp))
                                             }
@@ -363,7 +373,7 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                                 Toast.makeText(ctx, Res.t(R.string.dyn_99021a48c0, a.name), Toast.LENGTH_SHORT).show()
                                                 Downloader.startDownload(ctx, url, a.name, token = Cfg.token, source = Res.t(R.string.csv_952b99cf2e),
                                                     repo = "$owner/$name", release = rel.tag_name,
-                                                    expectedSize = a.size,
+                                                    expectedSize = a.size, assetId = a.id,
                                                     onDone = { /* 完成提示统一由白色系统通知 + 行内 100% 展示，不再弹黑色 Toast */ }, 
                                                     onError = { m ->
                                                         Toast.makeText(ctx, Res.t(R.string.dyn_f812375b9a, m), Toast.LENGTH_LONG).show()

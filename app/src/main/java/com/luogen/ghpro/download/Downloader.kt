@@ -71,7 +71,9 @@ data class DlRecord(
     val release: String? = null,
     val publicPath: String? = null,
     val localPath: String? = null,
-    val mobileBytes: Long = 0L
+    val mobileBytes: Long = 0L,
+    /** GitHub 附件资产的唯一 ID：同名不同发行版、同名但被重新上传替换时靠它分辨。0 表示老记录没有。 */
+    val assetId: Long = 0L
 )
 
 private class MobilePauseException(message: String) : Exception(message)
@@ -130,6 +132,7 @@ object Downloader {
         repo: String? = null,
         release: String? = null,
         expectedSize: Long = -1L,
+        assetId: Long = 0L,
         onDone: ((java.io.File) -> Unit)? = null,
         onError: ((String) -> Unit)? = null
     ): Job {
@@ -221,7 +224,7 @@ object Downloader {
                             name = fileName, url = rawUrl, size = f.length(), time = System.currentTimeMillis(),
                             source = source, repo = repo, release = release,
                             publicPath = st?.publicPath, localPath = st?.localPath ?: f.absolutePath,
-                            mobileBytes = MobileDataUsage.bytesFor(key)
+                            mobileBytes = MobileDataUsage.bytesFor(key), assetId = assetId
                         ))
                         kotlinx.coroutines.withContext(Dispatchers.Main) { onDone?.invoke(f) }
                         return@launch
@@ -298,7 +301,7 @@ object Downloader {
 
     fun retryDownload(ctx: Context, rec: DlRecord, onDone: ((File) -> Unit)? = null): Job =
         startDownload(ctx, rec.url, rec.name, Cfg.token, true, rec.source, rec.repo, rec.release,
-            expectedSize = rec.size, onDone = onDone)
+            expectedSize = rec.size, assetId = rec.assetId, onDone = onDone)
 
     // ---------------- 下载历史（持久化） ----------------
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences(HPREFS, Context.MODE_PRIVATE)
@@ -313,7 +316,7 @@ object Downloader {
                     o.optLong("size"), o.optLong("time"), o.optString("source", "文件"),
                     o.optString("repo").takeIf { it.isNotBlank() }, o.optString("release").takeIf { it.isNotBlank() },
                     o.optString("publicPath").takeIf { it.isNotBlank() }, o.optString("localPath").takeIf { it.isNotBlank() },
-                    o.optLong("mobileBytes", 0L))
+                    o.optLong("mobileBytes", 0L), o.optLong("assetId", 0L))
             }
         }.getOrDefault(emptyList())
     }
@@ -331,7 +334,7 @@ object Downloader {
                 put("id", r.id); put("name", r.name); put("url", r.url); put("size", r.size)
                 put("time", r.time); put("source", r.source); put("repo", r.repo ?: "")
                 put("release", r.release ?: ""); put("publicPath", r.publicPath ?: ""); put("mobileBytes", r.mobileBytes)
-                put("localPath", r.localPath ?: "")
+                put("localPath", r.localPath ?: ""); put("assetId", r.assetId)
             })
         }
         prefs(ctx).edit().putString("list", arr.toString()).apply()
