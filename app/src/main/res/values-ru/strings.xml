@@ -1383,4 +1383,5 @@
     <string name="feature_wiki">Wiki</string>
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">Обсуждения</string>
+    <string name="dl_mobile_today">Сегодня %1$s</string>
 </resources>

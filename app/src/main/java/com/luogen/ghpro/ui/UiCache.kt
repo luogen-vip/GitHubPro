@@ -29,6 +29,12 @@ private fun <K, V> lruCache(max: Int) = object : LinkedHashMap<K, V>(16, 0.75f, 
 
 object UiCache {
 
+    // ---------------- 更多 / 更多 GitHub 能力 ----------------
+    /** 卡片 key -> 是否展开；从内置 WebView 返回后仍保持展开，不用重新下拉。 */
+    val moreOpen = HashMap<String, Boolean>()
+    /** 卡片 key -> 已拉到的 JSON；返回后直接复用，不再重新请求也不闪空白。 */
+    val moreText = HashMap<String, String>()
+
     // ---------------- 通知 ----------------
     var notifAll = false
     val notifSnaps = HashMap<Boolean, NotifSnap>()

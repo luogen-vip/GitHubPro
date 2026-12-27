@@ -46,7 +46,7 @@ object DeepLinkResolver {
     private val SITE_ROOTS = setOf(
         "notifications", "settings", "explore", "marketplace", "topics", "sponsors",
         "login", "logout", "join", "signup", "features", "about", "pricing", "enterprise",
-        "codespaces", "security", "apps", "collections", "events", "readme", "trends",
+        "codespaces", "security", "advisories", "apps", "collections", "events", "readme", "trends",
         "dashboard", "search", "issues", "pulls", "discussions", "organizations",
         "account", "site", "contact", "repositories", "stars", "watching", "new"
     )
@@ -71,9 +71,11 @@ object DeepLinkResolver {
         if (host == "gist.github.com") return DeepLinkOutcome.Unsupported("gist")
 
         if (segs.isEmpty()) return DeepLinkOutcome.Unsupported(null)
-        // /users/<login>、/orgs/<login> 是个人/组织主页，映射到站内用户页。
+        // /users/<login>、/orgs/<login> 是个人/组织主页，映射到站内用户页；
+        // 再往下的 /users/<login>/packages/xxx、/orgs/<org>/people 之类是站点功能页，只能网页打开。
         if (segs.size >= 2 && segs[0].lowercase() in setOf("users", "orgs")) {
-            return DeepLinkOutcome.Route("user/${enc(segs[1])}")
+            return if (segs.size == 2) DeepLinkOutcome.Route("user/${enc(segs[1])}")
+            else DeepLinkOutcome.Unsupported(null)
         }
         // 站点级路径不能按“用户名/仓库”处理：/settings/profile、/settings/tokens、
         // /marketplace/xxx、/sponsors/xxx、/topics/xxx、/apps/xxx 这些第二段都不是仓库名，

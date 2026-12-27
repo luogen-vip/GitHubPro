@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -30,6 +31,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.luogen.ghpro.WebViewActivity
 import com.luogen.ghpro.data.Api
 import kotlinx.coroutines.launch
 
@@ -129,7 +131,7 @@ fun UserMoreScreen(nav: NavController) {
                     }
                 }
             }
-            items(features) { f -> MoreCard(f, gistVersion) }
+            items(features, key = { it.link ?: it.title }) { f -> MoreCard(f, gistVersion) }
         }
     }
     if (creatingGist) {
@@ -326,7 +328,7 @@ fun RepoMoreScreen(nav: NavController, owner: String, repo: String) {
                     }
                 }
             }
-            items(features) { f -> MoreCard(f, dataVersion) }
+            items(features, key = { it.link ?: it.title }) { f -> MoreCard(f, dataVersion) }
         }
     }
     if (showLabel) {
@@ -464,14 +466,17 @@ private suspend fun reactions(owner: String, repo: String): String {
 private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
     val ctx = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    var open by remember { mutableStateOf(false) }
+    // key 用固定链接而不是标题：切语言后标题会变，链接不会，缓存才对得上。
+    val cacheKey = f.link ?: f.actionLabel ?: f.title
+    var open by rememberSaveable(cacheKey) { mutableStateOf(UiCache.moreOpen[cacheKey] == true) }
     var busy by remember { mutableStateOf(false) }
-    var text by remember { mutableStateOf<String?>(null) }
+    var text by remember(cacheKey) { mutableStateOf(UiCache.moreText[cacheKey]) }
     var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(open, cacheKey) { UiCache.moreOpen[cacheKey] = open }
     var actionBusy by remember { mutableStateOf(false) }
     suspend fun load() {
         busy = true; error = null
-        try { text = f.load() } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        try { text = f.load().also { UiCache.moreText[cacheKey] = it } } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { error = e.message }
         finally { busy = false }
     }
@@ -507,7 +512,7 @@ private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
                                 Text(Res.t(R.string.csv_132c5cdcce), fontSize = 11.sp)
                             }
                         }
-                        text != null -> JsonBlock(text!!, f.emptyText)
+                        text != null -> JsonBlock(text!!, f.emptyText, webOnly = true)
                     }
                     if (f.actionLabel != null && f.action != null) {
                         Spacer(Modifier.height(6.dp))
@@ -536,7 +541,7 @@ private fun MoreCard(f: MoreFeature, refresh: Int = 0) {
 }
 
 @Composable
-private fun JsonBlock(raw: String, emptyText: String) {
+private fun JsonBlock(raw: String, emptyText: String, webOnly: Boolean = false) {
     val ctx = LocalContext.current
     val el = remember(raw) { runCatching { JsonParser.parseString(raw) }.getOrNull() }
     if (el == null) {
@@ -552,10 +557,13 @@ private fun JsonBlock(raw: String, emptyText: String) {
                 val o = item.takeIf { it.isJsonObject }?.asJsonObject
                 if (o == null) Text(pretty(item).take(300), fontSize = 11.sp, modifier = Modifier.padding(vertical = 3.dp))
                 else {
-                    val title = firstOf(o, "full_name", "name", "title", "tag_name", "login", "path", "number", "id")
+                    val title = firstOf(o, "full_name", "name", "title", "tag_name", "login",
+                        "ghsa_id", "cve_id", "path", "number", "id", "summary")
                     val sub = subtitle(o)
                     val url = firstOf(o, "html_url", "url", "download_url")
-                    Column(Modifier.fillMaxWidth().clickable { url?.let { openUrl(ctx, it) } }.padding(vertical = 4.dp)) {
+                    Column(Modifier.fillMaxWidth().clickable {
+                        url?.let { if (webOnly) WebViewActivity.open(ctx, it) else openUrl(ctx, it) }
+                    }.padding(vertical = 4.dp)) {
                         Text(title ?: Res.t(R.string.csv_c59c58e97a), fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (sub.isNotBlank()) Text(sub, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
@@ -622,7 +630,7 @@ private fun pretty(v: JsonElement): String = when {
 
 private fun subtitle(o: JsonObject): String {
     val parts = ArrayList<String>()
-    firstOf(o, "description", "body", "message", "shortDescription")?.takeIf { it.isNotBlank() }?.let { parts.add(it.replace("\n", " ").take(120)) }
+    firstOf(o, "summary", "description", "body", "message", "shortDescription")?.takeIf { it.isNotBlank() }?.let { parts.add(it.replace("\n", " ").take(120)) }
     firstOf(o, "state", "status", "conclusion", "draft")?.let { parts.add(it) }
     firstOf(o, "stargazers_count", "download_count", "size", "open_issues_count")?.let { parts.add(it) }
     o.get("reviews")?.takeIf { it.isJsonArray }?.let { parts.add(Res.t(R.string.dyn_eba346be37, it.asJsonArray.size())) }

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -37,12 +38,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.luogen.ghpro.data.Cfg
+import com.luogen.ghpro.data.MobileDaily
 import com.luogen.ghpro.download.DlRecord
 import com.luogen.ghpro.download.Downloader
 import com.luogen.ghpro.util.FileThumb
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.io.File
+
+/** 是否和今天同一天（按本地时区）。 */
+private fun isToday(ms: Long): Boolean {
+    if (ms <= 0L) return false
+    val cal = java.util.Calendar.getInstance()
+    val todayStart = cal.apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+    return ms >= todayStart
+}
 
 private val CATS = listOf(
     "全部" to R.string.csv_a8b0c20416, "应用" to R.string.csv_5b0520a9bf,
@@ -73,6 +87,14 @@ fun DownloadsScreen(nav: NavController) {
     val failedShown = if (qq.isEmpty()) failed else failed.filter { matches(it.fileName) }
     val cancelledShown = if (qq.isEmpty()) cancelled else cancelled.filter { matches(it.fileName) }
     var list by remember { mutableStateOf<List<DlRecord>>(emptyList()) }
+    // 今日移动数据用量：走系统 TrafficStats（含浏览/图片/轮询/下载），定时刷新才跟得上实时消耗。
+    var todayMobile by remember { mutableStateOf(-1L) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            todayMobile = MobileDaily.todayBytes(ctx)
+            delay(2_000L)
+        }
+    }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState(UiCache.downloadsIndex, UiCache.downloadsOffset)
     var restored by remember { mutableStateOf(false) }
@@ -102,6 +124,14 @@ fun DownloadsScreen(nav: NavController) {
             withFrameNanos { }
             listState.scrollToItem(idx, 0)
             pendingScroll = null
+        }
+    }
+    // 下载完成时那条从“正在下载”移到历史第一条，列表会整块上移一格，看起来像“跳到第二个”。
+    // 用户本来停在顶部（正在看这条进度）时，把视口钉回最顶，完成结果就落在原来的位置。
+    LaunchedEffect(list.firstOrNull()?.id) {
+        withFrameNanos { }
+        if (listState.firstVisibleItemIndex <= 1 && listState.firstVisibleItemScrollOffset < 8) {
+            listState.scrollToItem(0, 0)
         }
     }
     // 滚动位置实时存到内存：点“定位仓库”离开页面、再返回，仍停在刚才那一条。
@@ -180,11 +210,22 @@ fun DownloadsScreen(nav: NavController) {
             }
             val mobileFiles = list.filter { it.mobileBytes > 0 }
             val mobileTotal = mobileFiles.sumOf { it.mobileBytes }
-            if (mobileTotal > 0) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Res.t(R.string.dyn_d1f2c731c7, mobileFiles.size, humanSize(mobileTotal)),
-                        fontSize = 10.sp, color = GH.yellow, modifier = Modifier.weight(1f))
+            // 系统不给按网络类型统计时（todayMobile < 0），退回按今天完成的下载记录合计，宁可少算也不乱显示。
+            val todayFromDl = list.filter { it.mobileBytes > 0 && isToday(it.time) }.sumOf { it.mobileBytes }
+            // 系统口径（含浏览）和今天下载记录合计取大的：个别机型拿不到按网络类型统计时不至于显示成 0。
+            val todayShown = if (todayMobile >= 0) maxOf(todayMobile, todayFromDl) else todayFromDl
+            if (mobileTotal > 0 || todayShown > 0) {
+                // 用一整段文字而不是 Row+weight 拼：10sp 一行放不下时自然折到第二行，
+                // 不会再出现“被压成 0 宽、撑出大片空白”的排版事故。
+                val tip = buildString {
+                    if (mobileTotal > 0) {
+                        append(Res.t(R.string.dyn_d1f2c731c7, mobileFiles.size, humanSize(mobileTotal)))
+                        append("   ")
+                    }
+                    append(Res.t(R.string.dl_mobile_today, humanSize(todayShown)))
                 }
+                Text(tip, fontSize = 10.sp, color = GH.yellow, lineHeight = 14.sp,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 3.dp))
             }
             // 这条固定在列表外：列表第一项就是最新下载的进度条，定位后上方没有可滚动的标题，
             // 不会再出现“已经到最顶部了，还能向上滑一小点”的感觉。

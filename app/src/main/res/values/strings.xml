@@ -1390,4 +1390,5 @@
     <string name="feature_wiki">Wiki</string>
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">讨论区</string>
+    <string name="dl_mobile_today">今日 %1$s</string>
 </resources>

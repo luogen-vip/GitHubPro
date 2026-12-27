@@ -14,6 +14,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -80,6 +83,7 @@ private fun AssetTypeTag(name: String) {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun ReleasesTab(owner: String, name: String, repo: Repo) {
     val ctx = LocalContext.current
@@ -93,6 +97,9 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     var hasNext by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(-1L) }
+    // 展开某个发行版后一键定位到它的下载区（跳过可能很长的说明正文）。
+    val assetsAnchor = remember { mutableStateMapOf<Long, BringIntoViewRequester>() }
+    var focusAssets by remember { mutableStateOf<Long?>(null) }
     val dlVer by Downloader.historyVersion.collectAsState()
     val downloadedNames = remember(dlVer) {
         Downloader.history(ctx).filter { it.repo == cacheKey }.map { it.name }.toSet()
@@ -233,6 +240,15 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                 }
             }
             // 发行版也支持滑到底自动续拉。
+            // 展开后一键定位到该发行版的下载区：等布局测量完再滚，正文再长也不用先手动滑。
+            LaunchedEffect(focusAssets, expanded) {
+                val id = focusAssets ?: return@LaunchedEffect
+                if (expanded != id) return@LaunchedEffect
+                withFrameNanos { }
+                withFrameNanos { }
+                runCatching { assetsAnchor[id]?.bringIntoView() }
+                focusAssets = null
+            }
             LaunchedEffect(listState, list.size, hasNext) {
                 snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
                     .collect { last ->
@@ -250,7 +266,15 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                     items(list, key = { it.id }) { rel ->
                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth().clickable { expanded = if (expanded == rel.id) -1L else rel.id }) {
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    if (expanded == rel.id) {
+                                        expanded = -1L
+                                    } else {
+                                        expanded = rel.id
+                                        // 展开就直奔下载区：说明再长也不用先滑一大段
+                                        focusAssets = rel.id
+                                    }
+                                }) {
                                 Column(Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(rel.name?.takeIf { it.isNotBlank() } ?: rel.tag_name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
@@ -275,6 +299,8 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                             if (expanded == rel.id) {
+                                val anchor = remember(rel.id) { BringIntoViewRequester() }
+                                SideEffect { assetsAnchor[rel.id] = anchor }
                                 if (!rel.body.isNullOrBlank()) {
                                     Spacer(Modifier.height(8.dp))
                                     // 发行版说明也需要翻译；用紧凑控件，翻译/目标语言不挤占正文排版。
@@ -297,6 +323,7 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                 Spacer(Modifier.height(8.dp))
                                 // 下载进度统一只显示在仓库头部 ActiveDownloadStrip。
                                 // 这里不再复制一份进度/打开/取消，避免下方列表被撑高、页面来回跳动。
+                                Column(Modifier.bringIntoViewRequester(anchor)) {
                                 rel.assets?.forEach { a ->
                                     val ext = assetExt(a.name)
                                     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
@@ -371,6 +398,7 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                         OutlinedButton(onClick = { editTarget = rel }) { Text(Res.t(R.string.csv_a5354f9c6c), fontSize = 11.sp) }
                                         OutlinedButton(onClick = { delRelease = rel }) { Text(Res.t(R.string.csv_64907b4688), fontSize = 11.sp, color = GH.red) }
                                     }
+                                }
                                 }
                             }
                         }
