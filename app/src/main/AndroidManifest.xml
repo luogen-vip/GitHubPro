@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- 开机自启：手机重启后自动恢复后台实时监听，不必手动点开 App -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 精确闹钟：Android 12+ 只对「精确闹钟触发的广播」豁免后台启动前台服务，
+         心跳必须走 setExactAndAllowWhileIdle 才能真正把服务叫回来 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- 让用户在设置里能一键把本 App 加入电池优化白名单（否则国产系统会掐后台） -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- 系统“账户”集成：以账户认证器身份出现在 设置 → 账户 -->

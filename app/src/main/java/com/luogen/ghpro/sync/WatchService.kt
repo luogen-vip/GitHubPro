@@ -126,10 +126,11 @@ class WatchService : Service() {
 
     /**
      * 从最近任务里划掉 App：服务本身不停（stopWithTask 默认 false），
-     * 这里只续排心跳，保证「划掉后台」之后仍然守着通知。
+     * 但很多 ROM 会顺手清进程，所以这里挂一个 1 秒后的精确闹钟兜底 ——
+     * 精确闹钟触发的广播属于「允许从后台启动前台服务」的豁免场景，才能真正把服务叫回来。
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (Cfg.watchEnabled && !Cfg.token.isNullOrBlank()) WatchGuard.schedule(this)
+        if (Cfg.watchEnabled && !Cfg.token.isNullOrBlank()) WatchGuard.schedule(this, 1_000L)
         super.onTaskRemoved(rootIntent)
     }
 
@@ -153,15 +154,19 @@ class WatchService : Service() {
         @Volatile
         private var instance: WatchService? = null
 
-        fun start(ctx: Context) {
+        fun start(ctx: Context): Boolean {
             // 故意不判断 running：它只是给界面显示的状态。拿它当闸门，会在“关→立刻开”
             // 时把启动请求吞掉。重复启动本身是安全的：onCreate 只跑一次，onStartCommand 幂等。
+            // 返回是否真的把启动请求发出去了：心跳/开机兜底要靠它判断该不该继续续命。
+            var ok = false
             runCatching {
                 ContextCompat.startForegroundService(ctx, Intent(ctx, WatchService::class.java))
+                ok = true
             }.onFailure {
                 running.value = false
                 // 系统不允许从当前上下文启动前台服务时，保留普通后台同步，不抛异常。
             }
+            return ok
         }
 
         fun stop(ctx: Context) {
