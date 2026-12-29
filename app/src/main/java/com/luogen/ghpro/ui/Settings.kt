@@ -37,6 +37,7 @@ import com.luogen.ghpro.data.TranslateApi
 import com.luogen.ghpro.download.Downloader
 import com.luogen.ghpro.sync.CrashReporter
 import com.luogen.ghpro.sync.WatchService
+import com.luogen.ghpro.util.BootHelp
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -57,6 +58,14 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
     var notifAutoClear by remember { mutableStateOf(Cfg.notifAutoClearHours) }
     var auto by remember { mutableStateOf(Cfg.autoRefresh) }
     var mobileDlWarn by remember { mutableStateOf(Cfg.mobileDownloadWarn) }
+    // 电池优化白名单状态：用户可能在本页停留时去系统里点了允许，回来要能看到变化
+    var ignoreOn by remember { mutableStateOf(BootHelp.ignoringBattery(ctx)) }
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            ignoreOn = BootHelp.ignoringBattery(ctx)
+            delay(2000L)
+        }
+    }
     // Cfg 的 getter 读的是 SharedPreferences，不是 Compose 状态；
     // 直接传 Cfg.crashUpload 时点完开关不会重组，界面要等别的开关刷新才变，所以这里必须用局部状态。
     var crashUploadOn by remember { mutableStateOf(Cfg.crashUpload) }
@@ -338,6 +347,25 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                     }
                 } else WatchService.stop(ctx)
             }
+            // 开机自启动与后台保护：本 App 已带 BOOT_COMPLETED 接收器（重启/更新后自己恢复监听），
+            // 但国产系统还会再拦一层，所以这里把状态摊开并给系统入口，不吹牛说已经绝对保活。
+            Text(stringResource(R.string.boot_title), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.boot_note), fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { BootHelp.requestIgnoreBattery(ctx) }, modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(if (ignoreOn) R.string.boot_battery_ok else R.string.boot_battery_need),
+                        fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                OutlinedButton(onClick = { BootHelp.openAutoStart(ctx) }, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.boot_rom_btn), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Text(stringResource(R.string.boot_rom_tip), fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.watch_repos, watch.size), fontSize = 13.sp, modifier = Modifier.weight(1f))
             }

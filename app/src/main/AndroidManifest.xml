@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 开机自启：手机重启后自动恢复后台实时监听，不必手动点开 App -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 让用户在设置里能一键把本 App 加入电池优化白名单（否则国产系统会掐后台） -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- 系统“账户”集成：以账户认证器身份出现在 设置 → 账户 -->
     <uses-permission android:name="android.permission.AUTHENTICATE_ACCOUNTS" />
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
@@ -98,6 +102,25 @@
             android:name=".sync.WatchService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- 开机/更新后自动恢复实时监听。BOOT_COMPLETED 与 MY_PACKAGE_REPLACED 是
+             Android 12+ 允许从后台启动前台服务的官方豁免广播，可以放心直接拉起服务。 -->
+        <receiver
+            android:name=".sync.BootReceiver"
+            android:exported="true">
+            <intent-filter android:priority="1000">
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- 部分厂商（老 HTC / 少数定制 ROM）用这个代替标准开机广播 -->
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 心跳兜底：服务被系统清掉后，由闹钟唤醒这里再把它拉回来 -->
+        <receiver
+            android:name=".sync.WatchGuardReceiver"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

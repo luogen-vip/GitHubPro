@@ -76,6 +76,8 @@ class WatchService : Service() {
                     } catch (e: Exception) {
                         lastText.value = Res.t(R.string.watch_sync_failed, e.message)
                     }
+                    // 每轮都续排心跳：进程一旦被清掉，最后一次排的闹钟还能把服务叫回来。
+                    WatchGuard.schedule(this@WatchService)
                     delay((Cfg.pollSeconds.coerceIn(1, 300)) * 1000L)
                 }
             }
@@ -106,6 +108,8 @@ class WatchService : Service() {
             return START_NOT_STICKY
         }
         ensureJobs()
+        // 起来就先排一次心跳，不必等第一轮轮询结束。
+        WatchGuard.schedule(this)
         return START_STICKY
     }
 
@@ -114,8 +118,19 @@ class WatchService : Service() {
         job = null
         running.value = false
         instance = null
+        // 用户主动关闭：撤掉心跳，不能让它过一会儿又把服务偷偷拉起来。
+        WatchGuard.cancel(this)
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         runCatching { stopSelf() }
+    }
+
+    /**
+     * 从最近任务里划掉 App：服务本身不停（stopWithTask 默认 false），
+     * 这里只续排心跳，保证「划掉后台」之后仍然守着通知。
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (Cfg.watchEnabled && !Cfg.token.isNullOrBlank()) WatchGuard.schedule(this)
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -124,6 +139,8 @@ class WatchService : Service() {
         running.value = false
         instance = null
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        // 不是用户主动关的（系统回收 / 低内存杀进程）：60 秒后让心跳尝试拉回来。
+        if (Cfg.watchEnabled && !Cfg.token.isNullOrBlank()) WatchGuard.schedule(this, 60_000L)
         super.onDestroy()
     }
 

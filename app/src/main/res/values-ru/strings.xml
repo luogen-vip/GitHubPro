@@ -1384,4 +1384,10 @@
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">Обсуждения</string>
     <string name="dl_mobile_today">Сегодня %1$s</string>
+    <string name="boot_title">Автозапуск и защита в фоне</string>
+    <string name="boot_note">После перезагрузки или обновления приложения фоновое отслеживание запускается само — открывать приложение не нужно. На некоторых китайских прошивках нужно дополнительно разрешить автозапуск в настройках системы.</string>
+    <string name="boot_battery_ok">Оптимизация батареи: работа в фоне разрешена</string>
+    <string name="boot_battery_need">Оптимизация батареи: не разрешена — нажмите, чтобы разрешить</string>
+    <string name="boot_rom_btn">Открыть настройки автозапуска</string>
+    <string name="boot_rom_tip">На Xiaomi, Huawei, Honor, OPPO, vivo и подобных включите «Автозапуск / Фоновая активность» в настройках системы, иначе после перезагрузки система всё равно заблокирует приложение.</string>
 </resources>

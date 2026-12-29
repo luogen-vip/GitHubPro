@@ -654,6 +654,12 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
     override fun doWork(): Result {
         val token = Cfg.token
         if (token.isNullOrBlank()) return Result.success()
+        // 周期任务每 15 分钟被系统唤醒一次：顺便检查实时监听服务还在不在。
+        // 这里被系统拒绝启动前台服务是常态（Android 12+ 后台限制），runCatching 兜住即可，
+        // 至少保证这次同步照做，通知不会漏。
+        if (Cfg.watchEnabled && !WatchService.running.value) {
+            runCatching { WatchService.start(applicationContext) }
+        }
         return try {
             kotlinx.coroutines.runBlocking { SyncEngine.syncOnce(applicationContext, true) }
             Result.success()

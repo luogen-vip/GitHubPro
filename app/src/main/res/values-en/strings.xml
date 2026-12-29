@@ -1395,4 +1395,10 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">Discussions</string>
     <string name="dl_mobile_today">Today %1$s</string>
+    <string name="boot_title">Autostart and background protection</string>
+    <string name="boot_note">After a reboot or an app update, background listening resumes automatically — no need to open the app. Some China-market ROMs also require you to allow autostart in system settings.</string>
+    <string name="boot_battery_ok">Battery optimization: background allowed</string>
+    <string name="boot_battery_need">Battery optimization: not allowed — tap to whitelist</string>
+    <string name="boot_rom_btn">Open system autostart settings</string>
+    <string name="boot_rom_tip">On Xiaomi, Huawei, Honor, OPPO, vivo and similar, enable &quot;Autostart / Background activity&quot; in system settings, otherwise the system will still block the app after a reboot.</string>
 </resources>

@@ -1391,4 +1391,10 @@
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">讨论区</string>
     <string name="dl_mobile_today">今日 %1$s</string>
+    <string name="boot_title">开机自启动与后台保护</string>
+    <string name="boot_note">手机重启或 App 更新后会自动恢复后台监听，不需要手动打开。国产系统还需在系统里允许自启动。</string>
+    <string name="boot_battery_ok">电池优化：已允许后台运行</string>
+    <string name="boot_battery_need">电池优化：未允许，点此加入白名单</string>
+    <string name="boot_rom_btn">打开系统自启动设置</string>
+    <string name="boot_rom_tip">小米、华为、荣耀、OPPO、vivo 等需要在系统设置里打开“自启动 / 后台活动”，否则重启后仍会被系统拦下。</string>
 </resources>

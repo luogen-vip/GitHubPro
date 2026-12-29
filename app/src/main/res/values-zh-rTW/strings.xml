@@ -1391,4 +1391,10 @@
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">討論區</string>
     <string name="dl_mobile_today">今日 %1$s</string>
+    <string name="boot_title">開機自動啟動與背景保護</string>
+    <string name="boot_note">手機重新開機或 App 更新後會自動恢復背景監聽，不需要手動開啟。部分國產系統還需在系統裡允許自動啟動。</string>
+    <string name="boot_battery_ok">電池最佳化：已允許背景執行</string>
+    <string name="boot_battery_need">電池最佳化：未允許，點此加入白名單</string>
+    <string name="boot_rom_btn">開啟系統自動啟動設定</string>
+    <string name="boot_rom_tip">小米、華為、榮耀、OPPO、vivo 等需要在系統設定裡開啟「自動啟動／背景活動」，否則重新開機後仍會被系統攔下。</string>
 </resources>

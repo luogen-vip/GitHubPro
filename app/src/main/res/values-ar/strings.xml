@@ -1384,4 +1384,10 @@
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">المناقشات</string>
     <string name="dl_mobile_today">اليوم %1$s</string>
+    <string name="boot_title">التشغيل التلقائي والحماية في الخلفية</string>
+    <string name="boot_note">بعد إعادة تشغيل الهاتف أو تحديث التطبيق تُستأنف المراقبة في الخلفية تلقائيًا دون فتح التطبيق. بعض إصدارات ROM الصينية تتطلب أيضًا السماح بالتشغيل التلقائي في إعدادات النظام.</string>
+    <string name="boot_battery_ok">تحسين البطارية: التشغيل في الخلفية مسموح</string>
+    <string name="boot_battery_need">تحسين البطارية: غير مسموح — اضغط للسماح</string>
+    <string name="boot_rom_btn">فتح إعدادات التشغيل التلقائي</string>
+    <string name="boot_rom_tip">في Xiaomi وHuawei وHonor وOPPO وvivo وما شابه فعّل «التشغيل التلقائي / النشاط في الخلفية» في إعدادات النظام، وإلا فسيظل النظام يحظر التطبيق بعد إعادة التشغيل.</string>
 </resources>

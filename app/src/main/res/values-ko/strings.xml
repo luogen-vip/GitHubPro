@@ -1384,4 +1384,10 @@
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">토론</string>
     <string name="dl_mobile_today">오늘 %1$s</string>
+    <string name="boot_title">자동 시작 및 백그라운드 보호</string>
+    <string name="boot_note">재부팅하거나 앱을 업데이트하면 백그라운드 모니터링이 자동으로 다시 시작됩니다. 앱을 열 필요가 없습니다. 일부 중국 제조사 ROM은 시스템 설정에서 자동 시작을 허용해야 합니다.</string>
+    <string name="boot_battery_ok">배터리 최적화: 백그라운드 실행 허용됨</string>
+    <string name="boot_battery_need">배터리 최적화: 허용되지 않음 — 눌러서 허용 목록에 추가</string>
+    <string name="boot_rom_btn">시스템 자동 시작 설정 열기</string>
+    <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo 등에서는 시스템 설정에서 \'자동 시작/백그라운드 활동\'을 켜야 하며, 그렇지 않으면 재부팅 후 차단됩니다.</string>
 </resources>

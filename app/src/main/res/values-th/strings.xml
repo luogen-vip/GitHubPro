@@ -1384,4 +1384,10 @@
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">การสนทนา</string>
     <string name="dl_mobile_today">วันนี้ %1$s</string>
+    <string name="boot_title">การเริ่มทำงานอัตโนมัติและการป้องกันเบื้องหลัง</string>
+    <string name="boot_note">หลังจากรีสตาร์ทเครื่องหรืออัปเดตแอป การเฝ้าฟังเบื้องหลังจะกลับมาทำงานเองโดยไม่ต้องเปิดแอป ROM จีนบางรุ่นยังต้องอนุญาตการเริ่มทำงานอัตโนมัติในการตั้งค่าระบบ</string>
+    <string name="boot_battery_ok">การเพิ่มประสิทธิภาพแบตเตอรี่: อนุญาตให้ทำงานเบื้องหลังแล้ว</string>
+    <string name="boot_battery_need">การเพิ่มประสิทธิภาพแบตเตอรี่: ยังไม่อนุญาต — แตะเพื่ออนุญาต</string>
+    <string name="boot_rom_btn">เปิดการตั้งค่าเริ่มทำงานอัตโนมัติ</string>
+    <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo และรุ่นใกล้เคียง ต้องเปิด «เริ่มทำงานอัตโนมัติ / กิจกรรมเบื้องหลัง» ในการตั้งค่าระบบ ไม่อย่างนั้นระบบจะยังบล็อกหลังรีสตาร์ท</string>
 </resources>

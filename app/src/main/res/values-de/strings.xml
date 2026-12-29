@@ -1384,4 +1384,10 @@
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">Diskussionen</string>
     <string name="dl_mobile_today">Heute %1$s</string>
+    <string name="boot_title">Autostart und Hintergrundschutz</string>
+    <string name="boot_note">Nach einem Neustart oder App-Update läuft die Hintergrundüberwachung automatisch wieder an – die App muss nicht geöffnet werden. Manche China-ROMs verlangen zusätzlich Autostart in den Systemeinstellungen.</string>
+    <string name="boot_battery_ok">Akkuoptimierung: Hintergrund erlaubt</string>
+    <string name="boot_battery_need">Akkuoptimierung: nicht erlaubt – tippen für Whitelist</string>
+    <string name="boot_rom_btn">Systemeinstellungen für Autostart öffnen</string>
+    <string name="boot_rom_tip">Bei Xiaomi, Huawei, Honor, OPPO, vivo u. a. muss &quot;Autostart / Hintergrundaktivität&quot; in den Systemeinstellungen aktiviert werden, sonst blockiert das System die App nach einem Neustart weiterhin.</string>
 </resources>

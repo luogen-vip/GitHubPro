@@ -1384,4 +1384,10 @@
     <string name="feature_projects">Projects</string>
     <string name="feature_discussions">Discussões</string>
     <string name="dl_mobile_today">Hoje %1$s</string>
+    <string name="boot_title">Inicialização automática e proteção em segundo plano</string>
+    <string name="boot_note">Após reiniciar o telefone ou atualizar o app, a escuta em segundo plano é retomada automaticamente, sem abrir o app. Algumas ROMs chinesas exigem ainda permitir a inicialização automática nas configurações do sistema.</string>
+    <string name="boot_battery_ok">Otimização de bateria: segundo plano permitido</string>
+    <string name="boot_battery_need">Otimização de bateria: não permitido — toque para permitir</string>
+    <string name="boot_rom_btn">Abrir configurações de inicialização</string>
+    <string name="boot_rom_tip">Em Xiaomi, Huawei, Honor, OPPO, vivo e similares, ative «Inicialização automática / Atividade em segundo plano» nas configurações do sistema; caso contrário, o sistema continuará bloqueando após reiniciar.</string>
 </resources>
