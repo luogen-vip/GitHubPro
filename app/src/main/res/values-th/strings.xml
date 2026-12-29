@@ -1390,4 +1390,6 @@
     <string name="boot_battery_need">การเพิ่มประสิทธิภาพแบตเตอรี่: ยังไม่อนุญาต — แตะเพื่ออนุญาต</string>
     <string name="boot_rom_btn">เปิดการตั้งค่าเริ่มทำงานอัตโนมัติ</string>
     <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo และรุ่นใกล้เคียง ต้องเปิด «เริ่มทำงานอัตโนมัติ / กิจกรรมเบื้องหลัง» ในการตั้งค่าระบบ ไม่อย่างนั้นระบบจะยังบล็อกหลังรีสตาร์ท</string>
+    <string name="boot_last_seen">ได้รับบรอดแคสต์การบูตครั้งล่าสุด: %1$s</string>
+    <string name="boot_never">ได้รับบรอดแคสต์การบูตครั้งล่าสุด: ไม่เคย (ระบบอาจไม่ได้ส่ง)</string>
 </resources>

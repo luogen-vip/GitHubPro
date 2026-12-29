@@ -1390,4 +1390,6 @@
     <string name="boot_battery_need">Optimización de batería: no permitido — toca para permitir</string>
     <string name="boot_rom_btn">Abrir ajustes de inicio automático</string>
     <string name="boot_rom_tip">En Xiaomi, Huawei, Honor, OPPO, vivo y similares debes activar «Inicio automático / Actividad en segundo plano» en los ajustes del sistema; si no, el sistema seguirá bloqueándola tras reiniciar.</string>
+    <string name="boot_last_seen">Último broadcast de arranque recibido: %1$s</string>
+    <string name="boot_never">Último broadcast de arranque recibido: nunca (puede que el sistema no lo envíe)</string>
 </resources>

@@ -1401,4 +1401,6 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="boot_battery_need">Battery optimization: not allowed — tap to whitelist</string>
     <string name="boot_rom_btn">Open system autostart settings</string>
     <string name="boot_rom_tip">On Xiaomi, Huawei, Honor, OPPO, vivo and similar, enable &quot;Autostart / Background activity&quot; in system settings, otherwise the system will still block the app after a reboot.</string>
+    <string name="boot_last_seen">Last boot broadcast received: %1$s</string>
+    <string name="boot_never">Last boot broadcast received: never (the system may not deliver it)</string>
 </resources>

@@ -1390,4 +1390,6 @@
     <string name="boot_battery_need">Akkuoptimierung: nicht erlaubt – tippen für Whitelist</string>
     <string name="boot_rom_btn">Systemeinstellungen für Autostart öffnen</string>
     <string name="boot_rom_tip">Bei Xiaomi, Huawei, Honor, OPPO, vivo u. a. muss &quot;Autostart / Hintergrundaktivität&quot; in den Systemeinstellungen aktiviert werden, sonst blockiert das System die App nach einem Neustart weiterhin.</string>
+    <string name="boot_last_seen">Letzter Start-Broadcast empfangen: %1$s</string>
+    <string name="boot_never">Letzter Start-Broadcast empfangen: nie (das System liefert ihn ggf. nicht)</string>
 </resources>

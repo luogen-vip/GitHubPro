@@ -1390,4 +1390,6 @@
     <string name="boot_battery_need">배터리 최적화: 허용되지 않음 — 눌러서 허용 목록에 추가</string>
     <string name="boot_rom_btn">시스템 자동 시작 설정 열기</string>
     <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo 등에서는 시스템 설정에서 \'자동 시작/백그라운드 활동\'을 켜야 하며, 그렇지 않으면 재부팅 후 차단됩니다.</string>
+    <string name="boot_last_seen">마지막 부팅 브로드캐스트 수신: %1$s</string>
+    <string name="boot_never">마지막 부팅 브로드캐스트 수신: 없음 (시스템이 보내지 않았을 수 있음)</string>
 </resources>

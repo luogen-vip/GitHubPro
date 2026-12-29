@@ -1397,4 +1397,6 @@
     <string name="boot_battery_need">電池最佳化：未允許，點此加入白名單</string>
     <string name="boot_rom_btn">開啟系統自動啟動設定</string>
     <string name="boot_rom_tip">小米、華為、榮耀、OPPO、vivo 等需要在系統設定裡開啟「自動啟動／背景活動」，否則重新開機後仍會被系統攔下。</string>
+    <string name="boot_last_seen">上次收到開機廣播：%1$s</string>
+    <string name="boot_never">上次收到開機廣播：從未（系統可能沒送開機廣播）</string>
 </resources>

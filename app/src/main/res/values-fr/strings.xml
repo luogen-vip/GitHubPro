@@ -1390,4 +1390,6 @@
     <string name="boot_battery_need">Optimisation de la batterie : non autorisé — appuyer pour autoriser</string>
     <string name="boot_rom_btn">Ouvrir les réglages système de démarrage</string>
     <string name="boot_rom_tip">Sur Xiaomi, Huawei, Honor, OPPO, vivo, etc., activez « Démarrage automatique / Activité en arrière-plan » dans les réglages système, sinon le système bloquera encore l\'app après un redémarrage.</string>
+    <string name="boot_last_seen">Dernier broadcast de démarrage reçu : %1$s</string>
+    <string name="boot_never">Dernier broadcast de démarrage reçu : jamais (le système ne l\'envoie peut-être pas)</string>
 </resources>

@@ -365,7 +365,20 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 }
             }
             Text(stringResource(R.string.boot_rom_tip), fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 2.dp))
+            // 自检：这一行是排查用的硬证据。重启后时间没变 = 系统没把开机广播送进来；
+            // 时间变了却没有通知栏 = 广播到了但服务被拦，两种情况的修法完全不同。
+            val seenAt = Cfg.bootSeenAt
+            Text(
+                if (seenAt <= 0L) stringResource(R.string.boot_never)
+                else stringResource(
+                    R.string.boot_last_seen,
+                    java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault())
+                        .format(java.util.Date(seenAt))
+                ),
+                fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 6.dp)
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.watch_repos, watch.size), fontSize = 13.sp, modifier = Modifier.weight(1f))
             }

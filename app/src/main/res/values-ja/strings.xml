@@ -1390,4 +1390,6 @@
     <string name="boot_battery_need">バッテリー最適化：未許可 — タップして許可リストに追加</string>
     <string name="boot_rom_btn">システムの自動起動設定を開く</string>
     <string name="boot_rom_tip">Xiaomi・Huawei・Honor・OPPO・vivo などでは、システム設定で「自動起動／バックグラウンド動作」を有効にしないと、再起動後にブロックされます。</string>
+    <string name="boot_last_seen">起動ブロードキャスト受信：%1$s</string>
+    <string name="boot_never">起動ブロードキャスト受信：未受信（システムが送っていない可能性）</string>
 </resources>

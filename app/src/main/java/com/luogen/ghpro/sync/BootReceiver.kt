@@ -36,6 +36,9 @@ class BootReceiver : BroadcastReceiver() {
         ) return
 
         // 用户关掉了监听，或没登录：什么都不做，顺手把心跳也撤掉，不占唤醒。
+        // 先记一笔「广播确实到了」——排查时这一条比什么都重要：
+        // 设置页里时间没变，就说明系统压根没送广播，而不是我们的服务起不来。
+        Cfg.markBootSeen()
         if (!Cfg.watchEnabled || Cfg.token.isNullOrBlank()) {
             WatchGuard.cancel(app)
             return

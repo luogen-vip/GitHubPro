@@ -1397,4 +1397,6 @@
     <string name="boot_battery_need">电池优化：未允许，点此加入白名单</string>
     <string name="boot_rom_btn">打开系统自启动设置</string>
     <string name="boot_rom_tip">小米、华为、荣耀、OPPO、vivo 等需要在系统设置里打开“自启动 / 后台活动”，否则重启后仍会被系统拦下。</string>
+    <string name="boot_last_seen">上次收到开机广播：%1$s</string>
+    <string name="boot_never">上次收到开机广播：从未（系统可能没送开机广播）</string>
 </resources>

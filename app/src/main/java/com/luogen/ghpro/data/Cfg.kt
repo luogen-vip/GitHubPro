@@ -263,6 +263,25 @@ object Cfg {
         get() = sp.getBoolean("watch_enabled", true)
         set(v) { sp.edit().putBoolean("watch_enabled", v).apply() }
 
+    /**
+     * 开机自启自检：记录最近一次「开机 / 更新后真的收到广播」的时间与累计次数。
+     * 用途纯粹是排查——用户重启后如果设置页里这个时间没变，说明系统根本没把
+     * BOOT_COMPLETED 送进来（是被系统拦了），而不是我们的服务起不来。
+     */
+    var bootSeenAt: Long
+        get() = sp.getLong("boot_seen_at", 0L)
+        set(v) { sp.edit().putLong("boot_seen_at", v).apply() }
+
+    var bootSeenCount: Int
+        get() = sp.getInt("boot_seen_count", 0)
+        set(v) { sp.edit().putInt("boot_seen_count", v).apply() }
+
+    /** 收到开机/更新广播时调用：只记事实，不在这里启动任何东西。 */
+    fun markBootSeen() {
+        sp.edit().putLong("boot_seen_at", System.currentTimeMillis())
+            .putInt("boot_seen_count", bootSeenCount + 1).apply()
+    }
+
     /** 打开 App 正在用流量时，浏览类操作的提醒；勾选不再提醒后关闭。 */
     var mobileBrowseWarn: Boolean
         get() = sp.getBoolean("mobile_browse_warn", true)
