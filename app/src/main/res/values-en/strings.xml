@@ -1403,4 +1403,11 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="boot_rom_tip">On Xiaomi, Huawei, Honor, OPPO, vivo and similar, enable &quot;Autostart / Background activity&quot; in system settings, otherwise the system will still block the app after a reboot.</string>
     <string name="boot_last_seen">Last boot broadcast received: %1$s</string>
     <string name="boot_never">Last boot broadcast received: never (the system may not deliver it)</string>
+    <string name="diag_never">never</string>
+    <string name="diag_ok">OK</string>
+    <string name="diag_svc">Watch service started: %1$s</string>
+    <string name="diag_fg">Ongoing notification: %1$s</string>
+    <string name="diag_poll">Last poll: %1$s</string>
+    <string name="diag_notif_ok">Notification permission: granted</string>
+    <string name="diag_notif_off">Notification permission: denied (tap to enable, otherwise no notifications show)</string>
 </resources>

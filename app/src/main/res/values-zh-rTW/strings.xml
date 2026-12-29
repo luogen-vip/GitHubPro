@@ -1399,4 +1399,11 @@
     <string name="boot_rom_tip">小米、華為、榮耀、OPPO、vivo 等需要在系統設定裡開啟「自動啟動／背景活動」，否則重新開機後仍會被系統攔下。</string>
     <string name="boot_last_seen">上次收到開機廣播：%1$s</string>
     <string name="boot_never">上次收到開機廣播：從未（系統可能沒送開機廣播）</string>
+    <string name="diag_never">從未</string>
+    <string name="diag_ok">正常</string>
+    <string name="diag_svc">監聽服務啟動：%1$s</string>
+    <string name="diag_fg">常駐通知：%1$s</string>
+    <string name="diag_poll">最近一次輪詢：%1$s</string>
+    <string name="diag_notif_ok">系統通知權限：已開啟</string>
+    <string name="diag_notif_off">系統通知權限：已關閉（點此開啟，否則通知一律不顯示）</string>
 </resources>

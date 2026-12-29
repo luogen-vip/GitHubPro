@@ -1392,4 +1392,11 @@
     <string name="boot_rom_tip">في Xiaomi وHuawei وHonor وOPPO وvivo وما شابه فعّل «التشغيل التلقائي / النشاط في الخلفية» في إعدادات النظام، وإلا فسيظل النظام يحظر التطبيق بعد إعادة التشغيل.</string>
     <string name="boot_last_seen">آخر بث إقلاع تم استلامه: %1$s</string>
     <string name="boot_never">آخر بث إقلاع تم استلامه: لا يوجد (قد لا يرسله النظام)</string>
+    <string name="diag_never">أبدًا</string>
+    <string name="diag_ok">سليم</string>
+    <string name="diag_svc">بدء خدمة المراقبة: %1$s</string>
+    <string name="diag_fg">إشعار دائم: %1$s</string>
+    <string name="diag_poll">آخر استعلام: %1$s</string>
+    <string name="diag_notif_ok">إذن الإشعارات: ممنوح</string>
+    <string name="diag_notif_off">إذن الإشعارات: مرفوض (اضغط لمنحه، وإلا لن تظهر أي إشعارات)</string>
 </resources>

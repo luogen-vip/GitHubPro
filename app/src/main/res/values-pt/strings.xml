@@ -1392,4 +1392,11 @@
     <string name="boot_rom_tip">Em Xiaomi, Huawei, Honor, OPPO, vivo e similares, ative «Inicialização automática / Atividade em segundo plano» nas configurações do sistema; caso contrário, o sistema continuará bloqueando após reiniciar.</string>
     <string name="boot_last_seen">Último broadcast de inicialização recebido: %1$s</string>
     <string name="boot_never">Último broadcast de inicialização recebido: nunca (o sistema pode não enviá-lo)</string>
+    <string name="diag_never">nunca</string>
+    <string name="diag_ok">OK</string>
+    <string name="diag_svc">Serviço de monitoramento iniciado: %1$s</string>
+    <string name="diag_fg">Notificação permanente: %1$s</string>
+    <string name="diag_poll">Última consulta: %1$s</string>
+    <string name="diag_notif_ok">Permissão de notificações: concedida</string>
+    <string name="diag_notif_off">Permissão de notificações: negada (toque para conceder, senão nenhuma notificação aparece)</string>
 </resources>

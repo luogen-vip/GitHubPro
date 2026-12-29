@@ -1392,4 +1392,11 @@
     <string name="boot_rom_tip">Sur Xiaomi, Huawei, Honor, OPPO, vivo, etc., activez « Démarrage automatique / Activité en arrière-plan » dans les réglages système, sinon le système bloquera encore l\'app après un redémarrage.</string>
     <string name="boot_last_seen">Dernier broadcast de démarrage reçu : %1$s</string>
     <string name="boot_never">Dernier broadcast de démarrage reçu : jamais (le système ne l\'envoie peut-être pas)</string>
+    <string name="diag_never">jamais</string>
+    <string name="diag_ok">OK</string>
+    <string name="diag_svc">Service de surveillance démarré : %1$s</string>
+    <string name="diag_fg">Notification permanente : %1$s</string>
+    <string name="diag_poll">Dernier sondage : %1$s</string>
+    <string name="diag_notif_ok">Autorisation de notification : accordée</string>
+    <string name="diag_notif_off">Autorisation de notification : refusée (appuyer pour autoriser, sinon aucune notification)</string>
 </resources>

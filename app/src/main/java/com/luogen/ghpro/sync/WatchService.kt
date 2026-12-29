@@ -40,20 +40,22 @@ class WatchService : Service() {
         super.onCreate()
         instance = this
         running.value = true
-        if (!ensureForeground()) {
-            running.value = false
-            instance = null
-            return
-        }
+        Cfg.watchSvcAt = System.currentTimeMillis()
+        // 以前 startForeground 失败就 stopSelf 自杀，于是厂商一拦就是「通知栏没有、监听也没有」。
+        // 现在只记录原因，服务继续跑监听：至少功能是活的，同时留下证据。
+        Cfg.watchFgState = if (ensureForeground()) "ok" else "fail: ${lastFgError ?: "unknown"}"
         ensureJobs()
     }
 
-    /** 前台通知是本服务的存活凭据；个别厂商会拒绝，这里兜住并自杀，绝不让异常穿透到 Activity。 */
+    /** 最近一次前台通知失败的原始原因，写进诊断记录用。 */
+    private var lastFgError: String? = null
+
+    /** 前台通知是本服务的存活凭据；个别厂商会拒绝，这里兜住异常并留下原因。 */
     private fun ensureForeground(): Boolean = runCatching {
         startForeground(1001, Notifier.serviceNotification(this, Res.t(R.string.watch_listening)))
         true
-    }.getOrElse {
-        runCatching { stopSelf() }
+    }.getOrElse { e ->
+        lastFgError = "${e.javaClass.simpleName}: ${e.message}"
         false
     }
 
@@ -72,6 +74,7 @@ class WatchService : Service() {
                         // 单次通知检查最多等 6 秒；网络卡住也绝不拖到下个周期。
                         val changes = withTimeout(6_000L) { SyncEngine.syncNotifications(this@WatchService, true) }
                         running.value = true
+                        Cfg.watchLastPoll = System.currentTimeMillis()
                         lastText.value = if (changes.isEmpty()) Res.t(R.string.watch_no_change) else Res.t(R.string.watch_new_changes, changes.size)
                     } catch (e: Exception) {
                         lastText.value = Res.t(R.string.watch_sync_failed, e.message)
@@ -102,11 +105,8 @@ class WatchService : Service() {
         // 上一次的 stopSelf 可能还没走完，这里能把服务状态拉回来。
         running.value = true
         instance = this
-        if (!ensureForeground()) {
-            running.value = false
-            instance = null
-            return START_NOT_STICKY
-        }
+        Cfg.watchSvcAt = System.currentTimeMillis()
+        Cfg.watchFgState = if (ensureForeground()) "ok" else "fail: ${lastFgError ?: "unknown"}"
         ensureJobs()
         // 起来就先排一次心跳，不必等第一轮轮询结束。
         WatchGuard.schedule(this)
@@ -164,7 +164,8 @@ class WatchService : Service() {
                 ok = true
             }.onFailure {
                 running.value = false
-                // 系统不允许从当前上下文启动前台服务时，保留普通后台同步，不抛异常。
+                // 启动请求本身就被系统拒了（后台限制）：记下来，设置页能直接看到。
+                Cfg.watchFgState = "start-fail: ${it.javaClass.simpleName}: ${it.message}"
             }
             return ok
         }

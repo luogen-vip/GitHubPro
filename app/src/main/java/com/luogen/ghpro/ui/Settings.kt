@@ -379,6 +379,45 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 6.dp)
             )
+            // 服务侧诊断：广播到了之后，到底是「请求没发出去」「服务没创建」还是「前台通知被拒」。
+            // 这三条是排查"通知栏没有、监听也没有"最直接的证据，不用连电脑抓日志。
+            run {
+                val df = java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault())
+                val never = stringResource(R.string.diag_never)
+                val svcTxt = if (Cfg.watchSvcAt <= 0L) never else df.format(java.util.Date(Cfg.watchSvcAt))
+                val pollTxt = if (Cfg.watchLastPoll <= 0L) never else df.format(java.util.Date(Cfg.watchLastPoll))
+                val fgRaw = Cfg.watchFgState
+                val fgTxt = when {
+                    fgRaw == "ok" -> stringResource(R.string.diag_ok)
+                    fgRaw.startsWith("fail: ") -> fgRaw.removePrefix("fail: ")
+                    fgRaw.startsWith("start-fail: ") -> fgRaw.removePrefix("start-fail: ")
+                    else -> never
+                }
+                Column(Modifier.padding(bottom = 6.dp)) {
+                    Text(stringResource(R.string.diag_svc, svcTxt), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.diag_fg, fgTxt), fontSize = 10.sp,
+                        color = if (fgRaw == "ok") GH.green else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.diag_poll, pollTxt), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                val notifOn = androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+                Text(
+                    stringResource(if (notifOn) R.string.diag_notif_ok else R.string.diag_notif_off),
+                    fontSize = 10.sp,
+                    color = if (notifOn) MaterialTheme.colorScheme.onSurfaceVariant else GH.red,
+                    modifier = Modifier
+                        .padding(bottom = 6.dp)
+                        .clickable(enabled = !notifOn) {
+                            // 通知被关掉时：常驻通知和所有提醒都不会显示，看起来就是"完全没反应"
+                            runCatching {
+                                ctx.startActivity(
+                                    android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }
+                        }
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.watch_repos, watch.size), fontSize = 13.sp, modifier = Modifier.weight(1f))
             }

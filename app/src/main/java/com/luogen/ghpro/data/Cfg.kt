@@ -282,6 +282,23 @@ object Cfg {
             .putInt("boot_seen_count", bootSeenCount + 1).apply()
     }
 
+    /**
+     * 监听服务自身的三条诊断记录（只为了排查"通知栏没有、监听也没有"到底卡在哪：
+     * 请求发出去了但服务没创建 / 服务创建了但前台通知失败 / 服务活着但轮询没成功）。
+     */
+    var watchSvcAt: Long
+        get() = sp.getLong("watch_svc_at", 0L)
+        set(v) { sp.edit().putLong("watch_svc_at", v).apply() }
+
+    /** "ok" 或失败原因；空串表示服务还没被创建过。 */
+    var watchFgState: String
+        get() = sp.getString("watch_fg_state", "") ?: ""
+        set(v) { sp.edit().putString("watch_fg_state", v).apply() }
+
+    var watchLastPoll: Long
+        get() = sp.getLong("watch_last_poll", 0L)
+        set(v) { sp.edit().putLong("watch_last_poll", v).apply() }
+
     /** 打开 App 正在用流量时，浏览类操作的提醒；勾选不再提醒后关闭。 */
     var mobileBrowseWarn: Boolean
         get() = sp.getBoolean("mobile_browse_warn", true)

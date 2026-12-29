@@ -1399,4 +1399,11 @@
     <string name="boot_rom_tip">小米、华为、荣耀、OPPO、vivo 等需要在系统设置里打开“自启动 / 后台活动”，否则重启后仍会被系统拦下。</string>
     <string name="boot_last_seen">上次收到开机广播：%1$s</string>
     <string name="boot_never">上次收到开机广播：从未（系统可能没送开机广播）</string>
+    <string name="diag_never">从未</string>
+    <string name="diag_ok">正常</string>
+    <string name="diag_svc">监听服务启动：%1$s</string>
+    <string name="diag_fg">常驻通知：%1$s</string>
+    <string name="diag_poll">最近一次轮询：%1$s</string>
+    <string name="diag_notif_ok">系统通知权限：已开启</string>
+    <string name="diag_notif_off">系统通知权限：已关闭（点此开启，否则通知一律不显示）</string>
 </resources>

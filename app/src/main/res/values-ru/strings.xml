@@ -1392,4 +1392,11 @@
     <string name="boot_rom_tip">На Xiaomi, Huawei, Honor, OPPO, vivo и подобных включите «Автозапуск / Фоновая активность» в настройках системы, иначе после перезагрузки система всё равно заблокирует приложение.</string>
     <string name="boot_last_seen">Последняя полученная загрузочная трансляция: %1$s</string>
     <string name="boot_never">Последняя полученная загрузочная трансляция: нет (система могла её не отправить)</string>
+    <string name="diag_never">никогда</string>
+    <string name="diag_ok">OK</string>
+    <string name="diag_svc">Служба наблюдения запущена: %1$s</string>
+    <string name="diag_fg">Постоянное уведомление: %1$s</string>
+    <string name="diag_poll">Последний опрос: %1$s</string>
+    <string name="diag_notif_ok">Разрешение на уведомления: выдано</string>
+    <string name="diag_notif_off">Разрешение на уведомления: запрещено (нажмите, чтобы разрешить, иначе уведомления не показываются)</string>
 </resources>
