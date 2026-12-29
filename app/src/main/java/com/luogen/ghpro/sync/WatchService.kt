@@ -105,7 +105,8 @@ class WatchService : Service() {
         // 上一次的 stopSelf 可能还没走完，这里能把服务状态拉回来。
         running.value = true
         instance = this
-        Cfg.watchSvcAt = System.currentTimeMillis()
+        // 这里不再改写 watchSvcAt：那个时间只代表"服务真的被创建过"，
+        // 每次 onStartCommand 都刷新的话，就分不清广播有没有把服务拉起来了。
         Cfg.watchFgState = if (ensureForeground()) "ok" else "fail: ${lastFgError ?: "unknown"}"
         ensureJobs()
         // 起来就先排一次心跳，不必等第一轮轮询结束。
@@ -154,10 +155,11 @@ class WatchService : Service() {
         @Volatile
         private var instance: WatchService? = null
 
-        fun start(ctx: Context): Boolean {
+        fun start(ctx: Context, from: String = "app"): Boolean {
             // 故意不判断 running：它只是给界面显示的状态。拿它当闸门，会在“关→立刻开”
             // 时把启动请求吞掉。重复启动本身是安全的：onCreate 只跑一次，onStartCommand 幂等。
             // 返回是否真的把启动请求发出去了：心跳/开机兜底要靠它判断该不该继续续命。
+            Cfg.lastStartFrom = from
             var ok = false
             runCatching {
                 ContextCompat.startForegroundService(ctx, Intent(ctx, WatchService::class.java))

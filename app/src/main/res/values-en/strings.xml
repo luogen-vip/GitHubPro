@@ -1410,4 +1410,10 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="diag_poll">Last poll: %1$s</string>
     <string name="diag_notif_ok">Notification permission: granted</string>
     <string name="diag_notif_off">Notification permission: denied (tap to enable, otherwise no notifications show)</string>
+    <string name="diag_from">Started by: %1$s</string>
+    <string name="from_boot">boot broadcast</string>
+    <string name="from_guard">watchdog</string>
+    <string name="from_app">opening the app</string>
+    <string name="diag_boot_start">Boot path start request: %1$s</string>
+    <string name="diag_fail">failed</string>
 </resources>

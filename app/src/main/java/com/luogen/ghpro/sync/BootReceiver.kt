@@ -45,7 +45,8 @@ class BootReceiver : BroadcastReceiver() {
         }
 
         // 1) 立刻发，不等 —— 这是豁免窗口，拖到协程里反而可能错过。
-        WatchService.start(app)
+        val ok = WatchService.start(app, "boot")
+        Cfg.watchBootStart = if (ok) "ok" else "fail"
         // 2) 8 秒后精确闹钟补一次（第一次被吞 / 服务随后被杀都能救）。
         WatchGuard.schedule(app, 8_000L)
 
@@ -111,7 +112,7 @@ class WatchGuardReceiver : BroadcastReceiver() {
         }
         // 进程刚被唤醒时 running 一定是 false；进程活着且服务在跑则只续排，不重复拉起。
         if (!WatchService.running.value) {
-            if (!WatchService.start(app)) {
+            if (!WatchService.start(app, "guard")) {
                 // 系统明确拒绝（被当成"后台启动前台服务"）：继续排只会每 12 分钟白唤醒一次，
                 // 直接断链。用户下次打开 App 时 MainActivity 会重新排上。
                 WatchGuard.cancel(app)

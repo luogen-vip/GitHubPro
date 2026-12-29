@@ -1399,4 +1399,10 @@
     <string name="diag_poll">마지막 폴링: %1$s</string>
     <string name="diag_notif_ok">알림 권한: 허용됨</string>
     <string name="diag_notif_off">알림 권한: 거부됨 (눌러서 허용, 허용하지 않으면 알림이 표시되지 않음)</string>
+    <string name="diag_from">시작 경로: %1$s</string>
+    <string name="from_boot">부팅 브로드캐스트</string>
+    <string name="from_guard">워치독</string>
+    <string name="from_app">앱 열기</string>
+    <string name="diag_boot_start">브로드캐스트 경로 시작 요청: %1$s</string>
+    <string name="diag_fail">실패</string>
 </resources>

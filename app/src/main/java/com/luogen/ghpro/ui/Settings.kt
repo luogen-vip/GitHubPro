@@ -395,6 +395,19 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 }
                 Column(Modifier.padding(bottom = 6.dp)) {
                     Text(stringResource(R.string.diag_svc, svcTxt), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.diag_from,
+                        when (Cfg.lastStartFrom) {
+                            "boot" -> stringResource(R.string.from_boot)
+                            "guard" -> stringResource(R.string.from_guard)
+                            "app" -> stringResource(R.string.from_app)
+                            else -> never
+                        }), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.diag_boot_start,
+                        when (Cfg.watchBootStart) {
+                            "ok" -> stringResource(R.string.diag_ok)
+                            "fail" -> stringResource(R.string.diag_fail)
+                            else -> never
+                        }), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(stringResource(R.string.diag_fg, fgTxt), fontSize = 10.sp,
                         color = if (fgRaw == "ok") GH.green else MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(stringResource(R.string.diag_poll, pollTxt), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

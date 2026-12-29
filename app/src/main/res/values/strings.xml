@@ -1406,4 +1406,10 @@
     <string name="diag_poll">最近一次轮询：%1$s</string>
     <string name="diag_notif_ok">系统通知权限：已开启</string>
     <string name="diag_notif_off">系统通知权限：已关闭（点此开启，否则通知一律不显示）</string>
+    <string name="diag_from">启动来源：%1$s</string>
+    <string name="from_boot">开机广播</string>
+    <string name="from_guard">看门狗</string>
+    <string name="from_app">打开 App</string>
+    <string name="diag_boot_start">广播路径启动：%1$s</string>
+    <string name="diag_fail">失败</string>
 </resources>

@@ -1399,4 +1399,10 @@
     <string name="diag_poll">Dernier sondage : %1$s</string>
     <string name="diag_notif_ok">Autorisation de notification : accordée</string>
     <string name="diag_notif_off">Autorisation de notification : refusée (appuyer pour autoriser, sinon aucune notification)</string>
+    <string name="diag_from">Démarré par : %1$s</string>
+    <string name="from_boot">broadcast de démarrage</string>
+    <string name="from_guard">watchdog</string>
+    <string name="from_app">ouverture de l\'app</string>
+    <string name="diag_boot_start">Requête de démarrage via broadcast : %1$s</string>
+    <string name="diag_fail">échec</string>
 </resources>

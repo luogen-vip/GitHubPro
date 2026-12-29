@@ -1399,4 +1399,10 @@
     <string name="diag_poll">Última consulta: %1$s</string>
     <string name="diag_notif_ok">Permiso de notificaciones: concedido</string>
     <string name="diag_notif_off">Permiso de notificaciones: denegado (toca para conceder; si no, no se muestra ninguna notificación)</string>
+    <string name="diag_from">Iniciado por: %1$s</string>
+    <string name="from_boot">broadcast de arranque</string>
+    <string name="from_guard">watchdog</string>
+    <string name="from_app">abrir la app</string>
+    <string name="diag_boot_start">Solicitud de inicio vía broadcast: %1$s</string>
+    <string name="diag_fail">falló</string>
 </resources>

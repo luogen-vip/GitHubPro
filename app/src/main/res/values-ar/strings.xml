@@ -1399,4 +1399,10 @@
     <string name="diag_poll">آخر استعلام: %1$s</string>
     <string name="diag_notif_ok">إذن الإشعارات: ممنوح</string>
     <string name="diag_notif_off">إذن الإشعارات: مرفوض (اضغط لمنحه، وإلا لن تظهر أي إشعارات)</string>
+    <string name="diag_from">بدأ بواسطة: %1$s</string>
+    <string name="from_boot">بث الإقلاع</string>
+    <string name="from_guard">مراقب</string>
+    <string name="from_app">فتح التطبيق</string>
+    <string name="diag_boot_start">طلب البدء عبر البث: %1$s</string>
+    <string name="diag_fail">فشل</string>
 </resources>

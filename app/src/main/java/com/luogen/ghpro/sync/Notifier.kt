@@ -24,7 +24,11 @@ object Notifier {
     const val CH_RELEASE = "gh_release"
     const val CH_DOWNLOAD = "gh_download"
     const val CH_DOWNLOAD_DONE = "gh_download_done"
-    const val CH_SERVICE = "gh_service"
+    // 渠道 ID 换成 _v2：旧渠道当年建成 IMPORTANCE_MIN，而系统规定渠道重要性只能降不能升，
+    // 再用同一个 ID 建是升不上去的。结果就是常驻通知一直被折叠进"静默通知"，
+    // 状态栏没有图标、开机后也看不见 —— 用户自然以为"根本没在监听"。换新 ID 才拿得到 LOW。
+    const val CH_SERVICE = "gh_service_v2"
+    private const val CH_SERVICE_OLD = "gh_service"
 
     fun createChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -45,9 +49,12 @@ object Notifier {
             description = Res.t(R.string.ch_download_done_desc)
             enableVibration(true)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_SERVICE, Res.t(R.string.csv_ae38f4eda5), NotificationManager.IMPORTANCE_MIN).apply {
+        nm.createNotificationChannel(NotificationChannel(CH_SERVICE, Res.t(R.string.csv_ae38f4eda5), NotificationManager.IMPORTANCE_LOW).apply {
             description = Res.t(R.string.ch_service_desc)
+            setShowBadge(false)
         })
+        // 旧渠道留着只会让用户在设置里看到两条同名渠道，删掉。
+        runCatching { nm.deleteNotificationChannel(CH_SERVICE_OLD) }
     }
 
     private fun contentIntent(ctx: Context, route: String? = null, requestCode: Int = 0): PendingIntent {

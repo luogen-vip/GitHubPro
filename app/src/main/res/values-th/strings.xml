@@ -1399,4 +1399,10 @@
     <string name="diag_poll">การตรวจสอบล่าสุด: %1$s</string>
     <string name="diag_notif_ok">สิทธิ์การแจ้งเตือน: อนุญาตแล้ว</string>
     <string name="diag_notif_off">สิทธิ์การแจ้งเตือน: ถูกปฏิเสธ (แตะเพื่ออนุญาต ไม่อย่างนั้นจะไม่มีการแจ้งเตือน)</string>
+    <string name="diag_from">เริ่มโดย: %1$s</string>
+    <string name="from_boot">บรอดแคสต์การบูต</string>
+    <string name="from_guard">วอตช์ด็อก</string>
+    <string name="from_app">เปิดแอป</string>
+    <string name="diag_boot_start">คำขอเริ่มผ่านบรอดแคสต์: %1$s</string>
+    <string name="diag_fail">ล้มเหลว</string>
 </resources>

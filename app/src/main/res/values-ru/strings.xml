@@ -1399,4 +1399,10 @@
     <string name="diag_poll">Последний опрос: %1$s</string>
     <string name="diag_notif_ok">Разрешение на уведомления: выдано</string>
     <string name="diag_notif_off">Разрешение на уведомления: запрещено (нажмите, чтобы разрешить, иначе уведомления не показываются)</string>
+    <string name="diag_from">Запущено: %1$s</string>
+    <string name="from_boot">загрузочная трансляция</string>
+    <string name="from_guard">сторожевой таймер</string>
+    <string name="from_app">открытие приложения</string>
+    <string name="diag_boot_start">Запрос запуска через трансляцию: %1$s</string>
+    <string name="diag_fail">ошибка</string>
 </resources>

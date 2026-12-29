@@ -1399,4 +1399,10 @@
     <string name="diag_poll">最終ポーリング：%1$s</string>
     <string name="diag_notif_ok">通知権限：許可済み</string>
     <string name="diag_notif_off">通知権限：拒否（タップして許可。許可しないと通知は表示されません）</string>
+    <string name="diag_from">起動元：%1$s</string>
+    <string name="from_boot">起動ブロードキャスト</string>
+    <string name="from_guard">ウォッチドッグ</string>
+    <string name="from_app">アプリを開く</string>
+    <string name="diag_boot_start">ブロードキャスト経由の起動要求：%1$s</string>
+    <string name="diag_fail">失敗</string>
 </resources>

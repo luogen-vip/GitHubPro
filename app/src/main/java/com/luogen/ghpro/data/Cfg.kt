@@ -299,6 +299,16 @@ object Cfg {
         get() = sp.getLong("watch_last_poll", 0L)
         set(v) { sp.edit().putLong("watch_last_poll", v).apply() }
 
+    /** 最近一次是谁把服务叫起来的：boot（开机/更新广播）/ guard（看门狗）/ app（打开 App）。 */
+    var lastStartFrom: String
+        get() = sp.getString("last_start_from", "") ?: ""
+        set(v) { sp.edit().putString("last_start_from", v).apply() }
+
+    /** 开机广播那条路径里，startForegroundService 请求本身有没有成功发出去。 */
+    var watchBootStart: String
+        get() = sp.getString("watch_boot_start", "") ?: ""
+        set(v) { sp.edit().putString("watch_boot_start", v).apply() }
+
     /** 打开 App 正在用流量时，浏览类操作的提醒；勾选不再提醒后关闭。 */
     var mobileBrowseWarn: Boolean
         get() = sp.getBoolean("mobile_browse_warn", true)
