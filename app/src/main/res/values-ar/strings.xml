@@ -1386,10 +1386,10 @@
     <string name="dl_mobile_today">اليوم %1$s</string>
     <string name="boot_title">التشغيل التلقائي والحماية في الخلفية</string>
     <string name="boot_note">بعد إعادة تشغيل الهاتف أو تحديث التطبيق تُستأنف المراقبة في الخلفية تلقائيًا دون فتح التطبيق. بعض إصدارات ROM الصينية تتطلب أيضًا السماح بالتشغيل التلقائي في إعدادات النظام.</string>
-    <string name="boot_battery_ok">تحسين البطارية: التشغيل في الخلفية مسموح</string>
-    <string name="boot_battery_need">تحسين البطارية: غير مسموح — اضغط للسماح</string>
+    <string name="boot_battery_ok">البطارية: مسموح</string>
+    <string name="boot_battery_need">البطارية: غير مسموح، اضغط للسماح</string>
     <string name="boot_rom_btn">فتح إعدادات التشغيل التلقائي</string>
-    <string name="boot_rom_tip">في Xiaomi وHuawei وHonor وOPPO وvivo وما شابه فعّل «التشغيل التلقائي / النشاط في الخلفية» في إعدادات النظام، وإلا فسيظل النظام يحظر التطبيق بعد إعادة التشغيل.</string>
+    <string name="boot_rom_tip">في Xiaomi وHuawei وHonor وOPPO وvivo وما شابه اسمح بـ&quot;التشغيل التلقائي / النشاط في الخلفية&quot; في إعدادات النظام. لا يوجد في Android API لقراءة هذا الخيار — تحقق من المدخل أعلاه.</string>
     <string name="boot_last_seen">آخر بث إقلاع تم استلامه: %1$s</string>
     <string name="boot_never">آخر بث إقلاع تم استلامه: لا يوجد (قد لا يرسله النظام)</string>
     <string name="diag_never">أبدًا</string>
@@ -1398,11 +1398,12 @@
     <string name="diag_fg">إشعار دائم: %1$s</string>
     <string name="diag_poll">آخر استعلام: %1$s</string>
     <string name="diag_notif_ok">إذن الإشعارات: ممنوح</string>
-    <string name="diag_notif_off">إذن الإشعارات: مرفوض (اضغط لمنحه، وإلا لن تظهر أي إشعارات)</string>
+    <string name="diag_notif_off">إشعارات التطبيق مغلقة — اضغط للتفعيل (وإلا لن يصلك أي تنبيه)</string>
     <string name="diag_from">بدأ بواسطة: %1$s</string>
     <string name="from_boot">بث الإقلاع</string>
     <string name="from_guard">مراقب</string>
     <string name="from_app">فتح التطبيق</string>
     <string name="diag_boot_start">طلب البدء عبر البث: %1$s</string>
     <string name="diag_fail">فشل</string>
+    <string name="home_tag_disabled">معطّل</string>
 </resources>

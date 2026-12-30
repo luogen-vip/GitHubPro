@@ -1386,10 +1386,10 @@
     <string name="dl_mobile_today">오늘 %1$s</string>
     <string name="boot_title">자동 시작 및 백그라운드 보호</string>
     <string name="boot_note">재부팅하거나 앱을 업데이트하면 백그라운드 모니터링이 자동으로 다시 시작됩니다. 앱을 열 필요가 없습니다. 일부 중국 제조사 ROM은 시스템 설정에서 자동 시작을 허용해야 합니다.</string>
-    <string name="boot_battery_ok">배터리 최적화: 백그라운드 실행 허용됨</string>
-    <string name="boot_battery_need">배터리 최적화: 허용되지 않음 — 눌러서 허용 목록에 추가</string>
+    <string name="boot_battery_ok">배터리: 허용됨</string>
+    <string name="boot_battery_need">배터리: 허용 안 됨, 눌러서 허용</string>
     <string name="boot_rom_btn">시스템 자동 시작 설정 열기</string>
-    <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo 등에서는 시스템 설정에서 \'자동 시작/백그라운드 활동\'을 켜야 하며, 그렇지 않으면 재부팅 후 차단됩니다.</string>
+    <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo 등에서는 시스템 설정에서 &quot;자동 시작/백그라운드 활동&quot;을 켜야 합니다. 자동 시작 상태는 API로 읽을 수 없으니 위의 항목에서 확인하세요.</string>
     <string name="boot_last_seen">마지막 부팅 브로드캐스트 수신: %1$s</string>
     <string name="boot_never">마지막 부팅 브로드캐스트 수신: 없음 (시스템이 보내지 않았을 수 있음)</string>
     <string name="diag_never">없음</string>
@@ -1398,11 +1398,12 @@
     <string name="diag_fg">상주 알림: %1$s</string>
     <string name="diag_poll">마지막 폴링: %1$s</string>
     <string name="diag_notif_ok">알림 권한: 허용됨</string>
-    <string name="diag_notif_off">알림 권한: 거부됨 (눌러서 허용, 허용하지 않으면 알림이 표시되지 않음)</string>
+    <string name="diag_notif_off">알림 권한이 꺼져 있습니다 — 눌러서 켜기 (꺼져 있으면 알림이 전혀 오지 않습니다)</string>
     <string name="diag_from">시작 경로: %1$s</string>
     <string name="from_boot">부팅 브로드캐스트</string>
     <string name="from_guard">워치독</string>
     <string name="from_app">앱 열기</string>
     <string name="diag_boot_start">브로드캐스트 경로 시작 요청: %1$s</string>
     <string name="diag_fail">실패</string>
+    <string name="home_tag_disabled">사용 안 함</string>
 </resources>

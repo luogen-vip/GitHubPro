@@ -1386,10 +1386,10 @@
     <string name="dl_mobile_today">Сегодня %1$s</string>
     <string name="boot_title">Автозапуск и защита в фоне</string>
     <string name="boot_note">После перезагрузки или обновления приложения фоновое отслеживание запускается само — открывать приложение не нужно. На некоторых китайских прошивках нужно дополнительно разрешить автозапуск в настройках системы.</string>
-    <string name="boot_battery_ok">Оптимизация батареи: работа в фоне разрешена</string>
-    <string name="boot_battery_need">Оптимизация батареи: не разрешена — нажмите, чтобы разрешить</string>
+    <string name="boot_battery_ok">Батарея: разрешено</string>
+    <string name="boot_battery_need">Батарея: не разрешено, нажмите</string>
     <string name="boot_rom_btn">Открыть настройки автозапуска</string>
-    <string name="boot_rom_tip">На Xiaomi, Huawei, Honor, OPPO, vivo и подобных включите «Автозапуск / Фоновая активность» в настройках системы, иначе после перезагрузки система всё равно заблокирует приложение.</string>
+    <string name="boot_rom_tip">На Xiaomi, Huawei, Honor, OPPO, vivo и подобных разрешите &quot;Автозапуск / Фоновая активность&quot; в настройках системы. Android не даёт API для чтения этого переключателя — проверьте через пункт выше.</string>
     <string name="boot_last_seen">Последняя полученная загрузочная трансляция: %1$s</string>
     <string name="boot_never">Последняя полученная загрузочная трансляция: нет (система могла её не отправить)</string>
     <string name="diag_never">никогда</string>
@@ -1398,11 +1398,12 @@
     <string name="diag_fg">Постоянное уведомление: %1$s</string>
     <string name="diag_poll">Последний опрос: %1$s</string>
     <string name="diag_notif_ok">Разрешение на уведомления: выдано</string>
-    <string name="diag_notif_off">Разрешение на уведомления: запрещено (нажмите, чтобы разрешить, иначе уведомления не показываются)</string>
+    <string name="diag_notif_off">Уведомления выключены — нажмите, чтобы включить (иначе оповещений не будет)</string>
     <string name="diag_from">Запущено: %1$s</string>
     <string name="from_boot">загрузочная трансляция</string>
     <string name="from_guard">сторожевой таймер</string>
     <string name="from_app">открытие приложения</string>
     <string name="diag_boot_start">Запрос запуска через трансляцию: %1$s</string>
     <string name="diag_fail">ошибка</string>
+    <string name="home_tag_disabled">отключён</string>
 </resources>

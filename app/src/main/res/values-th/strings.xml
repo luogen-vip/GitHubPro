@@ -1386,10 +1386,10 @@
     <string name="dl_mobile_today">วันนี้ %1$s</string>
     <string name="boot_title">การเริ่มทำงานอัตโนมัติและการป้องกันเบื้องหลัง</string>
     <string name="boot_note">หลังจากรีสตาร์ทเครื่องหรืออัปเดตแอป การเฝ้าฟังเบื้องหลังจะกลับมาทำงานเองโดยไม่ต้องเปิดแอป ROM จีนบางรุ่นยังต้องอนุญาตการเริ่มทำงานอัตโนมัติในการตั้งค่าระบบ</string>
-    <string name="boot_battery_ok">การเพิ่มประสิทธิภาพแบตเตอรี่: อนุญาตให้ทำงานเบื้องหลังแล้ว</string>
-    <string name="boot_battery_need">การเพิ่มประสิทธิภาพแบตเตอรี่: ยังไม่อนุญาต — แตะเพื่ออนุญาต</string>
+    <string name="boot_battery_ok">แบตเตอรี่: อนุญาตแล้ว</string>
+    <string name="boot_battery_need">แบตเตอรี่: ยังไม่อนุญาต แตะที่นี่</string>
     <string name="boot_rom_btn">เปิดการตั้งค่าเริ่มทำงานอัตโนมัติ</string>
-    <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo และรุ่นใกล้เคียง ต้องเปิด «เริ่มทำงานอัตโนมัติ / กิจกรรมเบื้องหลัง» ในการตั้งค่าระบบ ไม่อย่างนั้นระบบจะยังบล็อกหลังรีสตาร์ท</string>
+    <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo และรุ่นใกล้เคียง ต้องอนุญาต &quot;เริ่มทำงานอัตโนมัติ / กิจกรรมเบื้องหลัง&quot; ในการตั้งค่าระบบ Android ไม่มี API ให้อ่านสถานะนี้ โปรดยืนยันจากทางเข้าด้านบน</string>
     <string name="boot_last_seen">ได้รับบรอดแคสต์การบูตครั้งล่าสุด: %1$s</string>
     <string name="boot_never">ได้รับบรอดแคสต์การบูตครั้งล่าสุด: ไม่เคย (ระบบอาจไม่ได้ส่ง)</string>
     <string name="diag_never">ไม่เคย</string>
@@ -1398,11 +1398,12 @@
     <string name="diag_fg">การแจ้งเตือนถาวร: %1$s</string>
     <string name="diag_poll">การตรวจสอบล่าสุด: %1$s</string>
     <string name="diag_notif_ok">สิทธิ์การแจ้งเตือน: อนุญาตแล้ว</string>
-    <string name="diag_notif_off">สิทธิ์การแจ้งเตือน: ถูกปฏิเสธ (แตะเพื่ออนุญาต ไม่อย่างนั้นจะไม่มีการแจ้งเตือน)</string>
+    <string name="diag_notif_off">สิทธิ์แจ้งเตือนถูกปิด — แตะเพื่อเปิด (ไม่อย่างนั้นจะไม่มีการแจ้งเตือนเลย)</string>
     <string name="diag_from">เริ่มโดย: %1$s</string>
     <string name="from_boot">บรอดแคสต์การบูต</string>
     <string name="from_guard">วอตช์ด็อก</string>
     <string name="from_app">เปิดแอป</string>
     <string name="diag_boot_start">คำขอเริ่มผ่านบรอดแคสต์: %1$s</string>
     <string name="diag_fail">ล้มเหลว</string>
+    <string name="home_tag_disabled">ปิดใช้งาน</string>
 </resources>

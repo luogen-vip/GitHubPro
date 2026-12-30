@@ -1386,10 +1386,10 @@
     <string name="dl_mobile_today">本日 %1$s</string>
     <string name="boot_title">自動起動とバックグラウンド保護</string>
     <string name="boot_note">端末の再起動やアプリ更新の後、バックグラウンド監視は自動で再開します（アプリを開く必要はありません）。中国向け ROM では、システム設定で自動起動を許可する必要があります。</string>
-    <string name="boot_battery_ok">バッテリー最適化：バックグラウンド実行を許可済み</string>
-    <string name="boot_battery_need">バッテリー最適化：未許可 — タップして許可リストに追加</string>
+    <string name="boot_battery_ok">バッテリー：許可済み</string>
+    <string name="boot_battery_need">バッテリー：未許可、タップして許可</string>
     <string name="boot_rom_btn">システムの自動起動設定を開く</string>
-    <string name="boot_rom_tip">Xiaomi・Huawei・Honor・OPPO・vivo などでは、システム設定で「自動起動／バックグラウンド動作」を有効にしないと、再起動後にブロックされます。</string>
+    <string name="boot_rom_tip">Xiaomi・Huawei・Honor・OPPO・vivo などでは、システム設定で&quot;自動起動／バックグラウンド動作&quot;を有効にしてください。自動起動の状態は API では取得できないため、上の入口で確認してください。</string>
     <string name="boot_last_seen">起動ブロードキャスト受信：%1$s</string>
     <string name="boot_never">起動ブロードキャスト受信：未受信（システムが送っていない可能性）</string>
     <string name="diag_never">未実行</string>
@@ -1398,11 +1398,12 @@
     <string name="diag_fg">常駐通知：%1$s</string>
     <string name="diag_poll">最終ポーリング：%1$s</string>
     <string name="diag_notif_ok">通知権限：許可済み</string>
-    <string name="diag_notif_off">通知権限：拒否（タップして許可。許可しないと通知は表示されません）</string>
+    <string name="diag_notif_off">通知権限がオフです — タップして有効化（オフのままだと通知は一切出ません）</string>
     <string name="diag_from">起動元：%1$s</string>
     <string name="from_boot">起動ブロードキャスト</string>
     <string name="from_guard">ウォッチドッグ</string>
     <string name="from_app">アプリを開く</string>
     <string name="diag_boot_start">ブロードキャスト経由の起動要求：%1$s</string>
     <string name="diag_fail">失敗</string>
+    <string name="home_tag_disabled">無効</string>
 </resources>

@@ -1386,10 +1386,10 @@
     <string name="dl_mobile_today">Aujourd\'hui %1$s</string>
     <string name="boot_title">Démarrage automatique et protection en arrière-plan</string>
     <string name="boot_note">Après un redémarrage ou une mise à jour de l\'app, la surveillance en arrière-plan reprend automatiquement, sans ouvrir l\'app. Certains ROM chinois exigent en plus d\'autoriser le démarrage automatique dans les réglages système.</string>
-    <string name="boot_battery_ok">Optimisation de la batterie : arrière-plan autorisé</string>
-    <string name="boot_battery_need">Optimisation de la batterie : non autorisé — appuyer pour autoriser</string>
+    <string name="boot_battery_ok">Batterie : autorisé</string>
+    <string name="boot_battery_need">Batterie : non autorisé, appuyer</string>
     <string name="boot_rom_btn">Ouvrir les réglages système de démarrage</string>
-    <string name="boot_rom_tip">Sur Xiaomi, Huawei, Honor, OPPO, vivo, etc., activez « Démarrage automatique / Activité en arrière-plan » dans les réglages système, sinon le système bloquera encore l\'app après un redémarrage.</string>
+    <string name="boot_rom_tip">Sur Xiaomi, Huawei, Honor, OPPO, vivo, etc., autorisez &quot;Démarrage automatique / Activité en arrière-plan&quot; dans les réglages système. Android n’expose aucune API pour lire ce réglage — vérifiez via l’entrée ci-dessus.</string>
     <string name="boot_last_seen">Dernier broadcast de démarrage reçu : %1$s</string>
     <string name="boot_never">Dernier broadcast de démarrage reçu : jamais (le système ne l\'envoie peut-être pas)</string>
     <string name="diag_never">jamais</string>
@@ -1398,11 +1398,12 @@
     <string name="diag_fg">Notification permanente : %1$s</string>
     <string name="diag_poll">Dernier sondage : %1$s</string>
     <string name="diag_notif_ok">Autorisation de notification : accordée</string>
-    <string name="diag_notif_off">Autorisation de notification : refusée (appuyer pour autoriser, sinon aucune notification)</string>
+    <string name="diag_notif_off">Notifications désactivées — appuyer pour activer (sinon aucune alerte)</string>
     <string name="diag_from">Démarré par : %1$s</string>
     <string name="from_boot">broadcast de démarrage</string>
     <string name="from_guard">watchdog</string>
     <string name="from_app">ouverture de l\'app</string>
     <string name="diag_boot_start">Requête de démarrage via broadcast : %1$s</string>
     <string name="diag_fail">échec</string>
+    <string name="home_tag_disabled">désactivé</string>
 </resources>

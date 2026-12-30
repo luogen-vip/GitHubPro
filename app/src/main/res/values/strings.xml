@@ -1393,10 +1393,10 @@
     <string name="dl_mobile_today">今日 %1$s</string>
     <string name="boot_title">开机自启动与后台保护</string>
     <string name="boot_note">手机重启或 App 更新后会自动恢复后台监听，不需要手动打开。国产系统还需在系统里允许自启动。</string>
-    <string name="boot_battery_ok">电池优化：已允许后台运行</string>
-    <string name="boot_battery_need">电池优化：未允许，点此加入白名单</string>
+    <string name="boot_battery_ok">电池优化：已开启</string>
+    <string name="boot_battery_need">电池优化：未开启，点此开启</string>
     <string name="boot_rom_btn">打开系统自启动设置</string>
-    <string name="boot_rom_tip">小米、华为、荣耀、OPPO、vivo 等需要在系统设置里打开“自启动 / 后台活动”，否则重启后仍会被系统拦下。</string>
+    <string name="boot_rom_tip">小米、华为、荣耀、OPPO、vivo 等需在系统里允许&quot;自启动 / 后台活动&quot;。系统不开放自启动状态查询，开没开请在上面入口里确认。</string>
     <string name="boot_last_seen">上次收到开机广播：%1$s</string>
     <string name="boot_never">上次收到开机广播：从未（系统可能没送开机广播）</string>
     <string name="diag_never">从未</string>
@@ -1405,11 +1405,12 @@
     <string name="diag_fg">常驻通知：%1$s</string>
     <string name="diag_poll">最近一次轮询：%1$s</string>
     <string name="diag_notif_ok">系统通知权限：已开启</string>
-    <string name="diag_notif_off">系统通知权限：已关闭（点此开启，否则通知一律不显示）</string>
+    <string name="diag_notif_off">通知权限已关闭，点此开启（否则收不到任何提醒）</string>
     <string name="diag_from">启动来源：%1$s</string>
     <string name="from_boot">开机广播</string>
     <string name="from_guard">看门狗</string>
     <string name="from_app">打开 App</string>
     <string name="diag_boot_start">广播路径启动：%1$s</string>
     <string name="diag_fail">失败</string>
+    <string name="home_tag_disabled">已禁用</string>
 </resources>

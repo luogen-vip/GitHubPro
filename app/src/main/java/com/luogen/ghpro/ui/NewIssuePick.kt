@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -129,7 +130,11 @@ private fun RepoPickRow(repo: Repo, onClick: () -> Unit) {
         Avatar(repo.owner?.avatar_url, 26, name = repo.owner?.login ?: repo.full_name.substringBefore("/"))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.fillMaxWidth()) {
-            Text(repo.full_name, fontSize = 13.sp, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(repo.full_name, fontSize = 13.sp, maxLines = 1,
+                    modifier = Modifier.weight(1f, fill = false), overflow = TextOverflow.Ellipsis)
+                RepoStateTags(repo, firstGap = 5.dp)
+            }
             repo.description?.let { Text(it, fontSize = 10.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }

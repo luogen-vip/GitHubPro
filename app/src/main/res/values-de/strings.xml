@@ -1386,10 +1386,10 @@
     <string name="dl_mobile_today">Heute %1$s</string>
     <string name="boot_title">Autostart und Hintergrundschutz</string>
     <string name="boot_note">Nach einem Neustart oder App-Update läuft die Hintergrundüberwachung automatisch wieder an – die App muss nicht geöffnet werden. Manche China-ROMs verlangen zusätzlich Autostart in den Systemeinstellungen.</string>
-    <string name="boot_battery_ok">Akkuoptimierung: Hintergrund erlaubt</string>
-    <string name="boot_battery_need">Akkuoptimierung: nicht erlaubt – tippen für Whitelist</string>
+    <string name="boot_battery_ok">Akku: erlaubt</string>
+    <string name="boot_battery_need">Akku: nicht erlaubt, tippen</string>
     <string name="boot_rom_btn">Systemeinstellungen für Autostart öffnen</string>
-    <string name="boot_rom_tip">Bei Xiaomi, Huawei, Honor, OPPO, vivo u. a. muss &quot;Autostart / Hintergrundaktivität&quot; in den Systemeinstellungen aktiviert werden, sonst blockiert das System die App nach einem Neustart weiterhin.</string>
+    <string name="boot_rom_tip">Bei Xiaomi, Huawei, Honor, OPPO, vivo u. a. &quot;Autostart / Hintergrundaktivität&quot; in den Systemeinstellungen erlauben. Android bietet keine API zum Auslesen dieses Schalters — bitte oben prüfen.</string>
     <string name="boot_last_seen">Letzter Start-Broadcast empfangen: %1$s</string>
     <string name="boot_never">Letzter Start-Broadcast empfangen: nie (das System liefert ihn ggf. nicht)</string>
     <string name="diag_never">nie</string>
@@ -1398,11 +1398,12 @@
     <string name="diag_fg">Dauerbenachrichtigung: %1$s</string>
     <string name="diag_poll">Letzte Abfrage: %1$s</string>
     <string name="diag_notif_ok">Benachrichtigungsrecht: erteilt</string>
-    <string name="diag_notif_off">Benachrichtigungsrecht: verweigert (tippen zum Erlauben, sonst erscheint keine Benachrichtigung)</string>
+    <string name="diag_notif_off">Benachrichtigungen sind aus — tippen zum Aktivieren (sonst keine Hinweise)</string>
     <string name="diag_from">Gestartet durch: %1$s</string>
     <string name="from_boot">Start-Broadcast</string>
     <string name="from_guard">Watchdog</string>
     <string name="from_app">App öffnen</string>
     <string name="diag_boot_start">Startanforderung über Broadcast: %1$s</string>
     <string name="diag_fail">fehlgeschlagen</string>
+    <string name="home_tag_disabled">deaktiviert</string>
 </resources>

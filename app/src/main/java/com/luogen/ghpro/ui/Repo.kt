@@ -420,9 +420,11 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(r.full_name, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
                                 .clickable { r.owner?.login?.let { nav.navigate("user/$it") } })
-                            if (r.isPrivate) { Spacer(Modifier.width(5.dp)); TinyTag(Res.t(R.string.csv_3dc5185d81), GH.yellow) }
+                            // 私有 / 复刻 / 归档 / 已禁用 一律照列表那套显示：
+                            // 之前这里只画了「私有」，归档仓库点进来就跟没归档一样。
+                            RepoStateTags(r, firstGap = 5.dp)
                         }
                         val issueCount = IssueCounts.get(r.full_name) ?: r.open_issues_count
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),

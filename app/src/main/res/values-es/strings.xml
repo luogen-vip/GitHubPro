@@ -1386,10 +1386,10 @@
     <string name="dl_mobile_today">Hoy %1$s</string>
     <string name="boot_title">Inicio automático y protección en segundo plano</string>
     <string name="boot_note">Tras reiniciar el teléfono o actualizar la app, la escucha en segundo plano se reanuda sola, sin abrir la app. Algunas ROM chinas exigen además permitir el inicio automático en los ajustes del sistema.</string>
-    <string name="boot_battery_ok">Optimización de batería: segundo plano permitido</string>
-    <string name="boot_battery_need">Optimización de batería: no permitido — toca para permitir</string>
+    <string name="boot_battery_ok">Batería: permitido</string>
+    <string name="boot_battery_need">Batería: no permitido, toca aquí</string>
     <string name="boot_rom_btn">Abrir ajustes de inicio automático</string>
-    <string name="boot_rom_tip">En Xiaomi, Huawei, Honor, OPPO, vivo y similares debes activar «Inicio automático / Actividad en segundo plano» en los ajustes del sistema; si no, el sistema seguirá bloqueándola tras reiniciar.</string>
+    <string name="boot_rom_tip">En Xiaomi, Huawei, Honor, OPPO, vivo y similares permite &quot;Inicio automático / Actividad en segundo plano&quot; en los ajustes. Android no expone API para leer este ajuste: confírmalo en la entrada de arriba.</string>
     <string name="boot_last_seen">Último broadcast de arranque recibido: %1$s</string>
     <string name="boot_never">Último broadcast de arranque recibido: nunca (puede que el sistema no lo envíe)</string>
     <string name="diag_never">nunca</string>
@@ -1398,11 +1398,12 @@
     <string name="diag_fg">Notificación permanente: %1$s</string>
     <string name="diag_poll">Última consulta: %1$s</string>
     <string name="diag_notif_ok">Permiso de notificaciones: concedido</string>
-    <string name="diag_notif_off">Permiso de notificaciones: denegado (toca para conceder; si no, no se muestra ninguna notificación)</string>
+    <string name="diag_notif_off">Notificaciones desactivadas — toca para activar (si no, no llega ningún aviso)</string>
     <string name="diag_from">Iniciado por: %1$s</string>
     <string name="from_boot">broadcast de arranque</string>
     <string name="from_guard">watchdog</string>
     <string name="from_app">abrir la app</string>
     <string name="diag_boot_start">Solicitud de inicio vía broadcast: %1$s</string>
     <string name="diag_fail">falló</string>
+    <string name="home_tag_disabled">desactivado</string>
 </resources>

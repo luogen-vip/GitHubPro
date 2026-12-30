@@ -24,6 +24,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,6 +36,7 @@ import com.luogen.ghpro.AppCtx
 import com.luogen.ghpro.data.AppLocales
 import com.luogen.ghpro.data.Cfg
 import com.luogen.ghpro.data.Label
+import com.luogen.ghpro.data.Repo
 import com.luogen.ghpro.data.UserStatus
 import com.luogen.ghpro.download.DownloadState
 import com.luogen.ghpro.download.Downloader
@@ -454,6 +456,22 @@ fun TinyTag(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVari
     ) {
         Text(text, fontSize = 10.sp, color = color, maxLines = 1)
     }
+}
+
+/**
+ * 仓库状态标签：私有 / 复刻 / 归档 / 已禁用。
+ *
+ * 收成一个组件的原因：列表卡片原先自己画了一套（私有+复刻+归档），详情页只画了「私有」，
+ * 于是同一个仓库在列表里带「归档」，点进去却什么都没有，看着像状态丢了。
+ * 现在列表、详情、选仓库等所有出现仓库名的地方都调这一个，不再各写一套。
+ */
+@Composable
+fun RepoStateTags(repo: Repo, recent: Boolean = false, firstGap: Dp = 6.dp, gap: Dp = 4.dp) {
+    if (repo.isPrivate) { Spacer(Modifier.width(firstGap)); TinyTag(stringResource(R.string.home_tag_private), GH.yellow) }
+    if (repo.fork) { Spacer(Modifier.width(gap)); TinyTag(stringResource(R.string.home_tag_fork), MaterialTheme.colorScheme.onSurfaceVariant) }
+    if (repo.archived) { Spacer(Modifier.width(gap)); TinyTag(stringResource(R.string.home_tag_archived), MaterialTheme.colorScheme.onSurfaceVariant) }
+    if (repo.disabled) { Spacer(Modifier.width(gap)); TinyTag(stringResource(R.string.home_tag_disabled), GH.red) }
+    if (recent) { Spacer(Modifier.width(gap)); TinyTag(stringResource(R.string.home_tag_recent), GH.blue) }
 }
 
 @Composable

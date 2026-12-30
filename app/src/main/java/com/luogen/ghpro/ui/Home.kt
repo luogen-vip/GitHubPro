@@ -656,10 +656,9 @@ fun RepoRow(repo: Repo, recent: Boolean = false, onClick: () -> Unit) {
                             modifier = Modifier.weight(1f, fill = false),
                             fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                             overflow = TextOverflow.Ellipsis)
-                        if (repo.isPrivate) { Spacer(Modifier.width(6.dp)); TinyTag(stringResource(R.string.home_tag_private), GH.yellow) }
-                        if (repo.fork) { Spacer(Modifier.width(4.dp)); TinyTag(stringResource(R.string.home_tag_fork), MaterialTheme.colorScheme.onSurfaceVariant) }
-                        if (repo.archived) { Spacer(Modifier.width(4.dp)); TinyTag(stringResource(R.string.home_tag_archived), MaterialTheme.colorScheme.onSurfaceVariant) }
-                        if (recent) { Spacer(Modifier.width(4.dp)); TinyTag(stringResource(R.string.home_tag_recent), GH.blue) }
+                        // 状态标签统一走 RepoStateTags：列表、详情、各处仓库名共用同一套，
+                        // 免得再出现"列表有归档、点进去没有"的不一致。
+                        RepoStateTags(repo, recent = recent)
                     }
                     Text(repo.full_name, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -774,8 +773,12 @@ fun SafeRepoRow(repo: Repo, onClick: () -> Unit) {
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(if (repo.name.isNotBlank()) repo.name else repo.full_name,
-                        fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (repo.name.isNotBlank()) repo.name else repo.full_name,
+                            modifier = Modifier.weight(1f, fill = false),
+                            fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        RepoStateTags(repo)
+                    }
                     Text(repo.full_name, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

@@ -357,7 +357,8 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 OutlinedButton(onClick = { BootHelp.requestIgnoreBattery(ctx) }, modifier = Modifier.weight(1f)) {
                     Text(
                         stringResource(if (ignoreOn) R.string.boot_battery_ok else R.string.boot_battery_need),
-                        fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+                        fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        color = if (ignoreOn) GH.green else GH.red
                     )
                 }
                 OutlinedButton(onClick = { BootHelp.openAutoStart(ctx) }, modifier = Modifier.weight(1f)) {
@@ -366,61 +367,19 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             }
             Text(stringResource(R.string.boot_rom_tip), fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 2.dp))
-            // 自检：这一行是排查用的硬证据。重启后时间没变 = 系统没把开机广播送进来；
-            // 时间变了却没有通知栏 = 广播到了但服务被拦，两种情况的修法完全不同。
-            val seenAt = Cfg.bootSeenAt
-            Text(
-                if (seenAt <= 0L) stringResource(R.string.boot_never)
-                else stringResource(
-                    R.string.boot_last_seen,
-                    java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault())
-                        .format(java.util.Date(seenAt))
-                ),
-                fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 6.dp)
-            )
-            // 服务侧诊断：广播到了之后，到底是「请求没发出去」「服务没创建」还是「前台通知被拒」。
-            // 这三条是排查"通知栏没有、监听也没有"最直接的证据，不用连电脑抓日志。
-            run {
-                val df = java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault())
-                val never = stringResource(R.string.diag_never)
-                val svcTxt = if (Cfg.watchSvcAt <= 0L) never else df.format(java.util.Date(Cfg.watchSvcAt))
-                val pollTxt = if (Cfg.watchLastPoll <= 0L) never else df.format(java.util.Date(Cfg.watchLastPoll))
-                val fgRaw = Cfg.watchFgState
-                val fgTxt = when {
-                    fgRaw == "ok" -> stringResource(R.string.diag_ok)
-                    fgRaw.startsWith("fail: ") -> fgRaw.removePrefix("fail: ")
-                    fgRaw.startsWith("start-fail: ") -> fgRaw.removePrefix("start-fail: ")
-                    else -> never
-                }
-                Column(Modifier.padding(bottom = 6.dp)) {
-                    Text(stringResource(R.string.diag_svc, svcTxt), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.diag_from,
-                        when (Cfg.lastStartFrom) {
-                            "boot" -> stringResource(R.string.from_boot)
-                            "guard" -> stringResource(R.string.from_guard)
-                            "app" -> stringResource(R.string.from_app)
-                            else -> never
-                        }), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.diag_boot_start,
-                        when (Cfg.watchBootStart) {
-                            "ok" -> stringResource(R.string.diag_ok)
-                            "fail" -> stringResource(R.string.diag_fail)
-                            else -> never
-                        }), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.diag_fg, fgTxt), fontSize = 10.sp,
-                        color = if (fgRaw == "ok") GH.green else MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(stringResource(R.string.diag_poll, pollTxt), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                val notifOn = androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+            // 通知权限被系统关掉时，常驻通知和所有提醒都不会出现，用户看到的就是"完全没反应"。
+            // 所以只在权限被拒时提示这一行，正常时整段什么都不显示——
+            // 之前那些"上次收到开机广播 / 监听服务启动 / 启动来源 / 轮询时间"是排查用的，
+            // 正式版摆出来只是干扰，已全部移除。
+            val notifOn = androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+            if (!notifOn) {
                 Text(
-                    stringResource(if (notifOn) R.string.diag_notif_ok else R.string.diag_notif_off),
+                    stringResource(R.string.diag_notif_off),
                     fontSize = 10.sp,
-                    color = if (notifOn) MaterialTheme.colorScheme.onSurfaceVariant else GH.red,
+                    color = GH.red,
                     modifier = Modifier
-                        .padding(bottom = 6.dp)
-                        .clickable(enabled = !notifOn) {
-                            // 通知被关掉时：常驻通知和所有提醒都不会显示，看起来就是"完全没反应"
+                        .padding(top = 2.dp, bottom = 6.dp)
+                        .clickable {
                             runCatching {
                                 ctx.startActivity(
                                     android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)

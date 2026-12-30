@@ -1393,10 +1393,10 @@
     <string name="dl_mobile_today">今日 %1$s</string>
     <string name="boot_title">開機自動啟動與背景保護</string>
     <string name="boot_note">手機重新開機或 App 更新後會自動恢復背景監聽，不需要手動開啟。部分國產系統還需在系統裡允許自動啟動。</string>
-    <string name="boot_battery_ok">電池最佳化：已允許背景執行</string>
-    <string name="boot_battery_need">電池最佳化：未允許，點此加入白名單</string>
+    <string name="boot_battery_ok">電池最佳化：已開啟</string>
+    <string name="boot_battery_need">電池最佳化：未開啟，點此開啟</string>
     <string name="boot_rom_btn">開啟系統自動啟動設定</string>
-    <string name="boot_rom_tip">小米、華為、榮耀、OPPO、vivo 等需要在系統設定裡開啟「自動啟動／背景活動」，否則重新開機後仍會被系統攔下。</string>
+    <string name="boot_rom_tip">小米、華為、榮耀、OPPO、vivo 等需在系統設定裡允許&quot;自動啟動／背景活動&quot;。系統不開放自動啟動狀態查詢，開沒開請在上方入口確認。</string>
     <string name="boot_last_seen">上次收到開機廣播：%1$s</string>
     <string name="boot_never">上次收到開機廣播：從未（系統可能沒送開機廣播）</string>
     <string name="diag_never">從未</string>
@@ -1405,11 +1405,12 @@
     <string name="diag_fg">常駐通知：%1$s</string>
     <string name="diag_poll">最近一次輪詢：%1$s</string>
     <string name="diag_notif_ok">系統通知權限：已開啟</string>
-    <string name="diag_notif_off">系統通知權限：已關閉（點此開啟，否則通知一律不顯示）</string>
+    <string name="diag_notif_off">通知權限已關閉，點此開啟（否則收不到任何提醒）</string>
     <string name="diag_from">啟動來源：%1$s</string>
     <string name="from_boot">開機廣播</string>
     <string name="from_guard">看門狗</string>
     <string name="from_app">開啟 App</string>
     <string name="diag_boot_start">廣播路徑啟動：%1$s</string>
     <string name="diag_fail">失敗</string>
+    <string name="home_tag_disabled">已停用</string>
 </resources>
