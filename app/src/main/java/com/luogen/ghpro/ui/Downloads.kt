@@ -68,6 +68,47 @@ private val CATS = listOf(
     "种子" to R.string.csv_742049067f, "其他" to R.string.csv_0d98c74797
 )
 
+/**
+ * 未完成状态（下载中 / 失败 / 已取消）也要能复制链接、分享、跳到来源仓库。
+ *
+ * 理由很实际：下载慢的时候用户很可能想把链接拿到别的工具去下，或者去仓库页看看
+ * 这个文件是谁发的、有没有更新的版本。之前这几颗按钮只在「下载完成」的记录上出现，
+ * 正在下的那一条反而什么都没有，只能干等。
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun DlQuickActions(name: String, url: String?, onLocateRepo: (String) -> Unit) {
+    val ctx = LocalContext.current
+    val repo = Downloader.repoOf(name)
+    if (repo.isNullOrBlank() && url.isNullOrBlank()) return
+    FlowRow(Modifier.fillMaxWidth().padding(top = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (!repo.isNullOrBlank()) {
+            TextButton({ onLocateRepo(repo) }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Icon(Icons.Filled.OpenInNew, null, Modifier.size(14.dp))
+                Text(Res.t(R.string.csv_c759f298c7), fontSize = 11.sp)
+            }
+        }
+        if (!url.isNullOrBlank()) {
+            TextButton({ copyText(ctx, url) }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp))
+                Text(Res.t(R.string.csv_879058ce06), fontSize = 11.sp)
+            }
+            TextButton({
+                // 分享带文件名，别人一眼知道是什么；链接放在第二行。
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, "$name\n$url")
+                }
+                runCatching { ctx.startActivity(Intent.createChooser(send, Res.t(R.string.dl_share))) }
+            }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Icon(Icons.Filled.Share, null, Modifier.size(14.dp))
+                Text(Res.t(R.string.dl_share), fontSize = 11.sp)
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DownloadsScreen(nav: NavController) {
@@ -279,6 +320,11 @@ fun DownloadsScreen(nav: NavController) {
                                 ).joinToString(" · "),
                                     fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                DlQuickActions(d.fileName, d.url) { repo ->
+                                    UiCache.downloadsIndex = listState.firstVisibleItemIndex
+                                    UiCache.downloadsOffset = listState.firstVisibleItemScrollOffset
+                                    nav.navigate("repo/$repo")
+                                }
                             }
                         }
                     }
@@ -316,6 +362,11 @@ fun DownloadsScreen(nav: NavController) {
                                         Text(Res.t(R.string.csv_7000dfc89c), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
+                                DlQuickActions(d.fileName, d.url) { repo ->
+                                    UiCache.downloadsIndex = listState.firstVisibleItemIndex
+                                    UiCache.downloadsOffset = listState.firstVisibleItemScrollOffset
+                                    nav.navigate("repo/$repo")
+                                }
                             }
                             Divider1()
                         }
@@ -349,6 +400,11 @@ fun DownloadsScreen(nav: NavController) {
                                         contentPadding = PaddingValues(horizontal = 8.dp)) {
                                         Text(Res.t(R.string.csv_a790208caf), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
+                                }
+                                DlQuickActions(d.fileName, d.url) { repo ->
+                                    UiCache.downloadsIndex = listState.firstVisibleItemIndex
+                                    UiCache.downloadsOffset = listState.firstVisibleItemScrollOffset
+                                    nav.navigate("repo/$repo")
                                 }
                             }
                             Divider1()

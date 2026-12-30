@@ -121,6 +121,10 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
             .mapNotNull { r -> r.localPath?.let { p -> r.name to File(p) } }
             .toMap()
     }
+    // 展开某一版会自动定位到它的附件区；想回顶部看最新一版的说明时，不用一路往上滑。
+    val showBackTop by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 600 }
+    }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var uploadTargetId by rememberSaveable { mutableStateOf(-1L) }
     var editTarget by remember { mutableStateOf<Release?>(null) }
@@ -418,6 +422,11 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                         TextButton(onClick = { scope.launch { load(page + 1, false) } }, modifier = Modifier.fillMaxWidth()) { Text(Res.t(R.string.csv_7728154995), fontSize = 12.sp) }
                     }
                 }
+            }
+        }
+        if (showBackTop) {
+            SmallFab(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 72.dp)) {
+                scope.launch { listState.animateScrollToItem(0) }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

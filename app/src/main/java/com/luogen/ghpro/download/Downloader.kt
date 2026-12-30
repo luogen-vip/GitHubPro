@@ -121,6 +121,9 @@ object Downloader {
 
     /** 不随页面销毁的下载作用域：切标签、切后台、分屏都不会把下载掐断。 */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // 刚被取消的同名任务可能还在把最后一块写盘：继续下载时必须先等它退出，
+    // 否则两路同时写同一个断点文件，块记录和实际内容会对不上。
+    private val dying = java.util.concurrent.ConcurrentHashMap<String, Job>()
 
     fun startDownload(
         ctx: Context,
@@ -151,7 +154,9 @@ object Downloader {
         val epoch = newEpoch(key)
         if (!repo.isNullOrBlank()) repoMap[key] = repo
         lateinit var job: Job
+        val dyingJob = dying.remove(key)
         job = appScope.launch {
+            dyingJob?.join()
             var warnedMobile = false
             val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
             val cb = object : android.net.ConnectivityManager.NetworkCallback() {
@@ -292,6 +297,7 @@ object Downloader {
         if (prev?.status == "已完成") return false
         cancelFlags[key] = true
         newEpoch(key)
+        if (j != null) dying[key] = j
         j?.cancel()
         update(prev?.copy(status = "已取消", speed = 0L, error = Res.t(R.string.csv_97f05de5a6))
             ?: DownloadState(key, status = "已取消", error = Res.t(R.string.csv_97f05de5a6)))
@@ -424,8 +430,13 @@ object Downloader {
         cancelDownload(name)
         var removed = false
         runCatching {
-            dir(ctx).listFiles()?.filter { it.name.startsWith(safe) && it.name.endsWith(".part") }
-                ?.forEach { if (it.delete()) removed = true }
+            // 断点文件不只 .part：多线程还有 .mpart / .mpart.idx / *.src，
+            // 少删一个，下次下同名文件就会拿旧断点去拼，拼出来的内容是错的。
+            dir(ctx).listFiles()?.filter {
+                it.name.startsWith(safe) &&
+                    (it.name.endsWith(".part") || it.name.endsWith(".mpart") ||
+                        it.name.endsWith(".mpart.idx") || it.name.endsWith(".src"))
+            }?.forEach { if (it.delete()) removed = true }
         }
         Notifier.clearDownload(ctx, safe)
         state.value = state.value - safe
@@ -790,10 +801,32 @@ object Downloader {
         }
 
         // 小文件不硬拆线程：2MB 一个分片，12MB 约 6 线程，1GB 才会拉满设置值
-        val effective = min(threadsWanted.coerceIn(1, 128), max(1, (total / (2L * 1024 * 1024)).toInt()))
-        val existingBytes = if (outFile.exists()) outFile.length() else 0L
-        // 已经有断点就优先单线程续传；从 0 开始才用多线程分片
-        val useMulti = Cfg.multiThread && effective > 1 && total > 1024 * 1024 && acceptRanges && existingBytes == 0L
+        val effective = min(threadsWanted.coerceIn(1, 128), max(1, (total / BLOCK).toInt()))
+        val dir = outFile.parentFile ?: outFile
+        val partGuess = File(dir, outFile.name + ".part")
+        val mpartGuess = File(dir, outFile.name + ".mpart")
+        // 断点分两种：多线程的 .mpart + idx、单线程的 .part。
+        // 有断点就接着下（多线程也能按块续），不是从 0 重来。
+        // 同名不同源（两个仓库各发一个同名文件）绝不能续传，否则会拼出一份坏文件。
+        // 断点旁边记一行源地址，对不上就把断点整份丢掉重下。
+        fun sameSrc(srcName: String): Boolean {
+            val f = File(dir, srcName)
+            if (!f.exists()) return true
+            return runCatching { f.readText().trim() == url }.getOrDefault(false)
+        }
+        val singleBreak = partGuess.exists() && partGuess.length() > 0 && sameSrc(outFile.name + ".part.src")
+        val multiBreak = mpartGuess.exists() && sameSrc(outFile.name + ".mpart.src")
+        if (partGuess.exists() && !singleBreak) {
+            partGuess.delete()
+            runCatching { File(dir, outFile.name + ".part.src").delete() }
+        }
+        if (mpartGuess.exists() && !multiBreak) {
+            mpartGuess.delete()
+            runCatching { File(dir, outFile.name + ".mpart.idx").delete() }
+            runCatching { File(dir, outFile.name + ".mpart.src").delete() }
+        }
+        val useMulti = acceptRanges && total > BLOCK &&
+            (multiBreak || (!singleBreak && Cfg.multiThread && effective > 1))
         if (useMulti) {
             // 先按设置值下；失败就自动降一半线程再试一次，最后才退单线程。
             // 这个“智能降级”只影响本次下载，不会改用户在设置里填的默认线程数。
@@ -826,6 +859,9 @@ object Downloader {
         // 避免下载中途被打开/被扫描时拿到半截文件。
         val partFile = File(outFile.parentFile ?: outFile, outFile.name + ".part")
         val existing = if (partFile.exists()) partFile.length() else 0L
+        if (existing <= 0L) runCatching {
+            File(partFile.parentFile, outFile.name + ".part.src").writeText(url)
+        }
         // 总大小未知（HEAD 失败）时也按已下载长度续传；服务端不支持 Range 会回 200 全量，下面自动重写。
         val resume = existing > 0 && (totalHint <= 0 || existing < totalHint)
         val req = Request.Builder().url(url)
@@ -890,35 +926,78 @@ object Downloader {
                 partFile.copyTo(outFile, overwrite = true)
                 partFile.delete()
             }
+            // 单线程下完了，多线程那套临时文件和块记录就没用了，留着会让下次误判成有断点
+            runCatching { File(outFile.parentFile, outFile.name + ".mpart").delete() }
+            runCatching { File(outFile.parentFile, outFile.name + ".mpart.idx").delete() }
         }
     }
 
+    /** 分块大小：固定 2MB，与线程数无关。线程数变了也能对上上一轮的块。 */
+    private val BLOCK = 2L * 1024 * 1024
+
+    /** 已完成块的起始偏移。纯文本一行一个，写坏一行只丢那一块，不影响整体。 */
+    private fun readIdx(f: File): MutableSet<Long> {
+        val set = HashSet<Long>()
+        runCatching { f.forEachLine { line -> line.trim().toLongOrNull()?.let { set.add(it) } } }
+        return set
+    }
+
+    private fun appendIdx(f: File, start: Long) {
+        runCatching {
+            java.io.FileOutputStream(f, true).use { out ->
+                out.write("$start\n".toByteArray())
+                out.flush()
+                out.fd.sync()          // 立刻落盘，进程被杀也不会丢这一块
+            }
+        }
+    }
+
+    /**
+     * 多线程分片下载：固定 2MB 一块，整块写完才记进 idx，续传时按 idx 跳过已完成的块。
+     *
+     * 以前是按「总大小 ÷ 线程数」平均切段，且取消后不留任何块记录，
+     * 结果就是再点继续时只能从头再来——那不是服务器不支持断点续传，是我们自己把进度丢了。
+     */
     private fun multiThread(
         url: String, outFile: File, token: String?, sendAuth: Boolean,
         total: Long, threads: Int, name: String, notify: Boolean, epoch: Long
     ) {
-        RandomAccessFile(outFile, "rw").use { raf ->
-            raf.setLength(total)
+        val dir = outFile.parentFile ?: outFile
+        val part = File(dir, outFile.name + ".mpart")
+        val idx = File(dir, outFile.name + ".mpart.idx")
+        // 预分配固定长度用来随机写；真实进度只认 idx，绝不看文件长度
+        if (!part.exists() || part.length() != total) {
+            RandomAccessFile(part, "rw").use { it.setLength(total) }
+            if (idx.exists()) idx.delete()
+            runCatching { File(dir, outFile.name + ".mpart.src").writeText(url) }
         }
-        val done = AtomicLong(0)
-        val stop = java.util.concurrent.atomic.AtomicBoolean(false)
-        val chunk = (total + threads - 1) / threads
-        val errors = java.util.Collections.synchronizedList(ArrayList<Exception>())
+        val finished = readIdx(idx)
+        val todo = ArrayList<Long>()
+        var off = 0L
+        while (off < total) {
+            if (off !in finished) todo.add(off)
+            off += BLOCK
+        }
+        val done = AtomicLong(finished.sumOf { s -> min(BLOCK, (total - s).coerceAtLeast(0L)) })
         val abort = java.util.concurrent.atomic.AtomicBoolean(false)
+        val errors = java.util.Collections.synchronizedList(ArrayList<Exception>())
+        val queue = java.util.concurrent.ConcurrentLinkedQueue(todo)
+        val stop = java.util.concurrent.atomic.AtomicBoolean(false)
+
         val progress = Thread {
             var last = System.currentTimeMillis()
-            var lastBytes = 0L
-            while (!stop.get() && !abort.get()) {
-                if (isCancelled(name)) break
+            var lastBytes = done.get()
+            while (!stop.get()) {
+                if (isCancelled(name) || isMobilePaused(name)) break
                 Thread.sleep(400)
-                if (stop.get()) break
                 val d = done.get()
                 if (d >= total) break
                 val now = System.currentTimeMillis()
                 val speed = (d - lastBytes) * 1000 / max(1, now - last)
                 updateE(DownloadState(name, done = d, total = total, speed = speed,
                     status = "多线程下载 ${d * 100 / total}%", threads = threads), epoch)
-                if (notify) Notifier.downloadProgress(com.luogen.ghpro.AppCtx.get(), name, (d * 100 / total).toInt(), Res.t(R.string.dl_mt_threads, threads), d, total, routeOf(name))
+                if (notify) Notifier.downloadProgress(com.luogen.ghpro.AppCtx.get(), name,
+                    (d * 100 / total).toInt(), Res.t(R.string.dl_mt_threads, threads), d, total, routeOf(name))
                 last = now
                 lastBytes = d
             }
@@ -927,44 +1006,50 @@ object Downloader {
         progress.start()
 
         val workers = ArrayList<Thread>()
-        for (i in 0 until threads) {
-            val start = i * chunk
-            val end = min(total - 1, start + chunk - 1)
-            if (start > end) continue
+        val n = max(1, min(threads, max(1, todo.size)))
+        for (i in 0 until n) {
             val t = Thread {
-                try {
-                    val req = Request.Builder().url(url)
-                        .header("User-Agent", "GitHubPro/1.0")
-                        .header("Range", "bytes=$start-$end")
-                        .apply { if (sendAuth) header("Authorization", "Bearer $token") }
-                        .get().build()
-                    client.newCall(req).execute().use { resp ->
-                        if (resp.code != 206) throw IOException(Res.t(R.string.dl_segment_unsupported_http, resp.code))
-                        val cr = resp.header("Content-Range") ?: ""
-                        if (!cr.startsWith("bytes $start-")) throw IOException(Res.t(R.string.dl_segment_start_mismatch, cr))
-                        resp.body?.byteStream()?.use { input ->
-                            RandomAccessFile(outFile, "rw").use { raf ->
-                                raf.seek(start)
-                                val buf = ByteArray(32 * 1024)
-                                var pos = start
-                                while (pos <= end) {
-                                    if (abort.get()) throw IOException("已中止")
-                                    if (isCancelled(name)) throw IOException("已取消")
-                                    if (isMobilePaused(name)) throw MobilePauseException(Res.t(R.string.csv_1daf72777e))
-                                    val n = input.read(buf, 0, min(buf.size.toLong(), end - pos + 1).toInt())
-                                    if (n < 0) break
-                                    raf.write(buf, 0, n)
-                                    pos += n
-                                    done.addAndGet(n.toLong())
+                while (!abort.get()) {
+                    val start = queue.poll() ?: break
+                    if (isCancelled(name)) { errors.add(IOException("已取消")); abort.set(true); break }
+                    if (isMobilePaused(name)) { errors.add(MobilePauseException(Res.t(R.string.csv_1daf72777e))); abort.set(true); break }
+                    val end = min(total - 1, start + BLOCK - 1)
+                    try {
+                        val req = Request.Builder().url(url)
+                            .header("User-Agent", "GitHubPro/1.0")
+                            .header("Range", "bytes=$start-$end")
+                            .apply { if (sendAuth) header("Authorization", "Bearer $token") }
+                            .get().build()
+                        client.newCall(req).execute().use { resp ->
+                            if (resp.code != 206) throw IOException(Res.t(R.string.dl_segment_unsupported_http, resp.code))
+                            val cr = resp.header("Content-Range") ?: ""
+                            if (!cr.startsWith("bytes $start-")) throw IOException(Res.t(R.string.dl_segment_start_mismatch, cr))
+                            resp.body?.byteStream()?.use { input ->
+                                RandomAccessFile(part, "rw").use { raf ->
+                                    raf.seek(start)
+                                    val buf = ByteArray(64 * 1024)
+                                    var pos = start
+                                    while (pos <= end) {
+                                        if (abort.get()) throw IOException("已中止")
+                                        if (isCancelled(name)) throw IOException("已取消")
+                                        if (isMobilePaused(name)) throw MobilePauseException(Res.t(R.string.csv_1daf72777e))
+                                        val r = input.read(buf, 0, min(buf.size.toLong(), end - pos + 1).toInt())
+                                        if (r < 0) break
+                                        raf.write(buf, 0, r)
+                                        pos += r
+                                        done.addAndGet(r.toLong())
+                                    }
+                                    // 服务器提前断流必须报错，否则会留下“大小对但有空洞”的坏文件
+                                    if (pos <= end) throw IOException(Res.t(R.string.dl_segment_incomplete, pos - start, end - start + 1))
                                 }
-                                // 服务器提前断流也必须报错，否则会留下“大小对但有空洞”的坏文件
-                                if (pos <= end) throw IOException(Res.t(R.string.dl_segment_incomplete, pos - start, end - start + 1))
                             }
                         }
+                        appendIdx(idx, start)
+                    } catch (e: Exception) {
+                        errors.add(e)
+                        abort.set(true)
+                        break
                     }
-                } catch (e: Exception) {
-                    errors.add(e)
-                    abort.set(true)
                 }
             }
             t.isDaemon = true
@@ -975,14 +1060,25 @@ object Downloader {
             workers.forEach { it.join() }
             errors.filterIsInstance<MobilePauseException>().firstOrNull()?.let { throw it }
             if (errors.isNotEmpty()) throw IOException(Res.t(R.string.dl_segment_failed, errors.first().message))
-            // setLength 预分配会让 length 永远等于 total，光看文件大小判断不了完整性，
-            // 必须按实际写入字节数核对，否则“100% 但打不开”就是这种坏文件。
-            val got = done.get()
-            if (got != total) throw IOException(Res.t(R.string.dl_incomplete, got, total))
-            if (outFile.length() != total) throw IOException(Res.t(R.string.csv_4e32ae8d70))
+            // 完整性：每一块都必须在 idx 里，缺一块都不算下完，不能只看文件大小
+            val fin = readIdx(idx)
+            var chk = 0L
+            while (chk < total) {
+                if (chk !in fin) throw IOException(Res.t(R.string.dl_incomplete, done.get(), total))
+                chk += BLOCK
+            }
+            if (part.length() != total) throw IOException(Res.t(R.string.csv_4e32ae8d70))
         } finally {
             stop.set(true)
         }
+        if (outFile.exists()) outFile.delete()
+        if (!part.renameTo(outFile)) {
+            part.copyTo(outFile, overwrite = true)
+            part.delete()
+        }
+        idx.delete()
+        // 多线程下完了，单线程留下的 .part 也清掉
+        runCatching { File(dir, outFile.name + ".part").delete() }
     }
 
     // 安装 / 分享
