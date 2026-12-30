@@ -49,7 +49,7 @@
     <string name="login_enter_code">このコードをWebに入力する</string>
     <string name="login_open_auth">認証ページを開く</string>
     <string name="login_cancel">キャンセル</string>
-    <string name="login_security_note">トークンは、このアプリのローカルディレクトリにのみ保存され、アップロードされることはありません。 プロキシミラーは、ファイルのダウンロードのためにのみ使用されます。</string>
+    <string name="login_security_note">トークンは端末内にのみ保存され、外部に送信されません。</string>
     <string name="login_checking">トークンを検証する..。</string>
     <string name="device_code_copied">コピーしたデバイスコード： %1$s</string>
     <string name="sign_in">サインイン</string>
@@ -60,8 +60,7 @@
     <string name="section_translation">翻訳</string>
     <string name="auto_translate">自動翻訳(マスタースイッチ)</string>
     <string name="translate_to">翻訳する</string>
-    <string name="translation_note">有効にすると、リポジトリの説明、問題/PR ボディ、README およびリリースノートは、既にターゲット言語と一致する場合を除き、自動的に翻訳されます。 ターゲット言語を切り替えると、コンテンツが再翻訳されます。 元のテキストに戻り、翻訳をキャンセルしたり、タイムアウト後に再試すことができます。</string>
-    <string name="translation_provider">無料のプロバイダは、 Caiyun → Youdao → MyMemory を注文して試しています。最初の失敗は、次の1つに戻ります。 Caiyun には自動認証キーは必要ありません。このアプリのサーバーを経由してコンテンツはパスしません。</string>
+    <string name="translation_note">リポジトリ説明・Issue・README・リリースノートを自動翻訳します。訳文の横から原文に戻せます。</string>
     <string name="testing_translation">翻訳 API をテストする</string>
     <string name="testing_translation_busy">テスト..。</string>
     <string name="section_sync_notify">同期と通知</string>
@@ -73,7 +72,7 @@
     <string name="days_3">3 日</string>
     <string name="days_7">7 日</string>
     <string name="days_30">30日</string>
-    <string name="auto_clear_note">デフォルトではオフ。1/3/7/30の日を選択した後、通知ページが開いたり、ローカルに記録されると、古い通知がすぐに隠されます。それらはリフレッシュまたは再起動後に返りません。これはローカル表示にのみ影響し、GitHubサーバーレコードを削除しません。</string>
+    <string name="auto_clear_note">設定した期間を過ぎた通知は自動的に非表示になります（この端末内の表示のみ）。</string>
     <string name="mobile_download_confirm">モバイルデータのダウンロード前に確認</string>
     <string name="mobile_browse_warn">モバイルデータを閲覧する際に警告</string>
     <string name="watch_interval">時計の間隔</string>
@@ -81,16 +80,14 @@
     <string name="background_watch">バックグラウンドリアルタイム時計(地上サービス)</string>
 <string name="watch_repos">監視中リポジトリ (%1$d)</string>
     <string name="watch_empty">ウォッチリストは空です。リポジトリと星のリポジトリが自動的に追加されます。手動で追加することもできます。</string>
-<string name="watch_note">通知はこの一覧に限定されません。GitHub の通知 API はあなたの全リポジトリを対象にしています。この一覧は push と Release の追加ポーリングのみを行います。通知は既定で有効で、手動でミュートした場合だけ停止します。</string>
 <string name="muted">ミュート中</string>
 <string name="notifying">通知中</string>
     <string name="add_watch_repo">リポジトリを追加</string>
     <string name="section_mirror">アクセラレーションのダウンロード(ミラー)</string>
     <string name="enable_mirror">加速鏡を有効にします。</string>
     <string name="multithread">マルチスレッド チャンク ダウンロード</string>
-    <string name="thread_count">スレッド (デフォルト 64、最大 128)</string>
+    <string name="thread_count">ダウンロードスレッド数</string>
     <string name="thread_label">%1$d スレッド</string>
-    <string name="mirror_note">小さなファイルは自動的に少数のスレッドを使用します。 複数スレッドが拒否または繰り返し失敗した場合、アプリは、自動的に再開サポートとシングルスレッドのダウンロードに戻ります。 手動変更は必要ありません。</string>
     <string name="probe_mirrors">これらのミラーを調査して下さい</string>
     <string name="probing">新着情報</string>
     <string name="restore_default_mirrors">利用可能なデフォルトミラーを復元する</string>
@@ -98,7 +95,6 @@
     <string name="safe_mode">セーフモード(UIの簡素化)</string>
     <string name="safe_on_note">有効。ホーム画面に戻った後に効果が出る。</string>
     <string name="safe_off_note">無効。フルUIは、ホーム画面に戻った後に戻ります。</string>
-    <string name="safe_mode_note">フレームを落とすと、ホーム画面を開くか、または退出すると、安全なモードは、アバターのロードと自動リフレッシュを無効にして、画像やポーリングが問題を引き起こしたかどうかを識別するのに役立ちます。</string>
     <string name="crash_count">歴史的クラッシュカウント</string>
     <string name="last_crash_log">最後のクラッシュログ</string>
     <string name="none">なし</string>
@@ -113,7 +109,6 @@
     <string name="section_api_usage">API利用・自動リフレッシュ 8秒毎</string>
     <string name="remaining_quota">クォータの残留</string>
     <string name="reading">読書..。</string>
-    <string name="api_note">GitHub クォータが復元されると、リセット時刻がリセットされます。デバイスタイムゾーンには、両方の時刻が表示されます。</string>
     <string name="app_version">GitHub Pro %1$s · Luogen 制作</string>
     <string name="data_source">GitHub の REST/GraphQL API からのすべてのデータが取得できます。</string>
     <string name="common_all_languages">すべての言語</string>
@@ -358,7 +353,6 @@
     <string name="csv_f615678eae">私のステータス</string>
     <string name="csv_b4bf2cb453">設定しない。設定したら、GitHubに書き戻すので、他の人はそれを見ることができます。</string>
     <string name="csv_8347a927c0">編集</string>
-    <string name="csv_1ec119dc32">ステータスは、GitHubの公式GraphQLで保存されます。このマシンでは外部の変更がサイレントに同期され、設定/クリアされた直後に更新されます。</string>
     <string name="csv_df16968550">(ステータスプレビュー)</string>
     <string name="csv_3598b3811a">GitHub ステータスの設定</string>
     <string name="csv_60d4e1905a">顔文字</string>
@@ -377,7 +371,6 @@
     <string name="csv_4aa2272139">アカウントは、組織の一部ではなく、組織だけを閲覧するために使用することはできません。</string>
     <string name="csv_afb5f8e4fc">GitHubは「すべて」または「指定組織メンバー」のみをネイティブでサポートしています。 「特定の人/友人だけを見ることができません」というわけではありません。 組織のスコープは実際にGitHubに書かれています。</string>
     <string name="csv_c4137c862c">みんなに可視： GitHub にログインした方は、Web 版と同じ設定で、ホームページで確認します。</string>
-    <string name="csv_e492f6257b">Avatars は App 内で変更できません。GitHub にはアバターのアップロード API はありません。また、GraphQL はありません。以下の「アバター」のエントリーを使用して、Web バージョンにアップロードしてください。ステータスは本当に変更できます。</string>
     <string name="csv_cf7d240113">ここには1エモチコンのみ、単語や数字は記入できません。エモチコンに記入したくない場合は空白のままにしてください。</string>
     <string name="csv_c558e93eeb">組織を選択、または変更して、全て表示してください。</string>
     <string name="csv_9309c5a5f3">GitHub はステータスオブジェクトを返すことはありません。</string>
@@ -386,7 +379,6 @@
     <string name="csv_669a36d0c6">GitHubはまだステータスを返し、本当にクリアされていない</string>
     <string name="csv_6b809c1c39">GitHubからステータスクリアと確認</string>
     <string name="csv_4c50eef3bd">アバター</string>
-    <string name="csv_ebf7bd8387">GitHub には公式のアバターアップロード API はありません。Web 上でのみ利用可能で、アプリは同期に先立ちません。</string>
 <string name="csv_12985c19c4">GitHub からアバターを更新しました</string>
 <string name="csv_622b1040f2">更新中</string>
 <string name="csv_6652d13af3">アバターを更新</string>
@@ -819,8 +811,7 @@
     <string name="csv_b85270cd3c">プレイ</string>
     <string name="csv_6a6af6da87">タップして再生/一時停止し、進行バーをドラッグして、高速フォワードまたは巻き戻す</string>
     <string name="csv_62a33abd9b">読書..。</string>
-    <string name="csv_430bb5a05c">右クリック+をクリックして、リポジトリとすでにスターリポジトリから直接選択します。入力ボックスは、手動で所有者/リポジトリに記入するためにのみ使用されます。左側の削除は、フォーカスポルを削除し、リポジトリをブロックしません。リポジトリの通知を完全に停止するには、右側のミュートボタンをクリックします。</string>
-    <string name="csv_2b442d578b">ビルトインミラーの3つが現在利用可能です。 無効な gitmirror/MOEYY/LLKK は自動的にクリーンアップされます。 ミラーは github.com/raw/codeload、 Workflowartifact および log でのみ公式 API にアクセスする必要があります。</string>
+    <string name="csv_430bb5a05c">自分のリポジトリか Star 済みから選択します。左の削除はポーリング対象から外すだけで、通知を止めるには右のベルを押してミュートしてください。</string>
     <string name="csv_c63cd591bc">Https：//mirror アドレス/</string>
     <string name="csv_e6ee3b75fd">アップロード..。</string>
     <string name="csv_bb34257359">報告されたリポジトリは、所有者/リポジトリとしてフォーマットする必要があります</string>
@@ -828,7 +819,6 @@
     <string name="csv_46bb97164f">失敗したアップロード：</string>
     <string name="csv_59462c814e">クリア</string>
     <string name="csv_a6252a25d1">履歴ログが消去されました</string>
-    <string name="csv_d0f7486a9d">例外をキャッチせずにAppが終了した場合、履歴例外の数が+ 1の場合のみです。クラッシュログはローカルに保存され、最大20万文字まで保存され、アップロード/ワイプログは履歴に影響を与えません。</string>
     <string name="csv_0df637b143">聞きたいリポジトリを選択します。</string>
     <string name="csv_284b6a7715">リポジトリを読んで..。</string>
     <string name="csv_2c009a73e4">追加するリポジトリはありません</string>
@@ -1372,7 +1362,7 @@
     <string name="csv_83eb1d53ef">これは元に戻すことができません。この実行のログとアーティファクトは削除されます。</string>
     <string name="artifact_delete_title">成果物を削除</string>
     <string name="crash_upload_switch">クラッシュログを自動的にアップロードする</string>
-    <string name="crash_upload_note">ときに、クラッシュログは、アカウントの構成されたリポジトリの公開問題として投稿されます。 デフォルトでオフ：アップロードされません。</string>
+    <string name="crash_upload_note">有効にすると、クラッシュログが指定したリポジトリに公開 Issue として作成されます。</string>
     <string name="dl_delete_file_title">ローカルファイルを削除</string>
     <string name="dl_delete_file_text">これにより、ダウンロードレコードを削除し、ローカルファイル「%1$s」を削除します。元に戻すことはできません。</string>
     <string name="notif_clear_sel_title">選択した通知を削除</string>
@@ -1389,7 +1379,7 @@
     <string name="boot_battery_ok">バッテリー：許可済み</string>
     <string name="boot_battery_need">バッテリー：未許可、タップして許可</string>
     <string name="boot_rom_btn">システムの自動起動設定を開く</string>
-    <string name="boot_rom_tip">Xiaomi・Huawei・Honor・OPPO・vivo などでは、システム設定で&quot;自動起動／バックグラウンド動作&quot;を有効にしてください。自動起動の状態は API では取得できないため、上の入口で確認してください。</string>
+    <string name="boot_rom_tip">Xiaomi・Huawei・Honor・OPPO・vivo などでは、システム設定で「自動起動／バックグラウンド動作」を許可してください。</string>
     <string name="boot_last_seen">起動ブロードキャスト受信：%1$s</string>
     <string name="boot_never">起動ブロードキャスト受信：未受信（システムが送っていない可能性）</string>
     <string name="diag_never">未実行</string>

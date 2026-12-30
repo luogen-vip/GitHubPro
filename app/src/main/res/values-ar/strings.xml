@@ -49,7 +49,7 @@
     <string name="login_enter_code">أدخل هذا الرمز على الشبكة</string>
     <string name="login_open_auth">صفحة الإذن المفتوح</string>
     <string name="login_cancel">إلغاء</string>
-    <string name="login_security_note">ولا يخزن رمزكم إلا في الدليل المحلي الخاص لهذا التطبيق ولا يُحمَّل أبداً، ولا تستخدم المرايا المحترفة إلا لتنزيل الملفات.</string>
+    <string name="login_security_note">يُحفظ الرمز على هذا الجهاز فقط ولا يُرسل إلى أي جهة.</string>
     <string name="login_checking">التصديقرمز...</string>
     <string name="device_code_copied">شفرة النفاثة نسخ:%1$s</string>
     <string name="sign_in">تسجيل الدخول</string>
@@ -60,8 +60,7 @@
     <string name="section_translation">الترجمة</string>
     <string name="auto_translate">النقل الآلي (مفتاح مفاتيح)</string>
     <string name="translate_to">ترجمة إلى</string>
-    <string name="translation_note">وعندما تُترجم أوصاف المستودعات، وهيئات القضايا/الPR، والنظم الإقليمية للأخشاب المدارية، ومذكرات الإفراج تلقائياً، ما لم تتطابق بالفعل مع اللغة المستهدفة، وتحوّل اللغة المستهدفة إلى إعادة صياغة المحتوى، ويمكنك العودة إلى النص الأصلي أو إلغاء الترجمة أو العودة بعد انقضاء الوقت.</string>
-    <string name="translation_provider">ويحاكم مقدمو الخدمات المجانيون حسب الترتيب: كاييون يوداو ميموري، ويعود الفشل الأول إلى الفشل التالي، ولا يلزم توفير مفتاح ذاتي لكايون، ولا يمر المحتوى بخادم هذا الطلب.</string>
+    <string name="translation_note">يترجم أوصاف المستودعات وIssues وREADME وملاحظات الإصدار، مع إمكانية الرجوع إلى الأصل.</string>
     <string name="testing_translation">ترجمة الاختبار</string>
     <string name="testing_translation_busy">اختبار...</string>
     <string name="section_sync_notify">الرمز &amp;quot; الإخطارات &amp;quot;</string>
@@ -73,7 +72,7 @@
     <string name="days_3">3 أيام</string>
     <string name="days_7">7 أيام</string>
     <string name="days_30">30 يوما</string>
-    <string name="auto_clear_note">بعد اختيار ١/٧/٣٠ يوما، تخفى الإخطارات القديمة فور فتح صفحة الإخطار وتسجل محليا، ولن تعود بعد التجديد أو العودة، وهذا يؤثر فقط على العرض المحلي ولا يحذف سجلات خادم غيت هوب.</string>
+    <string name="auto_clear_note">تُخفى الإشعارات الأقدم من المدة المحددة تلقائيًا، على هذا الجهاز فقط.</string>
     <string name="mobile_download_confirm">تأكيد قبل تحميل البيانات المتنقلة</string>
     <string name="mobile_browse_warn">وارن عندما يتصفح عن البيانات المتنقلة</string>
     <string name="watch_interval">مشاهدة</string>
@@ -81,16 +80,14 @@
     <string name="background_watch">ساعة في الوقت الحقيقي (خدمة ميدانية)</string>
 <string name="watch_repos">المستودعات المراقبة (%1$d)</string>
     <string name="watch_empty">قائمة المراقبة فارغة، مخازنكم ومستودعاتكم المجوعة تُضاف تلقائياً، ويمكنكم أيضاً إضافة واحدة يدوياً تحت...</string>
-<string name="watch_note">الإشعارات لا تقتصر على هذه القائمة: واجهة إشعارات GitHub تغطي جميع مستودعاتك. هذه القائمة تضيف فقط استعلامات إضافية لعمليات push والإصدارات. جميع الإشعارات مفعّلة افتراضيًا، ولا يوقفها سوى كتمها يدويًا.</string>
 <string name="muted">مكتوم</string>
 <string name="notifying">يُشعِر</string>
     <string name="add_watch_repo">مُراقبةمستودع</string>
     <string name="section_mirror">التعجيل بتحميل الحمولة (السيارات)</string>
     <string name="enable_mirror">مرايا تسريع القدرة</string>
     <string name="multithread">تحميل مقطعي متعدد القراء</string>
-    <string name="thread_count">الخيوط (العجز 64، الحد الأقصى 128)</string>
+    <string name="thread_count">عدد مسارات التنزيل</string>
     <string name="thread_label">%1$dالخيوط</string>
-    <string name="mirror_note">وتستعمل الملفات الصغيرة تلقائياً عدداً أقل من الخيوط، فإذا رُفضت عدة خيوط أو فشلت مراراً، يتراجع هذا التطبيق إلى حمولة واحدة على شكل دعم مستأنف تلقائياً؛ ولا يلزم إجراء أي تغيير يدوي.</string>
     <string name="probe_mirrors">افحص هذه المرايا</string>
     <string name="probing">التحقق...</string>
     <string name="restore_default_mirrors">استعادة المرايا الافتراضية المتاحة</string>
@@ -98,7 +95,6 @@
     <string name="safe_mode">أسلوب آمن (مبسط للمبادرة الموحدة)</string>
     <string name="safe_on_note">قابل للتنفيذ بعد العودة إلى الشاشة المنزلية</string>
     <string name="safe_off_note">مُعوق، الـ "أو آي" الكامل يعود بعد العودة إلى الشاشة المنزلية</string>
-    <string name="safe_mode_note">وعند إسقاط الإطارات، أو القتل، أو الخروج بعد فتح الشاشة المنزلية، تعطل النمط الآمن تحميل الآفاتار وتحميل السيارات للمساعدة في تحديد ما إذا كانت الصور أو الاقتراع تسبب في هذه المسألة.</string>
     <string name="crash_count">عدد حوادث التحطم التاريخي</string>
     <string name="last_crash_log">آخر سجل تحطم</string>
     <string name="none">لا شيء</string>
@@ -113,7 +109,6 @@
     <string name="section_api_usage">Usage · Auto-refresh every 8 seconds</string>
     <string name="remaining_quota">حصة البقايا</string>
     <string name="reading">القراءة...</string>
-    <string name="api_note">وقت إعادة التشغيل هو عندما يتم إستعادة حصة (جيت هوب) وكلا المرتين تظهران في منطقة وقت جهازك</string>
     <string name="app_version">GitHub Pro %1$s · من Luogen</string>
     <string name="data_source">وتأتي جميع البيانات من نظام جيت هوب الرسمي للأفضليات التجارية/المعايير العليا</string>
     <string name="common_all_languages">جميع اللغات</string>
@@ -358,7 +353,6 @@
     <string name="csv_f615678eae">مركزي</string>
     <string name="csv_b4bf2cb453">ليس جاهزاً، بعد أن نعد إلى (جيت هوب) ليتمكن الآخرون من رؤيته</string>
     <string name="csv_8347a927c0">تعديل</string>
-    <string name="csv_1ec119dc32">هذا الوضع يتم حفظه من قبل مسؤول (جيت هوب) ليس فقط على هذه الآلة، التغييرات الخارجية ستكون متزامنة صمتاً على هذه الصفحة، وسوف يتم تحديثها حالما يتم تحديدها/إزالتها</string>
     <string name="csv_df16968550">(الحالة التمهيدية)</string>
     <string name="csv_3598b3811a">وضع مركز جيت هوب</string>
     <string name="csv_60d4e1905a">عاطفة</string>
@@ -377,7 +371,6 @@
     <string name="csv_4aa2272139">حسابك ليس جزءاً من أي منظمة ولا يمكن استخدامه لمشاهدة المنظمة فقط</string>
     <string name="csv_afb5f8e4fc">ولا يؤيد غيت هوب الأصلي إلا &amp;quot; الجميع &amp;quot; أو &amp;quot; أعضاء المنظمة المعينين &amp;quot; ؛ ولا يوجد &amp;quot; أشخاص/أصدقاء معينون فقط يستطيعون أن يروا &amp;quot; وسيكتب نطاق المنظمة في الواقع إلى غيت هوب.</string>
     <string name="csv_c4137c862c">مرموق للجميع: أي شخص يسجل دخوله إلى (جيت هوب) سيشاهده على صفحتك، في نفس الإطارات التي يسجلها على الإنترنت.</string>
-    <string name="csv_e492f6257b">ولا يمكن تغيير الأفاتار في إطار &amp;quot; آب &amp;quot; (GtHub): ليس لدى &amp;quot; جيت هوب &amp;quot; جهاز لاسلكياً &amp;quot; ، كما أنه لا يمكن استخدام &amp;quot; أفاتار &amp;quot; &amp;quot; تحته &amp;quot; لتحميل &amp;quot; النسخة الإلكترونية &amp;quot; ، وقد يتغير الوضع فعلاً.</string>
     <string name="csv_cf7d240113">فقط شخص واحد يمكن أن يملأ هنا، لا كلمات أو أرقام؛ ترك فارغ إذا كنت لا تريد ملء في العاطفة</string>
     <string name="csv_c558e93eeb">يرجى اختيار منظمة أو تغييرها إلى مرئية للجميع</string>
     <string name="csv_9309c5a5f3">(جيت هوب) لا يُعيد موضوع الحالة</string>
@@ -386,7 +379,6 @@
     <string name="csv_669a36d0c6">(جيت هوب) ما زال يُعيد الوضع، ليس مُبرّراً حقاً.</string>
     <string name="csv_6b809c1c39">الحالة التي تم تطهيرها وإثباتها من جيت هوب</string>
     <string name="csv_4c50eef3bd">الصورة الرمزية</string>
-    <string name="csv_ebf7bd8387">(جيت هوب) ليس لديه مدخل رسمي للنشرة، إنها متاحة على الشبكة فحسب، و لا يمكن للـ(آب) التظاهر بأنّها متزامنة.</string>
 <string name="csv_12985c19c4">تم تحديث الصورة الرمزية من GitHub</string>
 <string name="csv_622b1040f2">جارٍ التحديث</string>
 <string name="csv_6652d13af3">تحديث الصورة الرمزية</string>
@@ -819,8 +811,7 @@
     <string name="csv_b85270cd3c">لعبة</string>
     <string name="csv_6a6af6da87">قفزة لللعب/الدفع، وسحب حانة التقدم إلى سرعة أو العودة</string>
     <string name="csv_62a33abd9b">القراءة...</string>
-    <string name="csv_430bb5a05c">اضغط + على اليمين للاختيار مباشرة من مستودعاتك والمستودعات المميزة بنجمة.</string>
-    <string name="csv_2b442d578b">وجميع المرايا الثلاثة الموجودة حالياً؛ وسيتولى تنظيف المرايا المعوقة التي تعمل بالمبنى آلياً، ولا يتوفر سوى المرآة للزئبق/السحب/الحمولة، ولا بد أن ينتقل الصنع وسجل العمل إلى نظام المعلومات الإدارية المتكامل الرسمي.</string>
+    <string name="csv_430bb5a05c">اختر من مستودعاتك أو المستودعات المميّزة. الحذف على اليسار يزيل الاستعلام الدوري فقط؛ لكتم الإشعارات اضغط الجرس.</string>
     <string name="csv_c63cd591bc">https://عنوان المرآة/</string>
     <string name="csv_e6ee3b75fd">تحميل...</string>
     <string name="csv_bb34257359">وينبغي أن يُشكل المستودع المبلغ عنه كمالك/مرجع</string>
@@ -828,7 +819,6 @@
     <string name="csv_46bb97164f">لم يتم تحميلها:</string>
     <string name="csv_59462c814e">تطهير</string>
     <string name="csv_a6252a25d1">سجل التاريخ تم تطهيره</string>
-    <string name="csv_d0f7486a9d">وعدد الاستثناءات من التاريخ هو + 1 فقط إذا خرج برنامج التأشيرات بدون استثناء؛ ويُحتفظ بسجل التحطم محليا، بحد أقصى قدره 000 200 شخص، ولا يؤثر سجل التحميل/الويب على التاريخ.</string>
     <string name="csv_0df637b143">إختار المستودع الذي تريد أن تستمع إليه</string>
     <string name="csv_284b6a7715">أقرأكمستودع...</string>
     <string name="csv_2c009a73e4">لا يوجدمستودعإضافة</string>
@@ -1372,7 +1362,7 @@
     <string name="csv_83eb1d53ef">هذا لا يمكن أن يُبطل، ستُزال سجلات هذه الركض وقطعها الأثرية.</string>
     <string name="artifact_delete_title">تحذفمخرجات</string>
     <string name="crash_upload_switch">سجلات تحطم الحمولة تلقائياً</string>
-    <string name="crash_upload_note">عندما تكون سجلات الاصطدام معروضة كقضية عامة في المُعاد تشكيلها تحت حسابك</string>
+    <string name="crash_upload_note">عند التفعيل تُنشئ سجلات الأعطال Issue عامًا في المستودع الذي تحدده.</string>
     <string name="dl_delete_file_title">حذف الملف المحلي</string>
     <string name="dl_delete_file_text">هذا يزيل سجل التحميل ويحذف الملف المحلي%1$s"لا يمكن أن يكون غير مقصود"</string>
     <string name="notif_clear_sel_title">تحذف إخطارات مختارة</string>
@@ -1389,7 +1379,7 @@
     <string name="boot_battery_ok">البطارية: مسموح</string>
     <string name="boot_battery_need">البطارية: غير مسموح، اضغط للسماح</string>
     <string name="boot_rom_btn">فتح إعدادات التشغيل التلقائي</string>
-    <string name="boot_rom_tip">في Xiaomi وHuawei وHonor وOPPO وvivo وما شابه اسمح بـ&quot;التشغيل التلقائي / النشاط في الخلفية&quot; في إعدادات النظام. لا يوجد في Android API لقراءة هذا الخيار — تحقق من المدخل أعلاه.</string>
+    <string name="boot_rom_tip">في Xiaomi وHuawei وHonor وOPPO وvivo وما شابه اسمح بـ«التشغيل التلقائي / النشاط في الخلفية».</string>
     <string name="boot_last_seen">آخر بث إقلاع تم استلامه: %1$s</string>
     <string name="boot_never">آخر بث إقلاع تم استلامه: لا يوجد (قد لا يرسله النظام)</string>
     <string name="diag_never">أبدًا</string>

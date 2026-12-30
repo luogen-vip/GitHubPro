@@ -49,7 +49,7 @@
     <string name="login_enter_code">Geben Sie diesen Code im Web ein</string>
     <string name="login_open_auth">Offene Autorisierungsseite</string>
     <string name="login_cancel">Abbrechen</string>
-    <string name="login_security_note">Ihr token wird nur im privaten lokalen verzeichnis dieser app gespeichert und niemals hochgeladen proxy-spiegel werden nur für datei-downloads verwendet.</string>
+    <string name="login_security_note">Das Token wird nur auf diesem Gerät gespeichert und nie hochgeladen.</string>
     <string name="login_checking">Verifizieren token...</string>
     <string name="device_code_copied">Gerätecode kopiert: %1$s</string>
     <string name="sign_in">Anmelden</string>
@@ -60,8 +60,7 @@
     <string name="section_translation">Übersetzung</string>
     <string name="auto_translate">Auto-Übersetzung (Master Switch)</string>
     <string name="translate_to">Übersetzen auf</string>
-    <string name="translation_note">Wenn aktiviert, werden Repository-Beschreibungen, Issue/PR-Gremien, READMEs und Release Notes automatisch übersetzt, es sei denn, sie stimmen bereits mit der Zielsprache überein. Der Wechsel der Zielsprache übersetzt den Inhalt neu. Sie können zum Originaltext wechseln, die Übersetzung abbrechen oder nach einer Auszeit erneut versuchen.</string>
-    <string name="translation_provider">Kostenlose Anbieter werden in der Reihenfolge versucht: Caiyun → Youdao → MyMemory. Der erste Fehler fällt auf den nächsten zurück. Es ist kein selbst bereitgestellter Schlüssel für Caiyun erforderlich und der Inhalt wird nicht über den Server dieser App übertragen.</string>
+    <string name="translation_note">Übersetzt Repo-Beschreibungen, Issues, README und Release-Notes; jederzeit zurück zum Original.</string>
     <string name="testing_translation">Test Translation API</string>
     <string name="testing_translation_busy">Prüfung ...</string>
     <string name="section_sync_notify">Sync &amp; Benachrichtigungen</string>
@@ -73,7 +72,7 @@
     <string name="days_3">3 Tage</string>
     <string name="days_7">7 Tage</string>
     <string name="days_30">30 Tage</string>
-    <string name="auto_clear_note">Standardmäßig ausgeschaltet. Nach 1/3/7/30 Tagen werden ältere Benachrichtigungen sofort beim Öffnen der Benachrichtigungsseite ausgeblendet und lokal aufgezeichnet. Sie kehren nach dem Aktualisieren oder Neustart nicht zurück. Dies betrifft nur die lokale Anzeige und löscht keine GitHub-Servereinträge.</string>
+    <string name="auto_clear_note">Ältere Benachrichtigungen werden automatisch ausgeblendet – nur auf diesem Gerät.</string>
     <string name="mobile_download_confirm">Bestätigen Sie vor dem Herunterladen von mobilen Daten</string>
     <string name="mobile_browse_warn">Warnen Sie beim Surfen auf mobilen Daten</string>
     <string name="watch_interval">Beobachtungsintervall</string>
@@ -81,16 +80,14 @@
     <string name="background_watch">Hintergrund-Echtzeit-Uhr (Vordergrund-Service)</string>
 <string name="watch_repos">Beobachtete Repositories (%1$d)</string>
     <string name="watch_empty">Ihre Repositories und Stern-Repositories werden automatisch hinzugefügt; Sie können auch eine manuell unten hinzufügen...</string>
-<string name="watch_note">Benachrichtigungen sind nicht auf diese Liste beschränkt: Die Benachrichtigungs-API von GitHub deckt alle Ihre Repositories ab. Diese Liste fügt nur zusätzliche Abfragen für Pushes und Releases hinzu. Alle Benachrichtigungen sind standardmäßig aktiv; nur manuelles Stummschalten stoppt sie.</string>
 <string name="muted">Stumm</string>
 <string name="notifying">Benachrichtigt</string>
     <string name="add_watch_repo">Beobachten Sie repository</string>
     <string name="section_mirror">Download Beschleunigung (Spiegel)</string>
     <string name="enable_mirror">Beschleunigungsspiegel aktivieren</string>
     <string name="multithread">Multithreaded Chunked Download</string>
-    <string name="thread_count">Gewinde (Standard 64, max. 128)</string>
+    <string name="thread_count">Download-Threads</string>
     <string name="thread_label">%1$d Threads</string>
-    <string name="mirror_note">Wenn multithreading abgelehnt wird oder wiederholt fehlschlägt, greift die app automatisch auf single-thread-download mit lebenslaufunterstützung zurück; es ist keine manuelle Änderung erforderlich.</string>
     <string name="probe_mirrors">Sonde diese Spiegel</string>
     <string name="probing">Überprüfung ...</string>
     <string name="restore_default_mirrors">Wiederherstellung verfügbarer Standardspiegel</string>
@@ -98,7 +95,6 @@
     <string name="safe_mode">Abgesicherter Modus (vereinfachte Benutzeroberfläche)</string>
     <string name="safe_on_note">Aktiviert. Es wird nach der Rückkehr zum Startbildschirm wirksam.</string>
     <string name="safe_off_note">Deaktiviert. Die vollständige Benutzeroberfläche kehrt nach der Rückkehr zum Startbildschirm zurück.</string>
-    <string name="safe_mode_note">Wenn Frames fallen gelassen, getötet oder nach dem Öffnen des Startbildschirms verlassen werden, deaktiviert der abgesicherte Modus das Laden des Avatars und das automatische Refresh, um zu erkennen, ob Bilder oder Umfragen das Problem verursacht haben.</string>
     <string name="crash_count">Historische Crashzahl</string>
     <string name="last_crash_log">Letztes Crashprotokoll</string>
     <string name="none">Keine</string>
@@ -113,7 +109,6 @@
     <string name="section_api_usage">API-Nutzung · Auto-Refresh alle 8 Sekunden</string>
     <string name="remaining_quota">Verbleibende Quote</string>
     <string name="reading">Lesen...</string>
-    <string name="api_note">Die Reset-Zeit ist, wenn das GitHub-Kontingent wiederhergestellt wird. Beide Zeiten werden in der Zeitzone Ihres Geräts angezeigt.</string>
     <string name="app_version">GitHub Pro %1$s · von Luogen</string>
     <string name="data_source">Alle Daten stammen von GitHubs offiziellen REST / GraphQL APIs</string>
     <string name="common_all_languages">Alle Sprachen</string>
@@ -358,7 +353,6 @@
     <string name="csv_f615678eae">Mein Status</string>
     <string name="csv_b4bf2cb453">Nicht gesetzt. Einmal gesetzt, schreiben Sie zurück zu GitHub, damit andere es sehen können.</string>
     <string name="csv_8347a927c0">Bearbeiten</string>
-    <string name="csv_1ec119dc32">Der Status wird von GitHubs offiziellem GraphQL gespeichert, nicht nur auf diesem Computer; externe Änderungen werden auf dieser Seite stillschweigend synchronisiert und aktualisiert, sobald sie eingestellt/geräumt sind.</string>
     <string name="csv_df16968550">(Statusvorschau)</string>
     <string name="csv_3598b3811a">GitHub-Status einstellen</string>
     <string name="csv_60d4e1905a">Emojis</string>
@@ -377,7 +371,6 @@
     <string name="csv_4aa2272139">Ihr Konto ist nicht Teil einer Organisation und kann nicht verwendet werden, um nur die Organisation anzuzeigen.</string>
     <string name="csv_afb5f8e4fc">GitHub unterstützt nativ nur “Alle” oder “Designierte Organisationsmitglieder”; es gibt keine “Nur bestimmte Personen / Freunde können sehen”. Der Organisationsumfang wird tatsächlich in GitHub geschrieben.</string>
     <string name="csv_c4137c862c">Für jeden sichtbar: Jeder, der sich bei GitHub anmeldet, sieht es auf Ihrer Homepage, in den gleichen Einstellungen wie die Webversion.</string>
-    <string name="csv_e492f6257b">Avatare können nicht innerhalb der App geändert werden: GitHub hat keine Avatar-Upload-API, ebenso wenig wie GraphQL; bitte verwenden Sie den unten stehenden Eintrag „Avatar, um ihn in die Webversion hochzuladen.</string>
     <string name="csv_cf7d240113">Nur 1 emoticon kann hier ausgefüllt werden, keine wörter oder zahlen; lassen sie leer, wenn sie das emoticon nicht ausfüllen möchten.</string>
     <string name="csv_c558e93eeb">Bitte wählen Sie eine Organisation aus oder ändern Sie sie wieder für alle sichtbar</string>
     <string name="csv_9309c5a5f3">GitHub gibt kein Statusobjekt zurück</string>
@@ -386,7 +379,6 @@
     <string name="csv_669a36d0c6">GitHub gibt immer noch Status zurück, nicht wirklich gelöscht</string>
     <string name="csv_6b809c1c39">Status gelöscht und bestätigt von GitHub</string>
     <string name="csv_4c50eef3bd">Avatar</string>
-    <string name="csv_ebf7bd8387">GitHub hat keine offizielle Avatar-Upload-API; es ist nur im Web verfügbar, und die App kann nicht so tun, als würde sie synchronisiert.</string>
 <string name="csv_12985c19c4">Avatar von GitHub aktualisiert</string>
 <string name="csv_622b1040f2">Aktualisierung…</string>
 <string name="csv_6652d13af3">Avatar aktualisieren</string>
@@ -819,8 +811,7 @@
     <string name="csv_b85270cd3c">Spiel</string>
     <string name="csv_6a6af6da87">Tippen Sie auf Play/Pause und ziehen Sie die Fortschrittsleiste auf Fast-Forward oder Rückspulen</string>
     <string name="csv_62a33abd9b">Lesen...</string>
-    <string name="csv_430bb5a05c">Tippe rechts auf +, um direkt aus deinen Repositories und markierten Repositories auszuwählen.</string>
-    <string name="csv_2b442d578b">Alle drei eingebauten Spiegel sind derzeit verfügbar; der deaktivierte Gitmirror/MOEYY/LLKK wird automatisch bereinigt. Mirror ist nur für github.com/raw/codeload, Workflowartifact und Log verfügbar und muss zur offiziellen API gehen.</string>
+    <string name="csv_430bb5a05c">Aus eigenen oder gestarnten Repos wählen. Entfernen links beendet nur das Polling; zum Stummschalten rechts auf die Glocke tippen.</string>
     <string name="csv_c63cd591bc">https://Spiegeladresse/</string>
     <string name="csv_e6ee3b75fd">Hochladen...</string>
     <string name="csv_bb34257359">Das gemeldete Repository sollte als Eigentümer/Repo formatiert werden</string>
@@ -828,7 +819,6 @@
     <string name="csv_46bb97164f">Fehlgeschlagener Upload:</string>
     <string name="csv_59462c814e">Abgeschieden</string>
     <string name="csv_a6252a25d1">Das Historienprotokoll wurde gelöscht</string>
-    <string name="csv_d0f7486a9d">Die Anzahl der History-Ausnahmen beträgt + 1 nur, wenn die App aussteigt, ohne eine Ausnahme zu fangen; das Crash-Protokoll wird lokal gespeichert, bis zu einem Maximum von etwa 200.000 Zeichen, und das Upload-/Wischprotokoll hat keinen Einfluss auf den Verlauf.</string>
     <string name="csv_0df637b143">Wählen Sie das Repository aus, das Sie anhören möchten</string>
     <string name="csv_284b6a7715">Lesen Sie Ihre repository</string>
     <string name="csv_2c009a73e4">Es gibt keine repository zum Hinzufügen.</string>
@@ -1372,7 +1362,7 @@
     <string name="csv_83eb1d53ef">Das kann nicht rückgängig gemacht werden. Die Protokolle und Artefakte dieses Laufs werden entfernt.</string>
     <string name="artifact_delete_title">Streichen artifact</string>
     <string name="crash_upload_switch">Crash Logs automatisch hochladen</string>
-    <string name="crash_upload_note">Wenn Sie eingeschaltet sind, werden Crash-Logs als öffentliches Problem im konfigurierten Repo unter Ihrem Konto veröffentlicht.</string>
+    <string name="crash_upload_note">Aktiviert erstellt das Crash-Log ein öffentliches Issue im gewählten Repository.</string>
     <string name="dl_delete_file_title">Lokale Datei löschen</string>
     <string name="dl_delete_file_text">Dadurch wird der Download-Datensatz entfernt und die lokale Datei "%1$s" gelöscht.</string>
     <string name="notif_clear_sel_title">Ausgewählte Benachrichtigungen löschen</string>
@@ -1389,7 +1379,7 @@
     <string name="boot_battery_ok">Akku: erlaubt</string>
     <string name="boot_battery_need">Akku: nicht erlaubt, tippen</string>
     <string name="boot_rom_btn">Systemeinstellungen für Autostart öffnen</string>
-    <string name="boot_rom_tip">Bei Xiaomi, Huawei, Honor, OPPO, vivo u. a. &quot;Autostart / Hintergrundaktivität&quot; in den Systemeinstellungen erlauben. Android bietet keine API zum Auslesen dieses Schalters — bitte oben prüfen.</string>
+    <string name="boot_rom_tip">Bei Xiaomi, Huawei, Honor, OPPO, vivo u. a. &amp;quot;Autostart / Hintergrundaktivität&amp;quot; in den Systemeinstellungen erlauben.</string>
     <string name="boot_last_seen">Letzter Start-Broadcast empfangen: %1$s</string>
     <string name="boot_never">Letzter Start-Broadcast empfangen: nie (das System liefert ihn ggf. nicht)</string>
     <string name="diag_never">nie</string>

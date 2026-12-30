@@ -278,8 +278,6 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             }
             Text(stringResource(R.string.translation_note),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(R.string.translation_provider),
-                fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(enabled = !testingTrans, onClick = {
                     testingTrans = true
@@ -395,8 +393,6 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 Text(stringResource(R.string.watch_repos, watch.size), fontSize = 13.sp, modifier = Modifier.weight(1f))
             }
             if (watch.isEmpty()) Text(stringResource(R.string.watch_empty), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(stringResource(R.string.watch_note),
-                fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 3.dp))
             watch.sortedWith(
                 compareByDescending<String> { watchTimesNow[it] ?: 0L }.thenBy { it.lowercase() }
             ).forEach { w ->
@@ -493,10 +489,6 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             SwitchRow(stringResource(R.string.enable_mirror), mirrorOn) { mirrorOn = it; Cfg.useMirror = it }
             SwitchRow(stringResource(R.string.multithread), mt) { mt = it; Cfg.multiThread = it }
             SliderRow(stringResource(R.string.thread_count), threads, 1f..128f, stringResource(R.string.thread_label, threads)) { threads = it; Cfg.downThreads = it }
-            Text(stringResource(R.string.mirror_note),
-                fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
-            Text(Res.t(R.string.csv_2b442d578b),
-                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp))
             Row {
                 TextButton(enabled = !probing, onClick = {
                     scope.launch {
@@ -559,8 +551,6 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 safe = it; Cfg.safeMode = it
                 crashMsg = if (it) safeOnNote else safeOffNote
             }
-            Text(stringResource(R.string.safe_mode_note),
-                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.crash_count), fontSize = 13.sp, modifier = Modifier.weight(1f))
                 Text("${Cfg.crashCount}", fontSize = 12.sp, color = if (Cfg.crashCount > 0) GH.red else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -611,8 +601,6 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                     CrashReporter.clearHistory(ctx); crashHistory = null; crashMsg = Res.t(R.string.csv_a6252a25d1)
                 }) { Text(stringResource(R.string.clear_history), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            Text(Res.t(R.string.csv_d0f7486a9d),
-                fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
             Spacer(Modifier.height(14.dp))
         }
 
@@ -649,8 +637,6 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             Text(if (rateLoading) stringResource(R.string.reading) else (rate ?: "-"), fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp,
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
-            Text(stringResource(R.string.api_note),
-                fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
             Spacer(Modifier.height(14.dp))
         }
 

@@ -49,7 +49,7 @@
     <string name="login_enter_code">ป้อนรหัสนี้บนเว็บ</string>
     <string name="login_open_auth">เปิดหน้าอนุมัติ</string>
     <string name="login_cancel">ยกเลิก</string>
-    <string name="login_security_note">ตั๋วของคุณจะถูกเก็บไว้ในไดเร็กทอรีส่วนตัวของโปรแกรมนี้เท่านั้น และยังไม่เคยอัปโหลดเลย จะใช้กระจกพร็อกซีเฉพาะสําหรับการดาวน์โหลดแฟ้มเท่านั้น</string>
+    <string name="login_security_note">โทเค็นถูกเก็บไว้ในเครื่องนี้เท่านั้น ไม่มีการอัปโหลด</string>
     <string name="login_checking">การตรวจสอบโทเคน...</string>
     <string name="device_code_copied">คัดลอกรหัสอุปกรณ์:%1$s</string>
     <string name="sign_in">เข้าสู่ระบบ</string>
@@ -60,8 +60,7 @@
     <string name="section_translation">การแปล</string>
     <string name="auto_translate">เปลี่ยนอัตโนมัติ (ปุ่มหลัก)</string>
     <string name="translate_to">แปลเป็น</string>
-    <string name="translation_note">เปิดใช้ตัวเลือกนี้ หากต้องการใช้รายละเอียดคลังแพกเกจ, วารสาร/ PDR, readMEs และปล่อยบันทึกย่อให้ทํางานโดยอัตโนมัติ จนกว่าจะได้ตรงกับภาษาเป้าหมาย การสลับภาษาเป้าหมาย จะเป็นการแปลเนื้อหาอีกครั้ง คุณสามารถสลับกลับไปใช้ตัวข้อความเดิม, ยกเลิกการแปล หรือลองใหม่หลังจากหมดเวลา</string>
-    <string name="translation_provider">จะพยายามใช้ผู้ให้บริการเสรี (Keyun) ⁇ Yudo Mymeory. ความล้มเหลวครั้งแรกจะย้อนกลับไปยังรุ่นถัดไป ไม่จําเป็นต้องใช้กุญแจที่ปรับแต่งเองสําหรับ Keyoun, และเนื้อหาจะไม่ผ่านผ่านเซิร์ฟเวอร์ของแอพนี้</string>
+    <string name="translation_note">แปลคำอธิบายรีโป Issue README และบันทึกเวอร์ชัน โดยสลับกลับต้นฉบับได้ทุกเมื่อ</string>
     <string name="testing_translation">ทดสอบการแปลภาษา API</string>
     <string name="testing_translation_busy">ทดสอบ...</string>
     <string name="section_sync_notify">ปรับเทียบข้อมูลการแจ้งให้ทราบ</string>
@@ -73,7 +72,7 @@
     <string name="days_3">3 วัน</string>
     <string name="days_7">7 วัน</string>
     <string name="days_30">30 วัน</string>
-    <string name="auto_clear_note">ปิดการทํางานโดยปริยาย หลังจากเลือก 1/3/7/30 วัน การแจ้งให้ทราบที่เก่ากว่าจะถูกซ่อนไว้ทันทีเมื่อเปิดหน้าแจ้งเหตุและถูกบันทึกลงเครื่องแล้ว มันจะไม่กลับมาหลังจากรีเฟรชหรือเริ่มการทํางานใหม่อีกครั้ง ซึ่งจะมีผลเฉพาะกับการแสดงผลภายในระบบเท่านั้น และไม่ได้ลบบันทึกของเซิร์ฟเวอร์ GitHub</string>
+    <string name="auto_clear_note">การแจ้งเตือนที่เก่ากว่าเวลาที่ตั้งจะถูกซ่อนอัตโนมัติ มีผลเฉพาะบนเครื่องนี้</string>
     <string name="mobile_download_confirm">ยืนยันก่อนที่จะทําการดาวน์โหลดข้อมูลในโทรศัพท์มือถือ</string>
     <string name="mobile_browse_warn">แจ้งเตือนเมื่อเรียกดูข้อมูลมือถือ</string>
     <string name="watch_interval">ติดตามทุกช่วงเวลา</string>
@@ -81,16 +80,14 @@
     <string name="background_watch">พื้นหลังนาฬิกาตามเวลาจริง (บริการก่อนการเซิฟ)</string>
 <string name="watch_repos">รีโพที่เฝ้าดู (%1$d)</string>
     <string name="watch_empty">รายการของนาฬิกาว่าง การตกแต่งและส่วนตกแต่งโปรแกรมของคุณจะถูกเพิ่มโดยอัตโนมัติ นอกจากนี้คุณยังเพิ่มค่าข้างล่างได้...</string>
-<string name="watch_note">การแจ้งเตือนไม่ได้จำกัดอยู่ที่รายการนี้ API การแจ้งเตือนของ GitHub ครอบคลุมรีโพทั้งหมดของคุณ รายการนี้เพียงเพิ่มการตรวจสอบสำหรับ push และ Release เท่านั้น การแจ้งเตือนเปิดอยู่โดยค่าเริ่มต้น และจะหยุดเมื่อคุณปิดเสียงด้วยตัวเองเท่านั้น</string>
 <string name="muted">ปิดเสียง</string>
 <string name="notifying">กำลังแจ้งเตือน</string>
     <string name="add_watch_repo">เพิ่มผู้ติดตามรีโพซิทอรี</string>
     <string name="section_mirror">ดาวน์โหลดรายการ (mrors)</string>
     <string name="enable_mirror">เปิดการใช้กระจกปรับความเร็ว</string>
     <string name="multithread">การดาวน์โหลดแบบท่อนแบบหลายเล่ม</string>
-    <string name="thread_count">เธรดต่าง ๆ (ค่าปริยาย 64,สูงสุด 128)</string>
+    <string name="thread_count">จำนวนเธรดดาวน์โหลด</string>
     <string name="thread_label">%1$dเธรดข่าว</string>
-    <string name="mirror_note">แฟ้มที่มีขนาดเล็กจะใช้เธรดที่น้อยลงโดยอัตโนมัติ หากการอ่านแบบหลายเธรดถูกปฏิเสธหรือล้มเหลว โปรแกรมนี้จะกลับมาใช้การดาวน์โหลดแบบอ่านแบบเดี่ยว โดยมีการรองรับกลับไปโดยอัตโนมัติ ไม่จําเป็นต้องใช้การเปลี่ยนแปลงด้วยตนเอง</string>
     <string name="probe_mirrors">เอากระจกนี่ออก</string>
     <string name="probing">กําลังตรวจ...</string>
     <string name="restore_default_mirrors">เรียกคืนกระจกปริยายที่มี</string>
@@ -98,7 +95,6 @@
     <string name="safe_mode">โหมดปลอดภัย (ขยาย UI)</string>
     <string name="safe_on_note">เปิดใช้งาน จะมีผลหลังจากกลับไปยังหน้าจอส่วนตัวแล้ว</string>
     <string name="safe_off_note">ปิดการใช้งาน. enter UI จะคืนค่ากลับมาเป็นหลังจากกลับไปยังหน้าจอส่วนตัวแล้ว</string>
-    <string name="safe_mode_note">เมื่อมีการวางเฟรม, ถูกฆ่า, หรือออกจากหน้าจอส่วนตัว, โหมดความปลอดภัยจะปิดการใช้งานการโหลดตัวอวตาร และการปรับปรุงอัตโนมัติ เพื่อช่วยระบุได้ว่าภาพหรือการสํารวจเป็นสาเหตุของปัญหาหรือไม่</string>
     <string name="crash_count">จํานวนการชนทางประวัติศาสตร์</string>
     <string name="last_crash_log">ปูมบันทึกการชนครั้งสุดท้าย</string>
     <string name="none">ไม่มี</string>
@@ -113,7 +109,6 @@
     <string name="section_api_usage">API ใช้ API Auto-retrieve ทุก 8 วินาที</string>
     <string name="remaining_quota">การ คง ไว้ ซึ่ง โควตา</string>
     <string name="reading">กําลังอ่าน...</string>
-    <string name="api_note">เวลาตั้งค่าคือเมื่อ knownknown ของ GitHub จะถูกเรียกคืน และทั้งสองครั้งจะถูกแสดงในเขตเวลาอุปกรณ์ของคุณ</string>
     <string name="app_version">GitHub Pro %1$s · โดย Luogen</string>
     <string name="data_source">ข้อมูล ทุก อย่าง มา จาก RIST / GraphQL APIS ของ กิตฮุบ</string>
     <string name="common_all_languages">ทุกภาษา</string>
@@ -358,7 +353,6 @@
     <string name="csv_f615678eae">สถานะของฉัน</string>
     <string name="csv_b4bf2cb453">ไม่ได้ตั้งค่า เมื่อตั้งค่าให้เขียนกลับไปที่ กิตฮุบเพื่อคนอื่นจะได้เห็นมัน</string>
     <string name="csv_8347a927c0">แก้ไข</string>
-    <string name="csv_1ec119dc32">สถานะจะถูกบันทึกโดย GraphQL อย่างเป็นทางการของ Github ไม่เฉพาะบนเครื่องนี้เท่านั้น การเปลี่ยนแปลงภายนอกจะถูกปรับให้ตรงกันอย่างเงียบ ๆ บนหน้านี้ และจะถูกปรับปรุงทันทีที่ตั้งค่า/ล้างข้อมูลแล้ว</string>
     <string name="csv_df16968550">(แสดงตัวอย่าง)</string>
     <string name="csv_3598b3811a">ตั้งค่าสถานะการเริ่มระบบของ GitHub</string>
     <string name="csv_60d4e1905a">ภาพไอคอนสื่ออารมณ์</string>
@@ -377,7 +371,6 @@
     <string name="csv_4aa2272139">บัญชีของคุณไม่ได้เป็นส่วนหนึ่งขององค์กรใด ๆ และไม่สามารถใช้ในการดูเฉพาะองค์กรเท่านั้น</string>
     <string name="csv_afb5f8e4fc">Github รองรับเฉพาะข้อมูลส่วนตัวเท่านั้น เช่น "ทั้งหมด" หรือ "สมาชิกขององค์กรที่ได้รับการเซ็นรับรอง"; ไม่มี“เฉพาะบุคคลหรือเพื่อน ๆ เท่านั้นที่สามารถมองเห็นได้". ขอบเขตองค์กรจะถูกเขียนไปยัง กิตติฮับ.</string>
     <string name="csv_c4137c862c">เปิดเผยให้ทุกคนเห็น ใครก็ตามที่ล็อกอินให้กิตฮับ จะเห็นมันในหน้าเว็บของคุณ ในการตั้งค่าเดียวกันกับเว็บเวอร์ชัน</string>
-    <string name="csv_e492f6257b">ไม่สามารถเปลี่ยนแปลงอวตารได้ภายในโปรแกรม app: GitHub ไม่ได้มีการอัปโหลด API, หรือ graphQL ก็ได้ โปรดใช้รายการ "Awar" ด้านล่างนี้ เพื่ออัปโหลดไปยังรุ่นของ web. status นี้สามารถเปลี่ยนแปลงได้จริง ๆ</string>
     <string name="csv_cf7d240113">ภาพไอคอนสื่ออารมณ์เพียง 1 ตัวเท่านั้นที่สามารถเติมคําหรือตัวเลขได้ ถ้าคุณไม่ต้องการเติมเครื่องหมาย ภาพไอคอนสื่ออารมณ์ลงไป</string>
     <string name="csv_c558e93eeb">กรุณาเลือกองค์กร หรือเปลี่ยนมันให้มองเห็นได้ทั้งหมด</string>
     <string name="csv_9309c5a5f3">Github ไม่ได้คืนค่าออบเจกต์สถานะ</string>
@@ -386,7 +379,6 @@
     <string name="csv_669a36d0c6">GitHub ยังคงตอบกลับสถานะ, ยังไม่สมบูรณ์</string>
     <string name="csv_6b809c1c39">สถานะที่ชัดเจนและได้รับการยืนยันจาก กิตติฮับ</string>
     <string name="csv_4c50eef3bd">ผู้อวตาร</string>
-    <string name="csv_ebf7bd8387">กิตฮับไม่มีอวตารอย่างเป็นทางการ อัพโหลด API มันใช้เฉพาะบนเว็บเท่านั้น และแอพไม่สามารถแกล้งให้ตรงกันได้</string>
 <string name="csv_12985c19c4">รีเฟรชอวตารจาก GitHub แล้ว</string>
 <string name="csv_622b1040f2">กำลังอัปเดต</string>
 <string name="csv_6652d13af3">รีเฟรชอวตาร</string>
@@ -819,8 +811,7 @@
     <string name="csv_b85270cd3c">เล่น</string>
     <string name="csv_6a6af6da87">เคาะเพื่อเล่น/ pause, และลากแถบความคืบหน้าไปรอข้างหน้าหรือย้อนกลับ</string>
     <string name="csv_62a33abd9b">กําลังอ่าน...</string>
-    <string name="csv_430bb5a05c">คลิก + ทางด้านขวา เพื่อเลือกโดยตรงจากคลังแพกเกจของคุณ และคลังเก็บดวงดาวอยู่แล้ว; กล่องใส่ข้อมูล จะถูกใช้เพื่อเติมค่าเจ้าของ/repo เท่านั้น ส่วนการลดจุดโฟกัสด้านซ้าย จะเป็นการลบการสํารวจโฟกัส และไม่ได้บล็อกคลังแพกเกจ เพื่อหยุดการแจ้งเตือนคลังแพกเกจอย่างสมบูรณ์ ให้คลิกที่ปุ่มใบ้ทางด้านขวา</string>
-    <string name="csv_2b442d578b">ปัจจุบันมีกระจกภายในทั้งหมด 3 แบบ ซึ่งยังใช้อยู่; ส่วน gitriror/ mollyy/LLKKK จะทําการทําความสะอาดโดยอัตโนมัติ กระจกจะมีไว้สําหรับ github.com/cload, การไหลของงานและปูมบันทึกจะต้องไปที่ API อย่างเป็นทางการ</string>
+    <string name="csv_430bb5a05c">เลือกจากรีโปของคุณหรือที่ Star ไว้ การลบด้านซ้ายเพียงเอาออกจากการตรวจสอบ หากต้องการหยุดแจ้งเตือนให้แตะกระดิ่ง</string>
     <string name="csv_c63cd591bc">ที่อยู่ Https</string>
     <string name="csv_e6ee3b75fd">กําลังอัปโหลด...</string>
     <string name="csv_bb34257359">คลังแพกเกจที่ได้รับรายงานควรจะจัดรูปแบบเป็นเจ้าของบ้าน/ เรโป</string>
@@ -828,7 +819,6 @@
     <string name="csv_46bb97164f">ล้มเหลวในการอัปโหลด:</string>
     <string name="csv_59462c814e">ล้างแล้ว</string>
     <string name="csv_a6252a25d1">ปูมบันทึกประวัติได้ถูกลบแล้ว</string>
-    <string name="csv_d0f7486a9d">จํานวนของข้อยกเว้นประวัติคือ + 1 ก็ต่อเมื่อ App ออกโดยไม่จับยกเว้น การบันทึกการชนจะถูกบันทึกลงแฟ้มภายในเครื่อง, มีจํานวนตัวอักษรสูงสุดประมาณ 200,000 ตัวอักษร, และบันทึกการอัปโหลด/ buffy ไม่มีผลกระทบกับประวัติ</string>
     <string name="csv_0df637b143">เลือกคลังสื่อที่คุณต้องการจะฟัง</string>
     <string name="csv_284b6a7715">อ่านของคุณรีโพซิทอรี...</string>
     <string name="csv_2c009a73e4">ไม่มีรีโพซิทอรี เพิ่ม</string>
@@ -1372,7 +1362,7 @@
     <string name="csv_83eb1d53ef">ไม่สามารถยกเลิกได้ ปูมบันทึกและวัตถุต่าง ๆ ของการประมวลผลนี้จะถูกลบออกไป</string>
     <string name="artifact_delete_title">ลบอาร์ติแฟกต์</string>
     <string name="crash_upload_switch">ปูมบันทึกการอัปโหลดที่ล้มเหลวโดยอัตโนมัติ</string>
-    <string name="crash_upload_note">เมื่อเปิดใช้งาน จะมีการโพสต์บันทึกการชนไว้ในรายการสาธารณะ ในรายการ repo ที่ปรับแต่งแล้วภายใต้บัญชีผู้ใช้ของคุณ โดยปริยายแล้ว จะไม่มีการส่งสิ่งใดเลย</string>
+    <string name="crash_upload_note">เมื่อเปิดใช้งาน บันทึกข้อขัดข้องจะสร้าง Issue สาธารณะในรีโปที่คุณตั้งไว้</string>
     <string name="dl_delete_file_title">ลบไฟล์ในเครื่อง</string>
     <string name="dl_delete_file_text">นี่จะทําการลบบันทึกการดาวน์โหลดและลบแฟ้มภายในระบบ "%1$s"มันไม่สามารถยกเลิกได้</string>
     <string name="notif_clear_sel_title">ลบการแจ้งให้ทราบที่เลือกไว้</string>
@@ -1389,7 +1379,7 @@
     <string name="boot_battery_ok">แบตเตอรี่: อนุญาตแล้ว</string>
     <string name="boot_battery_need">แบตเตอรี่: ยังไม่อนุญาต แตะที่นี่</string>
     <string name="boot_rom_btn">เปิดการตั้งค่าเริ่มทำงานอัตโนมัติ</string>
-    <string name="boot_rom_tip">Xiaomi, Huawei, Honor, OPPO, vivo และรุ่นใกล้เคียง ต้องอนุญาต &quot;เริ่มทำงานอัตโนมัติ / กิจกรรมเบื้องหลัง&quot; ในการตั้งค่าระบบ Android ไม่มี API ให้อ่านสถานะนี้ โปรดยืนยันจากทางเข้าด้านบน</string>
+    <string name="boot_rom_tip">บน Xiaomi, Huawei, Honor, OPPO, vivo และรุ่นใกล้เคียง อนุญาต «เริ่มทำงานอัตโนมัติ / กิจกรรมเบื้องหลัง»</string>
     <string name="boot_last_seen">ได้รับบรอดแคสต์การบูตครั้งล่าสุด: %1$s</string>
     <string name="boot_never">ได้รับบรอดแคสต์การบูตครั้งล่าสุด: ไม่เคย (ระบบอาจไม่ได้ส่ง)</string>
     <string name="diag_never">ไม่เคย</string>

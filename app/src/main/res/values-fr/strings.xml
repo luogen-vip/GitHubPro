@@ -49,7 +49,7 @@
     <string name="login_enter_code">Saisissez ce code sur le web</string>
     <string name="login_open_auth">Ouvrir la page d\'autorisation</string>
     <string name="login_cancel">Annuler</string>
-    <string name="login_security_note">Votre jeton est stocké uniquement dans cette application dans le répertoire local privé et n\'est jamais téléchargé. Les miroirs proxy sont utilisés uniquement pour les téléchargements de fichiers.</string>
+    <string name="login_security_note">Le jeton reste sur cet appareil et n’est jamais envoyé.</string>
     <string name="login_checking">Vérification token...</string>
     <string name="device_code_copied">Code du périphérique copié : %1$s</string>
     <string name="sign_in">Se connecter</string>
@@ -60,8 +60,7 @@
     <string name="section_translation">Traduction</string>
     <string name="auto_translate">Translate automatique (interrupteur principal)</string>
     <string name="translate_to">Traduire vers</string>
-    <string name="translation_note">Lorsque cela est activé, les descriptions de dépôt, les organismes de résolution/PR, les README et les notes de sortie sont traduits automatiquement à moins qu\'elles ne correspondent déjà à la langue cible. Le changement de langue cible retransforme le contenu. Vous pouvez revenir au texte original, annuler la traduction ou réessayer après un délai.</string>
-    <string name="translation_provider">Les fournisseurs gratuits sont essayés dans l\'ordre: Caiyun → Youdao → MyMemory. La première défaillance revient à la suivante. Aucune clé fournie par vous-même n\'est nécessaire pour Caiyun, et le contenu ne passe pas par ce serveur apps.</string>
+    <string name="translation_note">Traduit descriptions, issues, README et notes de version ; retour à l’original possible.</string>
     <string name="testing_translation">API de traduction des tests</string>
     <string name="testing_translation_busy">Essais...</string>
     <string name="section_sync_notify">Synchroniser les &amp; notifications</string>
@@ -73,7 +72,7 @@
     <string name="days_3">3 jours</string>
     <string name="days_7">7 jours</string>
     <string name="days_30">30 jours</string>
-    <string name="auto_clear_note">Désactivé par défaut. Après avoir choisi 1/3/7/30 jours, les anciennes notifications sont immédiatement cachées lorsque la page de notification s\'ouvre et sont enregistrées localement. Elles ne seront pas retournées après rafraîchissement ou redémarrage. Cela n\'affecte que l\'affichage local et ne supprime pas les enregistrements du serveur GitHub.</string>
+    <string name="auto_clear_note">Les notifications plus anciennes sont masquées automatiquement, uniquement sur cet appareil.</string>
     <string name="mobile_download_confirm">Confirmer avant le téléchargement sur les données mobiles</string>
     <string name="mobile_browse_warn">Avertissement lors de la navigation sur les données mobiles</string>
     <string name="watch_interval">Intervalle de surveillance</string>
@@ -81,16 +80,14 @@
     <string name="background_watch">Montre de fond en temps réel (service de base)</string>
 <string name="watch_repos">Dépôts surveillés (%1$d)</string>
     <string name="watch_empty">La liste de veille est vide. Vos dépôts et dépôts étoilés sont ajoutés automatiquement ; vous pouvez également en ajouter un manuellement ci-dessous...</string>
-<string name="watch_note">Les notifications ne sont pas limitées à cette liste : l’API de notifications de GitHub couvre tous vos dépôts. Cette liste ajoute seulement une interrogation supplémentaire pour les push et les releases. Toutes les notifications sont activées par défaut ; seul un masquage manuel les arrête.</string>
 <string name="muted">Notif. coupées</string>
 <string name="notifying">Notif. activées</string>
     <string name="add_watch_repo">Ajouter regardé repository</string>
     <string name="section_mirror">Télécharger Accélération (Mirrors)</string>
     <string name="enable_mirror">Activer les rétroviseurs d\'accélération</string>
     <string name="multithread">Téléchargement multithreaded chunked</string>
-    <string name="thread_count">Fils (par défaut 64, max 128)</string>
+    <string name="thread_count">Threads de téléchargement</string>
     <string name="thread_label">Fils %1$d</string>
-    <string name="mirror_note">Les petits fichiers utilisent automatiquement moins de threads. Si le multithreading est rejeté ou échoue à plusieurs reprises, l\'application revient au téléchargement d\'un seul thread avec le support de reprise automatiquement; aucun changement manuel n\'est nécessaire.</string>
     <string name="probe_mirrors">Sonnez ces miroirs</string>
     <string name="probing">Vérification...</string>
     <string name="restore_default_mirrors">Restaurer les miroirs disponibles par défaut</string>
@@ -98,7 +95,6 @@
     <string name="safe_mode">Mode sécurisé (interface utilisateur simplifiée)</string>
     <string name="safe_on_note">Activé. Il prend effet après être retourné à l\'écran d\'accueil.</string>
     <string name="safe_off_note">Handicapés. L\'assurance-chômage complète revient après être retourné à l\'écran d\'accueil.</string>
-    <string name="safe_mode_note">Lorsque vous déposez des images, que vous êtes tué ou que vous sortez après l\'ouverture de l\'écran d\'accueil, le mode de sécurité désactive le chargement de l\'avatar et l\'auto-rénovation pour aider à déterminer si les images ou les sondages ont causé le problème.</string>
     <string name="crash_count">Nombre historique d \' accidents</string>
     <string name="last_crash_log">Dernier journal de l\'accident</string>
     <string name="none">Aucun</string>
@@ -113,7 +109,6 @@
     <string name="section_api_usage">Utilisation de l\'API · Rénovation automatique toutes les 8 secondes</string>
     <string name="remaining_quota">Quota restant</string>
     <string name="reading">Lecture...</string>
-    <string name="api_note">Le temps de réinitialisation est le moment où le quota GitHub sera rétabli. Les deux fois sont affichés dans votre fuseau horaire de l\'appareil.</string>
     <string name="app_version">GitHub Pro %1$s · par Luogen</string>
     <string name="data_source">Toutes les données proviennent des API officielles REST / GraphQL de GitHub.</string>
     <string name="common_all_languages">Toutes langues</string>
@@ -358,7 +353,6 @@
     <string name="csv_f615678eae">Mon statut</string>
     <string name="csv_b4bf2cb453">Une fois réglé, écrivez à GitHub pour que d\'autres puissent le voir.</string>
     <string name="csv_8347a927c0">Modifier</string>
-    <string name="csv_1ec119dc32">L\'état est enregistré par le GraphQL officiel de GitHub, non seulement sur cette machine ; les modifications externes seront synchronisées silencieusement sur cette page, et seront mises à jour dès qu\'elles seront définies/éclairées.</string>
     <string name="csv_df16968550">(aperçu du statut)</string>
     <string name="csv_3598b3811a">Réglage du statut GitHub</string>
     <string name="csv_60d4e1905a">Émoticônes</string>
@@ -377,7 +371,6 @@
     <string name="csv_4aa2272139">Votre compte ne fait partie d\'aucune organisation et ne peut être utilisé pour voir uniquement l\'organisation.</string>
     <string name="csv_afb5f8e4fc">GitHub soutient nativement seulement , tous ou , membres désignés de l\'organisation , il n\'y a pas , seuls certains gens/amis peuvent voir , . La portée de l\'organisation sera en fait écrit à GitHub .</string>
     <string name="csv_c4137c862c">Visible pour tous : toute personne qui se connecte à GitHub le verra sur votre page d\'accueil, dans les mêmes paramètres que la version Web.</string>
-    <string name="csv_e492f6257b">Les Avatars ne peuvent pas être modifiés dans l\'application : GitHub n\'a pas d\'API de téléchargement d\'avatar, ni GraphQL ; s\'il vous plaît utiliser l\'entrée d\'Avatar pour télécharger vers la version web. L\'état peut vraiment changer.</string>
     <string name="csv_cf7d240113">Seulement 1 émoticône peut être rempli ici, pas de mots ou de nombres; laissez-le blanc si vous ne voulez pas remplir l\'émotique</string>
     <string name="csv_c558e93eeb">Veuillez sélectionner une organisation, ou la modifier pour la rendre visible à tous</string>
     <string name="csv_9309c5a5f3">GitHub ne renvoie pas d\'objet statut</string>
@@ -386,7 +379,6 @@
     <string name="csv_669a36d0c6">GitHub retourne toujours le statut, pas vraiment effacé</string>
     <string name="csv_6b809c1c39">Statut dégagé et confirmé de GitHub</string>
     <string name="csv_4c50eef3bd">Avatar</string>
-    <string name="csv_ebf7bd8387">GitHub n\'a pas d\'API officielle de téléchargement d\'avatar; elle est uniquement disponible sur le web, et l\'application ne peut pas faire semblant de synchroniser.</string>
 <string name="csv_12985c19c4">Avatar actualisé depuis GitHub</string>
 <string name="csv_622b1040f2">Mise à jour…</string>
 <string name="csv_6652d13af3">Actualiser l’avatar</string>
@@ -819,8 +811,7 @@
     <string name="csv_b85270cd3c">Jouer</string>
     <string name="csv_6a6af6da87">Appuyez sur pour jouer/pause, et faites glisser la barre de progression vers l\'avant rapide ou rebobiner</string>
     <string name="csv_62a33abd9b">Lecture...</string>
-    <string name="csv_430bb5a05c">Cliquez sur + sur la droite pour sélectionner directement à partir de votre dépôt et du dépôt déjà Star; la boîte d\'entrée n\'est utilisée que pour remplir manuellement propriétaire/repo. La suppression à gauche supprime simplement le sondage de focus et ne bloque pas le dépôt; pour arrêter complètement la notification du dépôt, cliquez sur le bouton muet à droite.</string>
-    <string name="csv_2b442d578b">Les trois miroirs intégrés sont actuellement disponibles; le gitmirror/MOEYY/LLKK désactivé sera nettoyé automatiquement. Le miroir est uniquement disponible pour github.com/raw/codeload, workflowartifact et log doivent aller à l\'API officielle.</string>
+    <string name="csv_430bb5a05c">Choisis parmi tes dépôts ou ceux mis en favori. Supprimer à gauche ne retire que le polling ; touche la cloche à droite pour couper les notifications.</string>
     <string name="csv_c63cd591bc">Https://adresse du miroir/</string>
     <string name="csv_e6ee3b75fd">Chargement...</string>
     <string name="csv_bb34257359">Le dépôt signalé devrait être formaté en tant que propriétaire/repo</string>
@@ -828,7 +819,6 @@
     <string name="csv_46bb97164f">Téléchargement raté :</string>
     <string name="csv_59462c814e">Effacé</string>
     <string name="csv_a6252a25d1">Le registre historique a été effacé.</string>
-    <string name="csv_d0f7486a9d">Le nombre d\'exceptions d\'historique est + 1 seulement si l\'application sort sans attraper une exception; le journal de crash est enregistré localement, jusqu\'à un maximum d\'environ 200 000 caractères, et le journal de téléchargement/wipe n\'affecte pas l\'historique.</string>
     <string name="csv_0df637b143">Sélectionnez le dépôt que vous voulez écouter</string>
     <string name="csv_284b6a7715">Lire votre repository...</string>
     <string name="csv_2c009a73e4">Il n\'y a pas de repository à ajouter</string>
@@ -1372,7 +1362,7 @@
     <string name="csv_83eb1d53ef">Cela ne peut pas être annulé. Les journaux et les artefacts de cette course seront enlevés.</string>
     <string name="artifact_delete_title">Supprimer artifact</string>
     <string name="crash_upload_switch">Télécharger automatiquement les journaux de crash</string>
-    <string name="crash_upload_note">Lorsque vous activez, les journaux de crash sont affichés en tant que problème public dans la repo configurée sous votre compte.</string>
+    <string name="crash_upload_note">Une fois activé, les journaux de plantage créent une issue publique dans le dépôt choisi.</string>
     <string name="dl_delete_file_title">Supprimer le fichier local</string>
     <string name="dl_delete_file_text">Cela supprime l\'enregistrement de téléchargement et supprime le fichier local "%1$s". Il ne peut pas être défait.</string>
     <string name="notif_clear_sel_title">Supprimer les notifications sélectionnées</string>
@@ -1389,7 +1379,7 @@
     <string name="boot_battery_ok">Batterie : autorisé</string>
     <string name="boot_battery_need">Batterie : non autorisé, appuyer</string>
     <string name="boot_rom_btn">Ouvrir les réglages système de démarrage</string>
-    <string name="boot_rom_tip">Sur Xiaomi, Huawei, Honor, OPPO, vivo, etc., autorisez &quot;Démarrage automatique / Activité en arrière-plan&quot; dans les réglages système. Android n’expose aucune API pour lire ce réglage — vérifiez via l’entrée ci-dessus.</string>
+    <string name="boot_rom_tip">Sur Xiaomi, Huawei, Honor, OPPO, vivo, etc., autorisez « Démarrage automatique / Activité en arrière-plan ».</string>
     <string name="boot_last_seen">Dernier broadcast de démarrage reçu : %1$s</string>
     <string name="boot_never">Dernier broadcast de démarrage reçu : jamais (le système ne l\'envoie peut-être pas)</string>
     <string name="diag_never">jamais</string>

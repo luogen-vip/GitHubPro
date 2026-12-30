@@ -77,8 +77,6 @@ fun MyStatusCard() {
                 }
                 TextButton(onClick = { show = true }) { Text(if (hasStatus) Res.t(R.string.csv_8347a927c0) else Res.t(R.string.csv_e366ccf155), fontSize = 12.sp) }
             }
-            Text(Res.t(R.string.csv_1ec119dc32),
-                fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
 
@@ -206,8 +204,6 @@ private fun StatusDialog(onClose: () -> Unit) {
                         fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
-                Text(Res.t(R.string.csv_e492f6257b),
-                    fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         },
         confirmButton = {
@@ -315,8 +311,6 @@ fun AvatarCard() {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(Res.t(R.string.csv_4c50eef3bd), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text(Res.t(R.string.csv_ebf7bd8387),
-                        fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(6.dp))

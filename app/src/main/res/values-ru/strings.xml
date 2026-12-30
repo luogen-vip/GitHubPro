@@ -49,7 +49,7 @@
     <string name="login_enter_code">Введите этот код в Интернете</string>
     <string name="login_open_auth">Открытая страница авторизации</string>
     <string name="login_cancel">Отмена</string>
-    <string name="login_security_note">Ваш токен хранится только в частном локальном каталоге этого приложения и никогда не загружается. Прокси-зеркала используются только для загрузки файлов.</string>
+    <string name="login_security_note">Токен хранится только на этом устройстве и никуда не отправляется.</string>
     <string name="login_checking">Проверка token</string>
     <string name="device_code_copied">Код устройства скопирован: %1$s</string>
     <string name="sign_in">Войти</string>
@@ -60,8 +60,7 @@
     <string name="section_translation">Перевод</string>
     <string name="auto_translate">Автопереводчик (мастер-переключатель)</string>
     <string name="translate_to">Переводить на</string>
-    <string name="translation_note">При включении описания репозитория, органы выдачи/PR, READMEs и заметки выпуска переводятся автоматически, если они уже не соответствуют целевому языку. Переключение целевого языка повторно переводит контент. Вы можете вернуться к исходному тексту, отменить перевод или повторить попытку после тайм-аута.</string>
-    <string name="translation_provider">Бесплатные провайдеры опробованы по порядку: Caiyun → Youdao → MyMemory. Первый сбой падает обратно на следующий. Для Caiyun не требуется самообеспеченный ключ, а контент не проходит через сервер этого приложения.</string>
+    <string name="translation_note">Переводит описания, issues, README и заметки к релизам; можно вернуться к оригиналу.</string>
     <string name="testing_translation">Тестовый перевод API</string>
     <string name="testing_translation_busy">Тестирование...</string>
     <string name="section_sync_notify">Синхронизация и уведомления</string>
@@ -73,7 +72,7 @@
     <string name="days_3">3 дня</string>
     <string name="days_7">7 дней</string>
     <string name="days_30">30 дней</string>
-    <string name="auto_clear_note">Выключено по умолчанию. После выбора 1/3/7/30 дней старые уведомления скрываются сразу при открытии страницы уведомлений и записываются локально. Они не вернутся после обновления или перезагрузки. Это влияет только на локальный дисплей и не удаляет записи сервера GitHub.</string>
+    <string name="auto_clear_note">Старые уведомления скрываются автоматически — только на этом устройстве.</string>
     <string name="mobile_download_confirm">Подтвердите перед загрузкой на мобильные данные</string>
     <string name="mobile_browse_warn">Предупреждение при просмотре мобильных данных</string>
     <string name="watch_interval">Интервал наблюдения</string>
@@ -81,16 +80,14 @@
     <string name="background_watch">Справочные часы в режиме реального времени (служба переднего плана)</string>
 <string name="watch_repos">Отслеживаемые репозитории (%1$d)</string>
     <string name="watch_empty">Часовой список пуст. Ваши репозитории и звездные репозитории добавляются автоматически; вы также можете добавить один вручную ниже...</string>
-<string name="watch_note">Уведомления не ограничены этим списком: API уведомлений GitHub охватывает все ваши репозитории. Этот список лишь добавляет опрос для push и релизов. Уведомления включены по умолчанию; останавливает их только ручное отключение.</string>
 <string name="muted">Без уведомл.</string>
 <string name="notifying">Уведомления вкл.</string>
     <string name="add_watch_repo">Смотреть repository</string>
     <string name="section_mirror">Скачать Акселерация (Зеркала)</string>
     <string name="enable_mirror">Включите зеркала ускорения</string>
     <string name="multithread">Multithreaded chunked скачать</string>
-    <string name="thread_count">Нити (по умолчанию 64, максимум 128)</string>
+    <string name="thread_count">Потоков загрузки</string>
     <string name="thread_label">%1$d нити</string>
-    <string name="mirror_note">Маленькие файлы автоматически используют меньше потоков.Если многопоточность отклоняется или неоднократно выходит из строя, приложение автоматически возвращается к однопоточной загрузке с поддержкой резюме; ручное изменение не требуется.</string>
     <string name="probe_mirrors">Проверьте эти зеркала</string>
     <string name="probing">Проверить...</string>
     <string name="restore_default_mirrors">Восстановление доступных зеркал по умолчанию</string>
@@ -98,7 +95,6 @@
     <string name="safe_mode">Безопасный режим (упрощенный UI)</string>
     <string name="safe_on_note">Он вступает в силу после возвращения на домашний экран.</string>
     <string name="safe_off_note">Полный интерфейс возвращается после возвращения на домашний экран.</string>
-    <string name="safe_mode_note">При сбросе кадров, убийстве или выходе после открытия домашнего экрана безопасный режим отключает загрузку аватара и автоматическое обновление, чтобы помочь определить, вызвали ли проблемы изображения или опросы.</string>
     <string name="crash_count">Историческое количество аварий</string>
     <string name="last_crash_log">Последний краш-журнал</string>
     <string name="none">Нет</string>
@@ -113,7 +109,6 @@
     <string name="section_api_usage">Использование API · Автообновление каждые 8 секунд</string>
     <string name="remaining_quota">Оставшаяся квота</string>
     <string name="reading">Чтение...</string>
-    <string name="api_note">Время сброса - это время восстановления квоты GitHub. Оба раза отображаются в часовом поясе вашего устройства.</string>
     <string name="app_version">GitHub Pro %1$s · от Luogen</string>
     <string name="data_source">Все данные взяты из официального API GitHub REST / GraphQL.</string>
     <string name="common_all_languages">Все языки</string>
@@ -358,7 +353,6 @@
     <string name="csv_f615678eae">Мой статус</string>
     <string name="csv_b4bf2cb453">После установки напишите на GitHub, чтобы другие могли его увидеть.</string>
     <string name="csv_8347a927c0">Изменить</string>
-    <string name="csv_1ec119dc32">Статус сохраняется официальным GraphQL GitHub не только на этой машине; внешние изменения будут синхронизированы бесшумно на этой странице и будут обновлены, как только он будет установлен / очищен.</string>
     <string name="csv_df16968550">(превью статуса)</string>
     <string name="csv_3598b3811a">Установить статус GitHub</string>
     <string name="csv_60d4e1905a">Эмотиконы</string>
@@ -377,7 +371,6 @@
     <string name="csv_4aa2272139">Ваша учетная запись не является частью какой-либо организации и не может быть использована для просмотра только организации.</string>
     <string name="csv_afb5f8e4fc">GitHub изначально поддерживает только «Все» или «Назначенные члены организации»; нет «Только определенные люди / друзья могут видеть».</string>
     <string name="csv_c4137c862c">Всем видно: любой, кто войдет в GitHub, увидит его на своей домашней странице в тех же настройках, что и веб-версия.</string>
-    <string name="csv_e492f6257b">Аватары не могут быть изменены в Приложении: GitHub не имеет API загрузки аватара, а также GraphQL; пожалуйста, используйте запись «Аватар» ниже, чтобы загрузить в веб-версию.</string>
     <string name="csv_cf7d240113">Здесь можно заполнить только 1 смайлик, без слов или цифр; оставьте пустой, если вы не хотите заполнять смайлик.</string>
     <string name="csv_c558e93eeb">Пожалуйста, выберите организацию или измените ее на видимую для всех.</string>
     <string name="csv_9309c5a5f3">GitHub не возвращает статусный объект</string>
@@ -386,7 +379,6 @@
     <string name="csv_669a36d0c6">GitHub все еще возвращает статус, не совсем очищенный</string>
     <string name="csv_6b809c1c39">Статус очищен и подтвержден GitHub</string>
     <string name="csv_4c50eef3bd">Аватар</string>
-    <string name="csv_ebf7bd8387">GitHub не имеет официального API загрузки аватара; он доступен только в Интернете, и приложение не может притворяться синхронизированным.</string>
 <string name="csv_12985c19c4">Аватар обновлён с GitHub</string>
 <string name="csv_622b1040f2">Обновление…</string>
 <string name="csv_6652d13af3">Обновить аватар</string>
@@ -819,8 +811,7 @@
     <string name="csv_b85270cd3c">Играть</string>
     <string name="csv_6a6af6da87">Нажмите, чтобы играть / паузу, и перетащите прогресс-бар, чтобы быстро перемотать или перемотать</string>
     <string name="csv_62a33abd9b">Чтение...</string>
-    <string name="csv_430bb5a05c">Нажмите + справа, чтобы выбрать напрямую из своих репозиториев и отмеченных звёздочкой.</string>
-    <string name="csv_2b442d578b">Все три встроенных зеркала в настоящее время доступны; отключенное зеркало / MOEYY / LLKK будет автоматически очищено. Зеркало доступно только для github.com /raw /codeload, workflowartifact и log должны перейти к официальному API.</string>
+    <string name="csv_430bb5a05c">Выбор из своих или отмеченных репозиториев. Удаление слева убирает только опрос; чтобы отключить уведомления, нажмите колокольчик.</string>
     <string name="csv_c63cd591bc">https://адрес-зеркала/</string>
     <string name="csv_e6ee3b75fd">Загрузить...</string>
     <string name="csv_bb34257359">Зарегистрированный репозиторий должен быть отформатирован как владелец/Repo.</string>
@@ -828,7 +819,6 @@
     <string name="csv_46bb97164f">Неудачная загрузка:</string>
     <string name="csv_59462c814e">очищенный</string>
     <string name="csv_a6252a25d1">Журнал истории был очищен.</string>
-    <string name="csv_d0f7486a9d">Количество исключений из истории + 1 только в том случае, если приложение выходит без исключения; журнал аварий сохраняется локально, максимум до 200 000 символов, а журнал загрузки / прокрутки не влияет на историю.</string>
     <string name="csv_0df637b143">Выберите репозиторий, который вы хотите прослушать</string>
     <string name="csv_284b6a7715">Читая свой repository</string>
     <string name="csv_2c009a73e4">Нет repository, чтобы добавить</string>
@@ -1372,7 +1362,7 @@
     <string name="csv_83eb1d53ef">Этого нельзя избежать. Журналы и артефакты этого прогона будут удалены.</string>
     <string name="artifact_delete_title">Удалить artifact</string>
     <string name="crash_upload_switch">Загрузить журналы аварий автоматически</string>
-    <string name="crash_upload_note">При включении журналы сбоев публикуются в качестве публичной проблемы в настроенном репо под вашей учетной записью. Выключено по умолчанию: ничего не загружается.</string>
+    <string name="crash_upload_note">Если включено, логи сбоев создают публичный issue в выбранном репозитории.</string>
     <string name="dl_delete_file_title">Удалить локальный файл</string>
     <string name="dl_delete_file_text">Это удаляет запись загрузки и удаляет локальный файл «%1$s». Он не может быть отменен.</string>
     <string name="notif_clear_sel_title">Удалить выбранные уведомления</string>
@@ -1389,7 +1379,7 @@
     <string name="boot_battery_ok">Батарея: разрешено</string>
     <string name="boot_battery_need">Батарея: не разрешено, нажмите</string>
     <string name="boot_rom_btn">Открыть настройки автозапуска</string>
-    <string name="boot_rom_tip">На Xiaomi, Huawei, Honor, OPPO, vivo и подобных разрешите &quot;Автозапуск / Фоновая активность&quot; в настройках системы. Android не даёт API для чтения этого переключателя — проверьте через пункт выше.</string>
+    <string name="boot_rom_tip">На Xiaomi, Huawei, Honor, OPPO, vivo и подобных разрешите «Автозапуск / Фоновая активность».</string>
     <string name="boot_last_seen">Последняя полученная загрузочная трансляция: %1$s</string>
     <string name="boot_never">Последняя полученная загрузочная трансляция: нет (система могла её не отправить)</string>
     <string name="diag_never">никогда</string>

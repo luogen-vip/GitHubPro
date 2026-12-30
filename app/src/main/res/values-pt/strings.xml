@@ -49,7 +49,7 @@
     <string name="login_enter_code">Digite este código na web</string>
     <string name="login_open_auth">Abrir página de autorização</string>
     <string name="login_cancel">Cancelar</string>
-    <string name="login_security_note">Seu token é armazenado apenas no diretório local privado deste aplicativo e nunca é carregado. Espelhos Proxy são usados apenas para downloads de arquivos.</string>
+    <string name="login_security_note">O token fica apenas neste aparelho e nunca é enviado.</string>
     <string name="login_checking">Verificando token...</string>
     <string name="device_code_copied">Código do dispositivo copiado: %1$s</string>
     <string name="sign_in">Entrar</string>
@@ -60,8 +60,7 @@
     <string name="section_translation">Tradução</string>
     <string name="auto_translate">Traduzir automaticamente (interruptor mestre)</string>
     <string name="translate_to">Traduzir para</string>
-    <string name="translation_note">Quando habilitados, as descrições do repositório, os corpos de problemas/RP, READMEs e notas de lançamento são traduzidos automaticamente, a menos que já correspondam ao idioma de destino. Alternar o idioma de destino retraduz o conteúdo. Você pode voltar ao texto original, cancelar a tradução ou tentar novamente após um tempo limite.</string>
-    <string name="translation_provider">Os provedores gratuitos são tentados em ordem: Caiyun → Youdao → MyMemory. A primeira falha cai de volta para o próximo. Nenhuma chave auto-fornecida é necessária para Caiyun, e o conteúdo não passa pelo servidor deste aplicativo.</string>
+    <string name="translation_note">Traduz descrições, issues, README e notas de versão; dá para voltar ao original.</string>
     <string name="testing_translation">Testar a API de tradução</string>
     <string name="testing_translation_busy">Testando...</string>
     <string name="section_sync_notify">Sincronizar &amp; notificações</string>
@@ -73,7 +72,7 @@
     <string name="days_3">3 dias</string>
     <string name="days_7">7 dias</string>
     <string name="days_30">30 dias</string>
-    <string name="auto_clear_note">Desligado por padrão. Depois de escolher 1/3/7/30 dias, as notificações antigas são ocultas imediatamente quando a página de notificação abre e são gravadas localmente. Elas não retornarão após atualizar ou reiniciar. Isto só afeta a exibição local e não exclui os registros do servidor GitHub.</string>
+    <string name="auto_clear_note">Notificações mais antigas são ocultadas automaticamente; afeta apenas este aparelho.</string>
     <string name="mobile_download_confirm">Confirme antes de baixar em dados móveis</string>
     <string name="mobile_browse_warn">Avisar ao navegar em dados móveis</string>
     <string name="watch_interval">Intervalo de observação</string>
@@ -81,16 +80,14 @@
     <string name="background_watch">Observação em tempo real de fundo (serviço de antepédia)</string>
 <string name="watch_repos">Repositórios monitorizados (%1$d)</string>
     <string name="watch_empty">A lista de observação está vazia. Os seus repositórios e repositórios estrelados estão sendo adicionados automaticamente; você também pode adicionar um manualmente abaixo...</string>
-<string name="watch_note">As notificações não se limitam a esta lista: a API de notificações do GitHub abrange todos os seus repositórios. Esta lista apenas acrescenta verificações extra para pushes e releases. Todas as notificações estão ativas por predefinição; só o silenciamento manual as interrompe.</string>
 <string name="muted">Silenciado</string>
 <string name="notifying">A notificar</string>
     <string name="add_watch_repo">Adicionar vigiado repository</string>
     <string name="section_mirror">Aceleração da Transferência (Mirrors)</string>
     <string name="enable_mirror">Activar os espelhos de aceleração</string>
     <string name="multithread">Transferência multithreaded blocked</string>
-    <string name="thread_count">Tópicos (por omissão 64, máx 128)</string>
+    <string name="thread_count">Threads de download</string>
     <string name="thread_label">%1$d tópicos</string>
-    <string name="mirror_note">Arquivos pequenos usam automaticamente menos threads. Se a leitura múltipla for rejeitada ou falhar repetidamente, o aplicativo cai para download de fio único com suporte de currículo automaticamente; nenhuma mudança manual é necessária.</string>
     <string name="probe_mirrors">Sonda estes espelhos.</string>
     <string name="probing">A verificar...</string>
     <string name="restore_default_mirrors">Restaurar os espelhos padrão disponíveis</string>
@@ -98,7 +95,6 @@
     <string name="safe_mode">Modo seguro (UI simplificada)</string>
     <string name="safe_on_note">Activado. Faz efeito depois de voltar para a tela inicial.</string>
     <string name="safe_off_note">Desactivado. A UI completa retorna após retornar ao ecrã inicial.</string>
-    <string name="safe_mode_note">Ao soltar quadros, ser morto ou sair após abrir a tela inicial, o modo seguro desativa o carregamento do avatar e a atualização automática para ajudar a identificar se imagens ou pesquisas causaram o problema.</string>
     <string name="crash_count">Contagem histórica de falhas</string>
     <string name="last_crash_log">Último registo de falhas</string>
     <string name="none">Nenhum</string>
@@ -113,7 +109,6 @@
     <string name="section_api_usage">Uso da API · Atualizar automaticamente a cada 8 segundos</string>
     <string name="remaining_quota">Contingente restante</string>
     <string name="reading">A ler...</string>
-    <string name="api_note">O tempo de redefinição é quando a quota do GitHub será restaurada. Ambas as vezes são mostradas no fuso horário do seu dispositivo.</string>
     <string name="app_version">GitHub Pro %1$s · por Luogen</string>
     <string name="data_source">Todos os dados vêm das APIs oficiais REST / GraphQL do GitHub</string>
     <string name="common_all_languages">Todas as línguas</string>
@@ -358,7 +353,6 @@
     <string name="csv_f615678eae">O meu estatuto</string>
     <string name="csv_b4bf2cb453">Não definido. Uma vez definido, escreva de volta para o GitHub para que outros possam vê-lo.</string>
     <string name="csv_8347a927c0">Editar</string>
-    <string name="csv_1ec119dc32">O status é salvo pelo GraphQL oficial do GitHub, não só nesta máquina; as mudanças externas serão sincronizadas silenciosamente nesta página, e serão atualizadas assim que estiver definido/limpado.</string>
     <string name="csv_df16968550">(previsão do estatuto)</string>
     <string name="csv_3598b3811a">Configuração do estado do GitHub</string>
     <string name="csv_60d4e1905a">Emojis</string>
@@ -377,7 +371,6 @@
     <string name="csv_4aa2272139">Sua conta não faz parte de nenhuma organização e não pode ser usada para ver apenas a organização.</string>
     <string name="csv_afb5f8e4fc">O GitHub suporta nativamente apenas “Todos” ou “membros de organização designados”; não existe“Somente certas pessoas/amigos podem ver”. O escopo da organização será realmente escrito para o GitHub.</string>
     <string name="csv_c4137c862c">Visível para todos: qualquer pessoa que faça login no GitHub irá vê-lo em sua página inicial, nas mesmas configurações da versão web.</string>
-    <string name="csv_e492f6257b">Os Avatares não podem ser alterados dentro da aplicação: o GitHub não tem uma API de upload avatar, nem o GraphQL; por favor use a entrada "Avatar" abaixo para carregar para a versão web. O estado pode realmente mudar.</string>
     <string name="csv_cf7d240113">Apenas 1 emoticon pode ser preenchido aqui, sem palavras ou números; deixe em branco se você não quiser preencher o emoticon</string>
     <string name="csv_c558e93eeb">Por favor, selecione uma organização, ou altere- a de volta para visível para todos</string>
     <string name="csv_9309c5a5f3">O GitHub não devolve um objecto de estado</string>
@@ -386,7 +379,6 @@
     <string name="csv_669a36d0c6">O GitHub ainda devolve o estado, não está realmente limpo</string>
     <string name="csv_6b809c1c39">Status limpo e confirmado do GitHub</string>
     <string name="csv_4c50eef3bd">Avatar</string>
-    <string name="csv_ebf7bd8387">O GitHub não tem uma API oficial de upload do avatar; ela está disponível apenas na web, e o aplicativo não pode fingir sincronizar.</string>
 <string name="csv_12985c19c4">Avatar atualizado do GitHub</string>
 <string name="csv_622b1040f2">A atualizar…</string>
 <string name="csv_6652d13af3">Atualizar avatar</string>
@@ -819,8 +811,7 @@
     <string name="csv_b85270cd3c">Reproduzir</string>
     <string name="csv_6a6af6da87">Toque em para jogar/pausar e arraste a barra de progresso para avançar rapidamente ou rebobinar</string>
     <string name="csv_62a33abd9b">A ler...</string>
-    <string name="csv_430bb5a05c">Toque em + à direita para escolher diretamente dos seus repositórios e dos que você favoritou.</string>
-    <string name="csv_2b442d578b">Todos os três espelhos embutidos estão disponíveis atualmente; o gitmirror/MOEYY/LLKKK desativado será limpo automaticamente. O espelho só está disponível para github.com/raw/codeload, workflowartifact e log deve ir para a API oficial.</string>
+    <string name="csv_430bb5a05c">Escolha entre seus repositórios ou os favoritados. Remover à esquerda só tira do polling; toque no sino para silenciar.</string>
     <string name="csv_c63cd591bc">Https://endereço de espelho/</string>
     <string name="csv_e6ee3b75fd">Enviando...</string>
     <string name="csv_bb34257359">O repositório reportado deve ser formatado como proprietário/Repo</string>
@@ -828,7 +819,6 @@
     <string name="csv_46bb97164f">Falha ao enviar:</string>
     <string name="csv_59462c814e">Compensado</string>
     <string name="csv_a6252a25d1">O registo do histórico foi apagado</string>
-    <string name="csv_d0f7486a9d">O número de exceções de histórico é + 1 somente se o aplicativo sair sem pegar uma exceção; o registro de falha é salvo localmente, até um máximo de cerca de 200.000 caracteres, e o registro de upload/wipe não afeta o histórico.</string>
     <string name="csv_0df637b143">Selecione o repositório que deseja ouvir</string>
     <string name="csv_284b6a7715">A ler o seu repository...</string>
     <string name="csv_2c009a73e4">Não há repository a adicionar</string>
@@ -1372,7 +1362,7 @@
     <string name="csv_83eb1d53ef">Isto não pode ser desfeito. Os registos e artefactos desta execução serão removidos.</string>
     <string name="artifact_delete_title">Apagar artifact</string>
     <string name="crash_upload_switch">Enviar os registos de falhas automaticamente</string>
-    <string name="crash_upload_note">Quando ligado, os logs de falhas são publicados como um problema público no repo configurado sob sua conta. Desligado por padrão: nada é enviado.</string>
+    <string name="crash_upload_note">Se ativado, os logs de falha criam uma issue pública no repositório escolhido.</string>
     <string name="dl_delete_file_title">Excluir arquivo local</string>
     <string name="dl_delete_file_text">Isto remove o registro de download e apaga o arquivo local "%1$s". Ele não pode ser desfeito.</string>
     <string name="notif_clear_sel_title">Apagar as notificações seleccionadas</string>
@@ -1389,7 +1379,7 @@
     <string name="boot_battery_ok">Bateria: permitido</string>
     <string name="boot_battery_need">Bateria: não permitido, toque aqui</string>
     <string name="boot_rom_btn">Abrir configurações de inicialização</string>
-    <string name="boot_rom_tip">Em Xiaomi, Huawei, Honor, OPPO, vivo e similares permita &quot;Inicialização automática / Atividade em segundo plano&quot; nas configurações. O Android não expõe API para ler esse ajuste — confirme na entrada acima.</string>
+    <string name="boot_rom_tip">Em Xiaomi, Huawei, Honor, OPPO, vivo e similares, permita «Inicialização automática / Atividade em segundo plano».</string>
     <string name="boot_last_seen">Último broadcast de inicialização recebido: %1$s</string>
     <string name="boot_never">Último broadcast de inicialização recebido: nunca (o sistema pode não enviá-lo)</string>
     <string name="diag_never">nunca</string>
