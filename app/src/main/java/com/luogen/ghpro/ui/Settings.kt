@@ -347,8 +347,9 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                     }
                 } else WatchService.stop(ctx)
             }
-            // 开机自启动与后台保护：本 App 已带 BOOT_COMPLETED 接收器（重启/更新后自己恢复监听），
-            // 但国产系统还会再拦一层，所以这里把状态摊开并给系统入口，不吹牛说已经绝对保活。
+            // 开机自启动与后台保护：本 App 带 BOOT_COMPLETED 接收器（重启/更新后自己恢复监听），
+            // 但国产系统还会再拦一层，所以这里只给两样东西——电池优化到底允不允许、以及直达系统自启动设置的入口。
+            // 自启动开关本身系统不开放查询，界面上不假装能读出来。
             Text(stringResource(R.string.boot_title), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             Text(stringResource(R.string.boot_note), fontSize = 10.sp,
