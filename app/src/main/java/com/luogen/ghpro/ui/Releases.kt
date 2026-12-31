@@ -36,6 +36,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -130,9 +132,7 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     }
     // 最近一次“展开定位”到的发行版条目索引：回顶部先回到这一版自己的开头，再点一次才回整页最顶。
     var anchorIndex by remember { mutableStateOf(0) }
-    // 正在朗读哪一个发行版；系统读完或中途出错都会自动归零
-    var readingId by remember { mutableStateOf(-1L) }
-    LaunchedEffect(Reader.speaking) { if (!Reader.speaking) readingId = -1L }
+
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var uploadTargetId by rememberSaveable { mutableStateOf(-1L) }
     var editTarget by remember { mutableStateOf<Release?>(null) }
@@ -235,6 +235,29 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     }
 
     Box(Modifier.fillMaxSize()) {
+        // 正在朗读时顶部常驻一条：看得见在读哪一版，也能直接停（离开页面后回来同样能看到）
+        if (Reader.speaking) {
+            Row(
+                Modifier.align(Alignment.TopCenter).padding(horizontal = 10.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.VolumeUp, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "${Res.t(R.string.rel_reading)} ${Reader.nowTitle.orEmpty()}",
+                    fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                TextButton(
+                    onClick = { Reader.stop() },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                ) { Text(Res.t(R.string.rel_read_stop), fontSize = 11.sp) }
+            }
+        }
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 // GitHub 发行版接口不返回总数；还有下一页时显示 N+，不再一直显示已加载条数。
@@ -335,22 +358,16 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                     // 朗读这一版说明：代码块/网址/图片/表格线/表情短码都不读，可随时停止，
                                     // 退出页面也可以继续听（朗读在系统语音引擎里跑）。
                                     TextButton(
-                                        onClick = {
-                                            if (readingId == rel.id && Reader.speaking) {
-                                                Reader.stop(); readingId = -1L
-                                            } else {
-                                                Reader.toggle(ctx, rel.body); readingId = rel.id
-                                            }
-                                        },
+                                        onClick = { Reader.toggle(ctx, rel.body, "${rel.tag_name} · $cacheKey", rel.id) },
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                                     ) {
                                         Icon(
-                                            if (readingId == rel.id && Reader.speaking) Icons.Filled.Stop else Icons.Filled.VolumeUp,
+                                            if (Reader.speaking && Reader.nowId == rel.id) Icons.Filled.Stop else Icons.Filled.VolumeUp,
                                             null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary
                                         )
                                         Spacer(Modifier.width(4.dp))
                                         Text(
-                                            if (readingId == rel.id && Reader.speaking) Res.t(R.string.rel_read_stop) else Res.t(R.string.rel_read),
+                                            if (Reader.speaking && Reader.nowId == rel.id) Res.t(R.string.rel_read_stop) else Res.t(R.string.rel_read),
                                             fontSize = 11.sp, color = MaterialTheme.colorScheme.primary
                                         )
                                     }

@@ -1420,4 +1420,5 @@
     <string name="rel_read">Ouvir</string>
     <string name="rel_read_stop">Parar</string>
     <string name="rel_read_empty">Nada para ouvir</string>
+    <string name="rel_reading">Lendo</string>
 </resources>

@@ -1420,4 +1420,5 @@
     <string name="rel_read">読み上げ</string>
     <string name="rel_read_stop">停止</string>
     <string name="rel_read_empty">読み上げる内容がありません</string>
+    <string name="rel_reading">読み上げ中</string>
 </resources>

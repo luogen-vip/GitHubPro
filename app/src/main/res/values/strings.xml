@@ -1427,4 +1427,5 @@
     <string name="rel_read">朗读</string>
     <string name="rel_read_stop">停止朗读</string>
     <string name="rel_read_empty">这条发行版没有可朗读的内容</string>
+    <string name="rel_reading">正在朗读</string>
 </resources>

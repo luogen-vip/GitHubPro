@@ -229,7 +229,7 @@ private fun EngineDialog(initial: CustomEngine, onDismiss: () -> Unit, onSave: (
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     androidx.compose.material3.FilterChip(
                         selected = preset == "custom",
-                        onClick = { preset = "custom" },
+                        onClick = { preset = "custom"; name = Res.t(R.string.wv_ua_custom) },
                         label = { Text(Res.t(R.string.wv_ua_custom), fontSize = 10.sp) }
                     )
                     EngineStore.presets.forEach { p ->

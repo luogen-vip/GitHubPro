@@ -1420,4 +1420,5 @@
     <string name="rel_read">อ่านออกเสียง</string>
     <string name="rel_read_stop">หยุด</string>
     <string name="rel_read_empty">ไม่มีข้อความให้อ่าน</string>
+    <string name="rel_reading">กำลังอ่าน</string>
 </resources>

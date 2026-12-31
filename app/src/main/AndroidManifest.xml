@@ -125,6 +125,10 @@
             android:name=".sync.WatchGuardReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".sync.ReadStopReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

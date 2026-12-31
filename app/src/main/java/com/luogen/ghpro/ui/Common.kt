@@ -143,6 +143,14 @@ fun renderEmojiCodes(text: String): String {
     return EMOJI_CODE.replace(text) { m -> GH_EMOJI[m.groupValues[1]] ?: m.value }
 }
 
+/** 同一种表情可能以短码还是图标两种形态出现，比较前统一成一种。 */
+fun normEmoji(raw: String?): String {
+    val v = raw?.trim().orEmpty()
+    if (v.isEmpty()) return ""
+    val key = v.removeSurrounding(":")
+    return GH_EMOJI[key] ?: key.ifBlank { v }
+}
+
 fun prettyStatusEmoji(raw: String?): String {
     val v = raw?.trim().orEmpty()
     if (v.isBlank()) return ""
@@ -192,8 +200,10 @@ fun emojiImageUrl(code: String): String = "https://github.githubassets.com/image
 fun StatusEmoji(code: String?, size: androidx.compose.ui.unit.Dp = 14.dp) {
     val key = code?.trim()?.removeSurrounding(":")?.takeIf { it.isNotBlank() } ?: return
     val uni = GH_EMOJI[key]
-    if (uni != null) {
-        Text(uni, fontSize = size.value.sp, maxLines = 1, softWrap = false)
+    // 存的可能直接就是表情字符（本地缓存/用户手输），这种直接当文本画，别拿去拼图片地址
+    val isGraphic = uni != null || key.any { it.code > 0x2000 }
+    if (isGraphic) {
+        Text(uni ?: key, fontSize = size.value.sp, maxLines = 1, softWrap = false)
         return
     }
     val context = LocalContext.current

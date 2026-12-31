@@ -238,7 +238,8 @@ private fun StatusDialog(onClose: () -> Unit) {
                             throw java.io.IOException(Res.t(R.string.csv_9309c5a5f3))
                         }
                         // 不拿 mutation 的返回值直接当成功：再读一次 viewer.status，确认服务端真的保存了。
-                        var confirmed = Api.myStatus()
+                        // 服务端在 mutation 里已经把写入后的状态返回了，先用它；没有再查一次 viewer.status。
+                        var confirmed = real ?: Api.myStatus()
                         if (confirmed == null && !clearing) {
                             delay(700)
                             confirmed = Api.myStatus()
@@ -246,9 +247,13 @@ private fun StatusDialog(onClose: () -> Unit) {
                         }
                         val ok = if (clearing) {
                             confirmed == null || ((confirmed.emoji ?: "").isBlank() && (confirmed.message ?: "").isBlank() && !confirmed.limitedAvailability)
+                        } else if (real != null) {
+                            // mutation 有返回就说明服务端确实写进去了：表情可能被 GitHub 规范成短码形态，
+                            // 不能因为形态不同就判失败、把用户刚设好的状态回滚掉。
+                            true
                         } else {
-                            confirmed != null && (confirmed.emoji ?: "") == emoji &&
-                                (confirmed.message ?: "") == msg &&
+                            confirmed != null && normEmoji(confirmed.emoji) == normEmoji(emoji) &&
+                                (confirmed.message ?: "").trim() == msg &&
                                 confirmed.limitedAvailability == busy &&
                                 (org == null || confirmed.organizationId == org.id)
                         }

@@ -1420,4 +1420,5 @@
     <string name="rel_read">قراءة بصوت عالٍ</string>
     <string name="rel_read_stop">إيقاف</string>
     <string name="rel_read_empty">لا يوجد نص للقراءة</string>
+    <string name="rel_reading">جارٍ القراءة</string>
 </resources>

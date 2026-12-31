@@ -133,7 +133,7 @@ object EngineStore {
         val p = preset(id) ?: return e
         return e.copy(
             preset = id,
-            name = e.name.ifBlank { p.label },
+            name = p.label,   // 切换厂商后名称必须是这一家的，不能沿用上一家的名字
             url = p.url,
             method = p.method,
             body = p.body,

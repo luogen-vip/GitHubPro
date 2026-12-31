@@ -1420,4 +1420,5 @@
     <string name="rel_read">소리내어 읽기</string>
     <string name="rel_read_stop">중지</string>
     <string name="rel_read_empty">읽을 내용이 없습니다</string>
+    <string name="rel_reading">읽는 중</string>
 </resources>

@@ -1420,4 +1420,5 @@
     <string name="rel_read">Lire à voix haute</string>
     <string name="rel_read_stop">Arrêter</string>
     <string name="rel_read_empty">Rien à lire ici</string>
+    <string name="rel_reading">Lecture</string>
 </resources>
