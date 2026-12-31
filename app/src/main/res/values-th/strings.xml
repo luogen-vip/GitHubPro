@@ -1396,4 +1396,7 @@
     <string name="diag_boot_start">คำขอเริ่มผ่านบรอดแคสต์: %1$s</string>
     <string name="diag_fail">ล้มเหลว</string>
     <string name="home_tag_disabled">ปิดใช้งาน</string>
+    <string name="repo_tr_src">ต้นฉบับ</string>
+    <string name="repo_tr_dst">คำแปล</string>
+    <string name="repo_tr_do">แปล</string>
 </resources>

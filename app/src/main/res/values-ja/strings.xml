@@ -1396,4 +1396,7 @@
     <string name="diag_boot_start">ブロードキャスト経由の起動要求：%1$s</string>
     <string name="diag_fail">失敗</string>
     <string name="home_tag_disabled">無効</string>
+    <string name="repo_tr_src">原文</string>
+    <string name="repo_tr_dst">訳文</string>
+    <string name="repo_tr_do">訳</string>
 </resources>

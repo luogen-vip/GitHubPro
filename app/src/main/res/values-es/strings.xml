@@ -1396,4 +1396,7 @@
     <string name="diag_boot_start">Solicitud de inicio vía broadcast: %1$s</string>
     <string name="diag_fail">falló</string>
     <string name="home_tag_disabled">desactivado</string>
+    <string name="repo_tr_src">Original</string>
+    <string name="repo_tr_dst">Traducción</string>
+    <string name="repo_tr_do">Trad</string>
 </resources>

@@ -1396,4 +1396,7 @@
     <string name="diag_boot_start">طلب البدء عبر البث: %1$s</string>
     <string name="diag_fail">فشل</string>
     <string name="home_tag_disabled">معطّل</string>
+    <string name="repo_tr_src">النص الأصلي</string>
+    <string name="repo_tr_dst">الترجمة</string>
+    <string name="repo_tr_do">ترجم</string>
 </resources>

@@ -1396,4 +1396,7 @@
     <string name="diag_boot_start">브로드캐스트 경로 시작 요청: %1$s</string>
     <string name="diag_fail">실패</string>
     <string name="home_tag_disabled">사용 안 함</string>
+    <string name="repo_tr_src">원문</string>
+    <string name="repo_tr_dst">번역</string>
+    <string name="repo_tr_do">역</string>
 </resources>

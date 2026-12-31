@@ -1403,4 +1403,7 @@
     <string name="diag_boot_start">廣播路徑啟動：%1$s</string>
     <string name="diag_fail">失敗</string>
     <string name="home_tag_disabled">已停用</string>
+    <string name="repo_tr_src">原文</string>
+    <string name="repo_tr_dst">譯文</string>
+    <string name="repo_tr_do">譯</string>
 </resources>

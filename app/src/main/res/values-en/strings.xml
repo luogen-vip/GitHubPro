@@ -1407,4 +1407,7 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="diag_boot_start">Boot path start request: %1$s</string>
     <string name="diag_fail">failed</string>
     <string name="home_tag_disabled">disabled</string>
+    <string name="repo_tr_src">Source</string>
+    <string name="repo_tr_dst">Translation</string>
+    <string name="repo_tr_do">Tr</string>
 </resources>

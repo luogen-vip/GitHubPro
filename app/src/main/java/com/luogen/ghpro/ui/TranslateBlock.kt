@@ -60,7 +60,11 @@ fun TranslateBlock(
     showControls: Boolean = true,
     compact: Boolean = false,
     onTranslated: (() -> Unit)? = null,
-    trailing: @Composable (() -> Unit)? = null
+    trailing: @Composable (() -> Unit)? = null,
+    // dense：一行摘要用。翻译开关缩成正文右侧一个小词（原文 / 译文 / 译），
+    // 不再单独占一行「原文：德语 → 简体中文」，把高度让给内容本身。
+    dense: Boolean = false,
+    denseTrailing: (@Composable () -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     val original = remember(text) { text }
@@ -227,7 +231,31 @@ fun TranslateBlock(
             }
             Spacer(Modifier.height(5.dp))
         }
-        if (trailing != null) {
+        if (dense) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                MdInlineText(
+                    text = if (same || showOriginal || !hasResult) original else result!!.text,
+                    style = style,
+                    maxLines = maxLines,
+                    overflow = overflow,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(4.dp))
+                // 有译文时点一下回原文，看原文时点一下回译文；从没翻过就是「译」。
+                val denseLabel = when {
+                    hasResult && !showOriginal -> Res.t(R.string.repo_tr_src)
+                    hasResult -> Res.t(R.string.repo_tr_dst)
+                    else -> Res.t(R.string.repo_tr_do)
+                }
+                Text(denseLabel, fontSize = 9.sp,
+                    color = if (hasResult) GH.blue else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, softWrap = false,
+                    modifier = Modifier.clickable(enabled = translatable && !same && !loading) {
+                        if (hasResult) showOriginal = !showOriginal else start(target)
+                    }.padding(horizontal = 3.dp, vertical = 1.dp))
+                denseTrailing?.invoke()
+            }
+        } else if (trailing != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 MdInlineText(
                     // 目标语言跟当前原文一致，或者用户点了显示原文，或者旧译文不属于当前目标语言时，
@@ -259,7 +287,7 @@ fun TranslateBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 3.dp))
         }
-        if (showControls && text.isNotBlank() && !compact) {
+        if (showControls && text.isNotBlank() && !compact && !dense) {
             Spacer(Modifier.height(3.dp))
             controls()
             if (loading && text.length > 3_000) {

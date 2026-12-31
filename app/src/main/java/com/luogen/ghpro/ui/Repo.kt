@@ -12,6 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CallSplit
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -410,64 +412,56 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
             val r = repo ?: return@Column
 
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 14.dp, vertical = 5.dp)) {
-                // 紧凑头部：作者、Star/复刻/关注/议题合成一行横向滚动，描述只占一行；
-                // 语言百分比改由下面的语言条图例显示，不再单独占一行。这样切页签高度不变，
-                // 下面的代码/议题/概览可滑动区域能多出约 40dp。
+                .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 2.dp)) {
+                // 头部固定三行：标题+统计 / 描述 / 语言细条。统计收进标题行右端，
+                // 翻译控制从独立一行收成描述右侧一个小词，页签下面的内容区因此整体上移。
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(r.owner?.avatar_url, 24, Modifier.clickable { r.owner?.login?.let { nav.navigate("user/$it") } }, name = r.owner?.login)
-                    Spacer(Modifier.width(7.dp))
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(r.full_name, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
+                    Avatar(r.owner?.avatar_url, 20,
+                        Modifier.clickable { r.owner?.login?.let { nav.navigate("user/$it") } }, name = r.owner?.login)
+                    Spacer(Modifier.width(6.dp))
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Text(r.full_name, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                                 .clickable { r.owner?.login?.let { nav.navigate("user/$it") } })
-                            // 私有 / 复刻 / 归档 / 已禁用 一律照列表那套显示：
-                            // 之前这里只画了「私有」，归档仓库点进来就跟没归档一样。
-                            RepoStateTags(r, firstGap = 5.dp)
-                        }
-                        val issueCount = IssueCounts.get(r.full_name) ?: r.open_issues_count
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Text(Res.t(R.string.dyn_1fedcb67a8, r.owner?.login ?: owner), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.clickable { r.owner?.login?.let { nav.navigate("user/$it") } })
-                            Text(" · Star ${r.stargazers_count}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable { peopleDialog = 0 }.padding(horizontal = 2.dp))
-                            Text(Res.t(R.string.dyn_dfecabdbb4, r.forks_count), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable { peopleDialog = 1 }.padding(horizontal = 2.dp))
-                            Text(Res.t(R.string.dyn_ac799746e1, r.subscribers_count), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.clip(RoundedCornerShape(4.dp)).clickable { peopleDialog = 2 }.padding(horizontal = 2.dp))
-                            Text(Res.t(R.string.dyn_8245ac235d, issueCount), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        RepoStateTags(r, firstGap = 4.dp)
+                    }
+                    val issueCount = IssueCounts.get(r.full_name) ?: r.open_issues_count
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        StatChip(Icons.Filled.Star, r.stargazers_count) { peopleDialog = 0 }
+                        StatChip(Icons.Filled.CallSplit, r.forks_count) { peopleDialog = 1 }
+                        StatChip(Icons.Filled.Visibility, r.subscribers_count) { peopleDialog = 2 }
+                        StatChip(Icons.Filled.ErrorOutline, issueCount, null)
                     }
                 }
                 r.description?.takeIf { it.isNotBlank() }?.let { desc ->
-                    Spacer(Modifier.height(2.dp))
                     TranslateBlock(
                         text = desc,
                         style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(top = 1.dp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        trailing = if (desc.length > 24) {
+                        showControls = false,
+                        dense = true,
+                        denseTrailing = if (desc.length > 24) {
                             {
                                 Text(Res.t(R.string.csv_42d39e0280), fontSize = 10.sp, color = GH.blue,
                                     maxLines = 1, softWrap = false,
-                                    modifier = Modifier.clickable { showDesc = true }.padding(2.dp))
+                                    modifier = Modifier.clickable { showDesc = true }
+                                        .padding(start = 5.dp, top = 2.dp, bottom = 2.dp))
                             }
                         } else null
                     )
                 }
-                // 不论切到概览、代码还是议题，这一条都固定显示；各页签头部高度一致，
-                // 切页签时不会因为语言条突然消失而整页往上跳。
+                // 语言比例只用一条细色带表达，图例文字不再单独占一行；
+                // 各页签头部高度一致，切换时内容不会上下跳。
                 val langsShown = languages.ifEmpty { r.language?.let { mapOf(it to 1L) } ?: emptyMap() }
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(4.dp))
                 if (langsShown.isNotEmpty()) {
-                    LanguageBar(langsShown, legend = true)
-                } else {
-                    Text(Res.t(R.string.csv_503ff8bda9), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LanguageBar(langsShown, legend = false, thickness = 3.dp)
                 }
+                Spacer(Modifier.height(3.dp))
             }
 
             ScrollableTabRow(
@@ -576,12 +570,27 @@ fun RepoScreen(nav: NavController, owner: String, name: String) {
     }
 }
 
+/** 标题行右端的一个计数：图标 + 数字，点一下看具体名单。 */
 @Composable
-fun LanguageBar(languages: Map<String, Long>, legend: Boolean = true) {
+private fun StatChip(icon: androidx.compose.ui.graphics.vector.ImageVector, value: Int, onClick: (() -> Unit)?) {
+    Row(
+        Modifier.clip(RoundedCornerShape(4.dp))
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .padding(horizontal = 2.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, Modifier.size(11.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(1.dp))
+        Text("$value", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+@Composable
+fun LanguageBar(languages: Map<String, Long>, legend: Boolean = true, thickness: androidx.compose.ui.unit.Dp = 6.dp) {
     val total = languages.values.sum().coerceAtLeast(1)
     val entries = languages.entries.take(6)
     Column {
-        Row(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+        Row(Modifier.fillMaxWidth().height(thickness).clip(RoundedCornerShape(thickness)).background(MaterialTheme.colorScheme.surfaceVariant)) {
             entries.forEach { (k, v) ->
                 Box(Modifier.weight(v.toFloat().coerceAtLeast(0.01f)).fillMaxHeight().background(GH.langColor(k)))
             }

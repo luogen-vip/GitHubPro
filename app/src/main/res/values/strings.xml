@@ -1403,4 +1403,7 @@
     <string name="diag_boot_start">广播路径启动：%1$s</string>
     <string name="diag_fail">失败</string>
     <string name="home_tag_disabled">已禁用</string>
+    <string name="repo_tr_src">原文</string>
+    <string name="repo_tr_dst">译文</string>
+    <string name="repo_tr_do">译</string>
 </resources>

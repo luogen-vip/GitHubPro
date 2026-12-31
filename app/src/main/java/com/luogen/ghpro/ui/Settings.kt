@@ -246,6 +246,22 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             Spacer(Modifier.height(14.dp))
         }
 
+        // 语言和深浅色是进设置最先想改的东西，原来被压在最下面，要一路滑到底；
+        // 挪到账号区之后，一屏之内就能点到，翻译/通知这些配置仍留在下面按原顺序。
+        item {
+            SectionTitle(stringResource(R.string.section_appearance))
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.language), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                LanguagePicker(current = Cfg.language, onSelect = onLanguageChange)
+            }
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0 to stringResource(R.string.system_theme), 1 to stringResource(R.string.dark_theme), 2 to stringResource(R.string.light_theme)).forEach { (k, v) ->
+                    FilterChip(selected = theme == k, onClick = { theme = k; Cfg.themeMode = k; onThemeChange() }, label = { Text(v) })
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
         item { MyStatusCard(); Spacer(Modifier.height(10.dp)) }
         item { AvatarCard(); Spacer(Modifier.height(14.dp)) }
 
@@ -600,20 +616,6 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
                 if (crashHistory != null) TextButton(onClick = {
                     CrashReporter.clearHistory(ctx); crashHistory = null; crashMsg = Res.t(R.string.csv_a6252a25d1)
                 }) { Text(stringResource(R.string.clear_history), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-            Spacer(Modifier.height(14.dp))
-        }
-
-        item {
-            SectionTitle(stringResource(R.string.section_appearance))
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.language), fontSize = 13.sp, modifier = Modifier.weight(1f))
-                LanguagePicker(current = Cfg.language, onSelect = onLanguageChange)
-            }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0 to stringResource(R.string.system_theme), 1 to stringResource(R.string.dark_theme), 2 to stringResource(R.string.light_theme)).forEach { (k, v) ->
-                    FilterChip(selected = theme == k, onClick = { theme = k; Cfg.themeMode = k; onThemeChange() }, label = { Text(v) })
-                }
             }
             Spacer(Modifier.height(14.dp))
         }

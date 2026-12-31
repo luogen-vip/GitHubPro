@@ -1396,4 +1396,7 @@
     <string name="diag_boot_start">Запрос запуска через трансляцию: %1$s</string>
     <string name="diag_fail">ошибка</string>
     <string name="home_tag_disabled">отключён</string>
+    <string name="repo_tr_src">Оригинал</string>
+    <string name="repo_tr_dst">Перевод</string>
+    <string name="repo_tr_do">Пер</string>
 </resources>
