@@ -92,18 +92,62 @@ fun notifTime(iso: String?, nowMs: Long = System.currentTimeMillis()): String {
     }
 }
 
-private val STATUS_EMOJI = mapOf(
-    ":test_tube:" to "🧪", ":wave:" to "👋", ":house:" to "🏠", ":office:" to "🏢",
-    ":rocket:" to "🚀", ":dart:" to "🎯", ":zzz:" to "💤", ":ramen:" to "🍜",
-    ":video_game:" to "🎮", ":books:" to "📚", ":hammer_and_wrench:" to "🛠️",
-    ":eyes:" to "👀", ":white_check_mark:" to "✅", ":x:" to "❌", ":fire:" to "🔥",
-    ":heart:" to "❤️", ":coffee:" to "☕", ":airplane:" to "✈️", ":palm_tree:" to "🌴"
+/** GitHub 的表情短码：状态里能选的全部，外加 README / 议题里最常见的那些。 */
+val GH_EMOJI: Map<String, String> = mapOf(
+    "art" to "🎨", "bust_in_silhouette" to "👤", "book" to "📖", "bug" to "🐛",
+    "building_construction" to "🏗️", "chart_with_upwards_trend" to "📈", "computer" to "💻",
+    "construction" to "🚧", "construction_worker" to "👷", "dart" to "🎯", "dependabot" to "🤖",
+    "desktop_computer" to "🖥️", "email" to "📧", "eyes" to "👀", "facepalm" to "🤦",
+    "family_man_woman_boy" to "👨‍👩‍👦", "fire" to "🔥", "four_leaf_clover" to "🍀",
+    "heavy_check_mark" to "✔️", "white_check_mark" to "✅", "x" to "❌", "checkered_flag" to "🏁",
+    "hole" to "🕳️", "house" to "🏠", "office" to "🏢", "infinity" to "♾️", "keyboard" to "⌨️",
+    "label" to "🏷️", "large_blue_circle" to "🔵", "large_orange_diamond" to "🔶",
+    "link" to "🔗", "lock" to "🔒", "unlock" to "🔓", "mag" to "🔍", "memo" to "📝",
+    "mortar_board" to "🎓", "octocat" to "🐱", "paintbrush" to "🖌️", "partying_face" to "🥳",
+    "pencil2" to "✏️", "penguin" to "🐧", "pig" to "🐖", "pill" to "💊",
+    "plate_with_cutlery" to "🍽️", "popcorn" to "🍿", "pray" to "🙏", "rainbow" to "🌈",
+    "recycle" to "♻️", "robot" to "🤖", "rocket" to "🚀", "scroll" to "📜", "shipit" to "🐿️",
+    "shield" to "🛡️", "skull" to "💀", "sleeping" to "😴", "smile" to "😄",
+    "speech_balloon" to "💬", "sparkles" to "✨", "star" to "⭐", "star2" to "🌟",
+    "sunny" to "☀️", "technologist" to "🧑‍💻", "thinking" to "🤔", "thought_balloon" to "💭",
+    "tada" to "🎉", "test_tube" to "🧪", "thumbsup" to "👍", "trophy" to "🏆",
+    "umbrella" to "☂️", "wave" to "👋", "zap" to "⚡", "zzz" to "💤",
+    "warning" to "⚠️", "exclamation" to "❗", "question" to "❓", "grey_question" to "❔",
+    "heart" to "❤️", "blue_heart" to "💙", "green_heart" to "💚", "yellow_heart" to "💛",
+    "purple_heart" to "💜", "broken_heart" to "💔", "two_hearts" to "💕",
+    "coffee" to "☕", "beer" to "🍺", "pizza" to "🍕", "ramen" to "🍜", "cake" to "🍰",
+    "airplane" to "✈️", "palm_tree" to "🌴", "evergreen_tree" to "🌲", "cactus" to "🌵",
+    "video_game" to "🎮", "books" to "📚", "bookmark" to "🔖", "clipboard" to "📋",
+    "hammer_and_wrench" to "🛠️", "wrench" to "🔧", "gear" to "⚙️", "package" to "📦",
+    "bulb" to "💡", "boom" to "💥", "ambulance" to "🚑", "rotating_light" to "🚨",
+    "arrow_up" to "⬆️", "arrow_down" to "⬇️", "arrow_right" to "➡️", "arrow_left" to "⬅️",
+    "clap" to "👏", "ok_hand" to "👌", "muscle" to "💪", "point_right" to "👉",
+    "crown" to "👑", "gem" to "💎", "gift" to "🎁", "moneybag" to "💰",
+    "earth_africa" to "🌍", "globe_with_meridians" to "🌐", "satellite" to "📡",
+    "hourglass" to "⌛", "alarm_clock" to "⏰", "watch" to "⌚", "iphone" to "📱",
+    "key" to "🔑", "page_facing_up" to "📄", "pushpin" to "📌", "paperclip" to "📎",
+    "loud_sound" to "🔊", "mega" to "📣", "love_letter" to "💌", "dizzy" to "💫",
+    "snowflake" to "❄️", "watermelon" to "🍉", "unicorn" to "🦄", "tiger" to "🐯",
+    "see_no_evil" to "🙈", "scream" to "😱", "sunglasses" to "😎", "wink" to "😉",
+    "laughing" to "😆", "sob" to "😭", "yum" to "😋", "no_entry" to "⛔",
+    "information_source" to "ℹ️", "tm" to "™", "top" to "🔝", "v" to "✌️",
+    "white_flower" to "💮", "burst" to "💥", "shell" to "🐚",
+    "space_invader" to "👾", "statue_of_liberty" to "🗽", "runner" to "🏃", "rewind" to "⏪"
 )
+
+private val EMOJI_CODE = Regex("""(?<![\w:]):([a-z0-9_+\-]{2,40}):(?![\w:])""")
+
+/** 把 :rocket: 这类短码换成真正的表情；不认识的短码原样保留，不吞文字。 */
+fun renderEmojiCodes(text: String): String {
+    if (text.indexOf(':') < 0) return text
+    return EMOJI_CODE.replace(text) { m -> GH_EMOJI[m.groupValues[1]] ?: m.value }
+}
 
 fun prettyStatusEmoji(raw: String?): String {
     val v = raw?.trim().orEmpty()
     if (v.isBlank()) return ""
-    return STATUS_EMOJI[v] ?: v
+    val key = v.removeSurrounding(":")
+    return GH_EMOJI[key] ?: renderEmojiCodes(v)
 }
 
 /** 状态文本；包含“仅某组织可见”，让用户一眼知道别人看不到的原因。 */
@@ -125,11 +169,45 @@ fun statusLine(s: UserStatus?, now: Instant = Instant.now()): String? {
     }
 }
 
-/** 头像旁的我的状态；没有设置时返回 null，不占额外一行。 */
-fun myStatusLine(): String? = statusLine(UserStatus(
+/** 我的状态对象；没有设置时相关展示会返回 null，不占额外一行。 */
+fun myStatusObj(): UserStatus? = UserStatus(
     Cfg.statusEmoji, Cfg.statusMessage, Cfg.statusBusy, Cfg.statusExpiresAt,
     Cfg.statusOrgId, Cfg.statusOrgLogin, Cfg.statusOrgName
-))
+)
+
+/** 头像旁的我的状态；没有设置时返回 null，不占额外一行。 */
+fun myStatusLine(): String? = statusLine(myStatusObj())
+
+/** 状态文字部分（不含表情），表情交给 StatusEmoji 单独画。 */
+fun statusTextOnly(s: UserStatus?, now: Instant = Instant.now()): String? = statusLine(s?.copy(emoji = null), now)
+
+/** GitHub 表情图片地址；标准表情都有 png，组织自定义表情不在这个路径，加载失败就只留文字。 */
+fun emojiImageUrl(code: String): String = "https://github.githubassets.com/images/icons/emoji/$code.png"
+
+/**
+ * 状态里的表情：认识的短码直接用 Unicode 字模；不认识的短码去取 GitHub 官方表情图，
+ * 保证像 :electron: 这种没有 Unicode 对应的也不会把原始英文短码显示给用户。
+ */
+@Composable
+fun StatusEmoji(code: String?, size: androidx.compose.ui.unit.Dp = 14.dp) {
+    val key = code?.trim()?.removeSurrounding(":")?.takeIf { it.isNotBlank() } ?: return
+    val uni = GH_EMOJI[key]
+    if (uni != null) {
+        Text(uni, fontSize = size.value.sp, maxLines = 1, softWrap = false)
+        return
+    }
+    val context = LocalContext.current
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { size.roundToPx() }.coerceAtLeast(1)
+    val req = remember(key, px) {
+        ImageRequest.Builder(context)
+            .data(emojiImageUrl(key))
+            .size(px)
+            .crossfade(false)
+            .memoryCacheKey("emoji:$key@$px")
+            .build()
+    }
+    AsyncImage(model = req, contentDescription = null, modifier = Modifier.size(size))
+}
 
 /**
  * 状态 + 结束倒计时。倒计时按 GitHub 返回的 expiresAt 绝对时间计算，每秒只刷新这一行，
@@ -158,7 +236,8 @@ fun StatusLine(
             delay((1000L - now % 1000L).coerceAtLeast(50L))
         }
     }
-    val line = status?.let { statusLine(it, Instant.ofEpochMilli(nowMs)) }
+    val line = status?.let { statusTextOnly(it, Instant.ofEpochMilli(nowMs)) }
+    val emojiCode = status?.emoji
     val rowModifier = if (onClick != null) modifier.clickable { onClick() } else modifier
     Row(modifier = rowModifier, verticalAlignment = Alignment.CenterVertically) {
         if (!prefix.isNullOrBlank()) {
@@ -174,7 +253,12 @@ fun StatusLine(
             }
         } else {
             if (!prefix.isNullOrBlank()) Text("  ·  ", fontSize = fontSize, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(line, fontSize = fontSize, color = color, maxLines = maxLines,
+            if (!emojiCode.isNullOrBlank()) {
+                StatusEmoji(emojiCode, (fontSize.value + 2).dp)
+                if (!line.isNullOrBlank()) Spacer(Modifier.width(3.dp))
+            }
+            if (line.isNullOrBlank()) Spacer(Modifier.weight(1f))
+            else Text(line, fontSize = fontSize, color = color, maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             val remaining = if (showCountdown) statusRemainingText(expiresAt, nowMs) else null
             if (remaining != null) {

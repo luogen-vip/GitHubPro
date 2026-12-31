@@ -77,6 +77,7 @@ fun NavRoot(
         }
         composable("home") { HomeScreen(nav) }
         composable("settings") { SettingsScreen(nav, onThemeChange, onLanguageChange) }
+        composable("customtr") { CustomTranslateScreen(nav) }
         composable("search") { SearchScreen(nav) }
         composable("featured") { FeaturedScreen(nav) }
         composable("downloads") { DownloadsScreen(nav) }

@@ -1406,4 +1406,25 @@
     <string name="repo_tr_src">原文</string>
     <string name="repo_tr_dst">譯文</string>
     <string name="repo_tr_do">譯</string>
+    <string name="ct_title">自訂翻譯介面</string>
+    <string name="ct_add">新增介面</string>
+    <string name="ct_name">名稱</string>
+    <string name="ct_url">介面位址</string>
+    <string name="ct_method">方式</string>
+    <string name="ct_body">請求內容</string>
+    <string name="ct_headers">請求標頭</string>
+    <string name="ct_path">回應欄位</string>
+    <string name="ct_test">測試</string>
+    <string name="ct_ok">連通</string>
+    <string name="ct_fail">失敗</string>
+    <string name="ct_fast">快</string>
+    <string name="ct_avg">一般</string>
+    <string name="ct_slow">慢</string>
+    <string name="ct_empty">還沒有介面</string>
+    <string name="ct_enabled">啟用</string>
+    <string name="ct_ph">佔位符：{text} {target} {source}</string>
+    <string name="ct_custom_only">只用自訂介面</string>
+    <string name="rel_read">朗讀</string>
+    <string name="rel_read_stop">停止朗讀</string>
+    <string name="rel_read_empty">這則發行版沒有可朗讀的內容</string>
 </resources>

@@ -1399,4 +1399,25 @@
     <string name="repo_tr_src">Оригинал</string>
     <string name="repo_tr_dst">Перевод</string>
     <string name="repo_tr_do">Пер</string>
+    <string name="ct_title">Свой API перевода</string>
+    <string name="ct_add">Добавить API</string>
+    <string name="ct_name">Название</string>
+    <string name="ct_url">Адрес API</string>
+    <string name="ct_method">Метод</string>
+    <string name="ct_body">Тело запроса</string>
+    <string name="ct_headers">Заголовки</string>
+    <string name="ct_path">Поле ответа</string>
+    <string name="ct_test">Проверить</string>
+    <string name="ct_ok">Доступен</string>
+    <string name="ct_fail">Ошибка</string>
+    <string name="ct_fast">Быстро</string>
+    <string name="ct_avg">Обычно</string>
+    <string name="ct_slow">Медленно</string>
+    <string name="ct_empty">Пока нет API</string>
+    <string name="ct_enabled">Включён</string>
+    <string name="ct_ph">Подстановки: {text} {target} {source}</string>
+    <string name="ct_custom_only">Только свои API</string>
+    <string name="rel_read">Озвучить</string>
+    <string name="rel_read_stop">Стоп</string>
+    <string name="rel_read_empty">Нет текста для озвучивания</string>
 </resources>

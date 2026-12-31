@@ -1399,4 +1399,25 @@
     <string name="repo_tr_src">Original</string>
     <string name="repo_tr_dst">Übersetzung</string>
     <string name="repo_tr_do">Ü</string>
+    <string name="ct_title">Eigene Übersetzungs-API</string>
+    <string name="ct_add">API hinzufügen</string>
+    <string name="ct_name">Name</string>
+    <string name="ct_url">API-Adresse</string>
+    <string name="ct_method">Methode</string>
+    <string name="ct_body">Anfragetext</string>
+    <string name="ct_headers">Kopfzeilen</string>
+    <string name="ct_path">Antwortfeld</string>
+    <string name="ct_test">Testen</string>
+    <string name="ct_ok">Erreichbar</string>
+    <string name="ct_fail">Fehlgeschlagen</string>
+    <string name="ct_fast">Schnell</string>
+    <string name="ct_avg">Normal</string>
+    <string name="ct_slow">Langsam</string>
+    <string name="ct_empty">Noch keine API</string>
+    <string name="ct_enabled">Aktiv</string>
+    <string name="ct_ph">Platzhalter: {text} {target} {source}</string>
+    <string name="ct_custom_only">Nur eigene API</string>
+    <string name="rel_read">Vorlesen</string>
+    <string name="rel_read_stop">Stoppen</string>
+    <string name="rel_read_empty">Kein Text zum Vorlesen</string>
 </resources>

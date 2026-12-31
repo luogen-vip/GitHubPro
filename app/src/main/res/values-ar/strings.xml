@@ -1399,4 +1399,25 @@
     <string name="repo_tr_src">النص الأصلي</string>
     <string name="repo_tr_dst">الترجمة</string>
     <string name="repo_tr_do">ترجم</string>
+    <string name="ct_title">واجهة ترجمة مخصصة</string>
+    <string name="ct_add">إضافة واجهة</string>
+    <string name="ct_name">الاسم</string>
+    <string name="ct_url">عنوان الواجهة</string>
+    <string name="ct_method">الطريقة</string>
+    <string name="ct_body">نص الطلب</string>
+    <string name="ct_headers">الترويسات</string>
+    <string name="ct_path">حقل الاستجابة</string>
+    <string name="ct_test">اختبار</string>
+    <string name="ct_ok">متصل</string>
+    <string name="ct_fail">فشل</string>
+    <string name="ct_fast">سريع</string>
+    <string name="ct_avg">متوسط</string>
+    <string name="ct_slow">بطيء</string>
+    <string name="ct_empty">لا توجد واجهات بعد</string>
+    <string name="ct_enabled">مفعّل</string>
+    <string name="ct_ph">العناصر النائبة: {text} {target} {source}</string>
+    <string name="ct_custom_only">واجهات مخصصة فقط</string>
+    <string name="rel_read">قراءة بصوت عالٍ</string>
+    <string name="rel_read_stop">إيقاف</string>
+    <string name="rel_read_empty">لا يوجد نص للقراءة</string>
 </resources>

@@ -1399,4 +1399,25 @@
     <string name="repo_tr_src">원문</string>
     <string name="repo_tr_dst">번역</string>
     <string name="repo_tr_do">역</string>
+    <string name="ct_title">사용자 번역 API</string>
+    <string name="ct_add">API 추가</string>
+    <string name="ct_name">이름</string>
+    <string name="ct_url">API 주소</string>
+    <string name="ct_method">방식</string>
+    <string name="ct_body">요청 본문</string>
+    <string name="ct_headers">요청 헤더</string>
+    <string name="ct_path">응답 필드</string>
+    <string name="ct_test">테스트</string>
+    <string name="ct_ok">연결됨</string>
+    <string name="ct_fail">실패</string>
+    <string name="ct_fast">빠름</string>
+    <string name="ct_avg">보통</string>
+    <string name="ct_slow">느림</string>
+    <string name="ct_empty">아직 API가 없습니다</string>
+    <string name="ct_enabled">사용</string>
+    <string name="ct_ph">자리표시자: {text} {target} {source}</string>
+    <string name="ct_custom_only">사용자 API만</string>
+    <string name="rel_read">소리내어 읽기</string>
+    <string name="rel_read_stop">중지</string>
+    <string name="rel_read_empty">읽을 내용이 없습니다</string>
 </resources>

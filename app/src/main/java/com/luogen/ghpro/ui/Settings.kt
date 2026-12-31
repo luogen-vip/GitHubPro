@@ -32,6 +32,7 @@ import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.AppLocales
 import com.luogen.ghpro.data.Bus
 import com.luogen.ghpro.data.Cfg
+import com.luogen.ghpro.data.EngineStore
 import com.luogen.ghpro.data.NetPrompts
 import com.luogen.ghpro.data.TranslateApi
 import com.luogen.ghpro.download.Downloader
@@ -294,6 +295,18 @@ fun SettingsScreen(nav: NavController, onThemeChange: () -> Unit, onLanguageChan
             }
             Text(stringResource(R.string.translation_note),
                 fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                Modifier.fillMaxWidth().clickable { nav.navigate("customtr") }.padding(vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(Res.t(R.string.ct_title), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text("${EngineStore.list().size}  ›", fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            var customOnly by remember { mutableStateOf(Cfg.customOnly) }
+            SwitchRow(Res.t(R.string.ct_custom_only), customOnly) {
+                customOnly = it; Cfg.customOnly = it
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(enabled = !testingTrans, onClick = {
                     testingTrans = true

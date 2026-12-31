@@ -1406,4 +1406,25 @@
     <string name="repo_tr_src">原文</string>
     <string name="repo_tr_dst">译文</string>
     <string name="repo_tr_do">译</string>
+    <string name="ct_title">自定义翻译接口</string>
+    <string name="ct_add">添加接口</string>
+    <string name="ct_name">名称</string>
+    <string name="ct_url">接口地址</string>
+    <string name="ct_method">方式</string>
+    <string name="ct_body">请求体</string>
+    <string name="ct_headers">请求头</string>
+    <string name="ct_path">响应字段</string>
+    <string name="ct_test">测试</string>
+    <string name="ct_ok">连通</string>
+    <string name="ct_fail">失败</string>
+    <string name="ct_fast">快</string>
+    <string name="ct_avg">一般</string>
+    <string name="ct_slow">慢</string>
+    <string name="ct_empty">还没有接口</string>
+    <string name="ct_enabled">启用</string>
+    <string name="ct_ph">占位符：{text} {target} {source}</string>
+    <string name="ct_custom_only">只用自定义接口</string>
+    <string name="rel_read">朗读</string>
+    <string name="rel_read_stop">停止朗读</string>
+    <string name="rel_read_empty">这条发行版没有可朗读的内容</string>
 </resources>

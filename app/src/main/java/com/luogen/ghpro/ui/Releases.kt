@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
@@ -42,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.luogen.ghpro.data.Reader
 import com.luogen.ghpro.data.Api
 import com.luogen.ghpro.data.Asset
 import com.luogen.ghpro.data.Bus
@@ -125,6 +128,11 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     val showBackTop by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 600 }
     }
+    // 最近一次“展开定位”到的发行版条目索引：回顶部先回到这一版自己的开头，再点一次才回整页最顶。
+    var anchorIndex by remember { mutableStateOf(0) }
+    // 正在朗读哪一个发行版；系统读完或中途出错都会自动归零
+    var readingId by remember { mutableStateOf(-1L) }
+    LaunchedEffect(Reader.speaking) { if (!Reader.speaking) readingId = -1L }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var uploadTargetId by rememberSaveable { mutableStateOf(-1L) }
     var editTarget by remember { mutableStateOf<Release?>(null) }
@@ -260,6 +268,14 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                 if (expanded != id) return@LaunchedEffect
                 withFrameNanos { }
                 withFrameNanos { }
+                // 先把这一版拉到条目顶部，再滚到附件区：两步都在同一坐标系里，不会因为正文高度变化而偏
+                val idx = list.indexOfFirst { it.id == id }
+                if (idx >= 0) {
+                    anchorIndex = idx
+                    runCatching { listState.animateScrollToItem(idx) }
+                    withFrameNanos { }
+                    withFrameNanos { }
+                }
                 runCatching { assetsAnchor[id]?.bringIntoView() }
                 focusAssets = null
             }
@@ -316,7 +332,29 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                 val anchor = remember(rel.id) { BringIntoViewRequester() }
                                 SideEffect { assetsAnchor[rel.id] = anchor }
                                 if (!rel.body.isNullOrBlank()) {
-                                    Spacer(Modifier.height(8.dp))
+                                    // 朗读这一版说明：代码块/网址/图片/表格线/表情短码都不读，可随时停止，
+                                    // 退出页面也可以继续听（朗读在系统语音引擎里跑）。
+                                    TextButton(
+                                        onClick = {
+                                            if (readingId == rel.id && Reader.speaking) {
+                                                Reader.stop(); readingId = -1L
+                                            } else {
+                                                Reader.toggle(ctx, rel.body); readingId = rel.id
+                                            }
+                                        },
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                                    ) {
+                                        Icon(
+                                            if (readingId == rel.id && Reader.speaking) Icons.Filled.Stop else Icons.Filled.VolumeUp,
+                                            null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            if (readingId == rel.id && Reader.speaking) Res.t(R.string.rel_read_stop) else Res.t(R.string.rel_read),
+                                            fontSize = 11.sp, color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                    Spacer(Modifier.height(2.dp))
                                     // 发行版说明也需要翻译；用紧凑控件，翻译/目标语言不挤占正文排版。
                                     val itemIndex = list.indexOfFirst { it.id == rel.id }.coerceAtLeast(0)
                                     TranslateBlock(
@@ -426,7 +464,14 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
         }
         if (showBackTop) {
             SmallFab(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 72.dp)) {
-                scope.launch { listState.animateScrollToItem(0) }
+                scope.launch {
+                    val first = listState.firstVisibleItemIndex
+                    val off = listState.firstVisibleItemScrollOffset
+                    // 两级：在某一版内部（或已经滚过它）→ 先回这一版的顶部；已经在那一版顶部 → 再回整页最顶
+                    val target = if (anchorIndex > 0 && (first > anchorIndex || (first == anchorIndex && off > 0))) anchorIndex else 0
+                    listState.animateScrollToItem(target)
+                    if (target == 0) anchorIndex = 0
+                }
             }
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

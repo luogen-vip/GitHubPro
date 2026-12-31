@@ -1399,4 +1399,25 @@
     <string name="repo_tr_src">ต้นฉบับ</string>
     <string name="repo_tr_dst">คำแปล</string>
     <string name="repo_tr_do">แปล</string>
+    <string name="ct_title">API แปลกำหนดเอง</string>
+    <string name="ct_add">เพิ่ม API</string>
+    <string name="ct_name">ชื่อ</string>
+    <string name="ct_url">ที่อยู่ API</string>
+    <string name="ct_method">วิธี</string>
+    <string name="ct_body">เนื้อหาคำขอ</string>
+    <string name="ct_headers">ส่วนหัว</string>
+    <string name="ct_path">ฟิลด์ตอบกลับ</string>
+    <string name="ct_test">ทดสอบ</string>
+    <string name="ct_ok">เชื่อมต่อได้</string>
+    <string name="ct_fail">ล้มเหลว</string>
+    <string name="ct_fast">เร็ว</string>
+    <string name="ct_avg">ปานกลาง</string>
+    <string name="ct_slow">ช้า</string>
+    <string name="ct_empty">ยังไม่มี API</string>
+    <string name="ct_enabled">เปิดใช้</string>
+    <string name="ct_ph">ตัวแทน: {text} {target} {source}</string>
+    <string name="ct_custom_only">ใช้ API ที่กำหนดเองเท่านั้น</string>
+    <string name="rel_read">อ่านออกเสียง</string>
+    <string name="rel_read_stop">หยุด</string>
+    <string name="rel_read_empty">ไม่มีข้อความให้อ่าน</string>
 </resources>

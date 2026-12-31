@@ -1399,4 +1399,25 @@
     <string name="repo_tr_src">原文</string>
     <string name="repo_tr_dst">訳文</string>
     <string name="repo_tr_do">訳</string>
+    <string name="ct_title">カスタム翻訳API</string>
+    <string name="ct_add">APIを追加</string>
+    <string name="ct_name">名前</string>
+    <string name="ct_url">API URL</string>
+    <string name="ct_method">メソッド</string>
+    <string name="ct_body">リクエスト本文</string>
+    <string name="ct_headers">ヘッダー</string>
+    <string name="ct_path">レスポンス項目</string>
+    <string name="ct_test">テスト</string>
+    <string name="ct_ok">接続OK</string>
+    <string name="ct_fail">失敗</string>
+    <string name="ct_fast">速い</string>
+    <string name="ct_avg">普通</string>
+    <string name="ct_slow">遅い</string>
+    <string name="ct_empty">APIはまだありません</string>
+    <string name="ct_enabled">有効</string>
+    <string name="ct_ph">プレースホルダー：{text} {target} {source}</string>
+    <string name="ct_custom_only">カスタムAPIのみ</string>
+    <string name="rel_read">読み上げ</string>
+    <string name="rel_read_stop">停止</string>
+    <string name="rel_read_empty">読み上げる内容がありません</string>
 </resources>

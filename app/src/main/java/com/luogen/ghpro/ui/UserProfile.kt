@@ -233,14 +233,20 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        val shownStatus = remember(statusVer, isMe, otherStatus) {
-                                            if (isMe) myStatusLine() else statusLine(otherStatus)
+                                        val shownObj = remember(statusVer, isMe, otherStatus) {
+                                            if (isMe) myStatusObj() else otherStatus
                                         }
+                                        val shownStatus = shownObj?.let { statusLine(it) }
                                         if (!shownStatus.isNullOrBlank()) {
-                                            Text(shownStatus, fontSize = 11.sp, color = GH.blue,
-                                                maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.padding(top = 2.dp)
-                                                    .clickable { showProfileDetail = true })
+                                            Row(
+                                                Modifier.padding(top = 2.dp).clickable { showProfileDetail = true },
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                StatusEmoji(shownObj?.emoji, 13.dp)
+                                                Text(statusTextOnly(shownObj).orEmpty(), fontSize = 11.sp, color = GH.blue,
+                                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.padding(start = 3.dp))
+                                            }
                                         }
                                     }
                                     if (!isMe) OutlinedButton(onClick = {
@@ -460,9 +466,11 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
 
     if (showProfileDetail && u != null) {
         val me = u!!
-        val detailStatus = remember(statusVer, isMe, otherStatus) {
-            if (isMe) myStatusLine() else statusLine(otherStatus)
+        val detailObj = remember(statusVer, isMe, otherStatus) {
+            if (isMe) myStatusObj() else otherStatus
         }
+        val detailStatus = detailObj?.let { statusLine(it) }
+        val detailStatusText = statusTextOnly(detailObj).orEmpty()
         AlertDialog(
             onDismissRequest = { showProfileDetail = false },
             title = { Text(Res.t(R.string.csv_d96ae29bc4), fontSize = 15.sp) },
@@ -473,7 +481,13 @@ fun UserScreen(nav: NavController, login: String, initialPeople: Int = -1) {
                             ProfileDetailRow(Res.t(R.string.csv_819767ada1), me.login)
                             ProfileDetailRow(Res.t(R.string.csv_23eb0e6024), me.name?.takeIf { it.isNotBlank() } ?: Res.t(R.string.csv_5c6881399f))
                             me.bio?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_e05dce83e5), it) }
-                            detailStatus?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_3fea7ca76c), it) }
+                            detailStatus?.takeIf { it.isNotBlank() }?.let {
+                                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(Res.t(R.string.csv_3fea7ca76c), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(76.dp))
+                                    StatusEmoji(detailObj?.emoji, 14.dp)
+                                    Text(detailStatusText, fontSize = 12.sp, modifier = Modifier.padding(start = 3.dp))
+                                }
+                            }
                             me.company?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_41716f87c3), it) }
                             me.location?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_d4d2a66820), it) }
                             me.blog?.takeIf { it.isNotBlank() }?.let { ProfileDetailRow(Res.t(R.string.csv_c50d13646e), it) }

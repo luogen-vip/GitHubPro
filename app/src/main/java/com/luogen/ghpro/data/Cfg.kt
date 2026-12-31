@@ -338,6 +338,15 @@ object Cfg {
         get() = sp.getString("translate_target", "zh-CN") ?: "zh-CN"
         set(v) { sp.edit().putString("translate_target", v).apply() }
 
+    /** 只用自定义接口：关掉内置线路，自定义全部失败就明确报错，不偷偷回落。 */
+    var customOnly: Boolean
+        get() = sp.getBoolean("translate_custom_only", false)
+        set(v) { sp.edit().putBoolean("translate_custom_only", v).apply() }
+
+    /** 自定义翻译接口（JSON 数组）。 */
+    fun customEnginesRaw(): String = sp.getString("custom_engines", "") ?: ""
+    fun setCustomEnginesRaw(v: String) { sp.edit().putString("custom_engines", v).apply() }
+
     /** 用户是否已确认过自动翻译会把内容发送到第三方翻译服务；未确认前不自动开启。 */
     var translateConsent: Boolean
         get() = sp.getBoolean("translate_consent", false)

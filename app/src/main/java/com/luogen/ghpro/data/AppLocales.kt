@@ -24,15 +24,15 @@ object AppLocales {
         AppLocale("zh-CN", "简体中文", "zh-CN", "zh-CN"),
         AppLocale("zh-TW", "繁體中文", "zh-TW", "zh-TW"),
         AppLocale("en", "English", "en", "en"),
-        AppLocale("ja", "日本語", "ja", null),
-        AppLocale("ko", "한국어", "ko", null),
-        AppLocale("ru", "Русский", "ru", null),
-        AppLocale("de", "Deutsch", "de", null),
-        AppLocale("th", "ไทย", "th", null),
-        AppLocale("fr", "Français", "fr", null),
-        AppLocale("pt", "Português", "pt", null),
-        AppLocale("es", "Español", "es", null),
-        AppLocale("ar", "العربية", "ar", null)
+        AppLocale("ja", "日本語", "ja", "ja"),
+        AppLocale("ko", "한국어", "ko", "ko"),
+        AppLocale("ru", "Русский", "ru", "ru"),
+        AppLocale("de", "Deutsch", "de", "de"),
+        AppLocale("th", "ไทย", "th", "th"),
+        AppLocale("fr", "Français", "fr", "fr"),
+        AppLocale("pt", "Português", "pt", "pt"),
+        AppLocale("es", "Español", "es", "es"),
+        AppLocale("ar", "العربية", "ar", "ar")
     )
 
     fun byCode(code: String?): AppLocale =

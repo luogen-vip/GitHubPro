@@ -56,13 +56,32 @@ private object CaiyunGate {
 }
 
 object TranslateApi {
-    data class Lang(val code: String, val label: String, val ms: String, val google: String, val memory: String)
+    data class Lang(
+        val code: String, val label: String, val ms: String, val google: String, val memory: String,
+        /** B 站模型按语言名翻译，用英文全称最稳。 */
+        val promptName: String = "",
+        /** 彩云公开接口只认这几种目标语言，其余直接跳过，不浪费每分钟 5 次的额度。 */
+        val caiyunOk: Boolean = false
+    )
     data class Result(val text: String, val detected: String?, val provider: String)
 
     val langs = listOf(
-        Lang("zh-CN", "简体中文", "zh-Hans", "zh-CN", "zh-CN"),
-        Lang("zh-TW", "繁體中文", "zh-Hant", "zh-TW", "zh-TW"),
-        Lang("en", "English", "en", "en", "en")
+        Lang("zh-CN", "简体中文", "zh-Hans", "zh-CN", "zh-CN", "Chinese (Simplified)", true),
+        Lang("zh-TW", "繁體中文", "zh-Hant", "zh-TW", "zh-TW", "Traditional Chinese", true),
+        Lang("en", "English", "en", "en", "en", "English", true),
+        Lang("ja", "日本語", "ja", "ja", "ja", "Japanese", true),
+        Lang("ko", "한국어", "ko", "ko", "ko", "Korean", true),
+        Lang("de", "Deutsch", "de", "de", "de", "German", true),
+        Lang("fr", "Français", "fr", "fr", "fr", "French", true),
+        Lang("es", "Español", "es", "es", "es", "Spanish", true),
+        Lang("pt", "Português", "pt", "pt", "pt", "Portuguese", true),
+        Lang("ru", "Русский", "ru", "ru", "ru", "Russian", true),
+        Lang("ar", "العربية", "ar", "ar", "ar", "Arabic", false),
+        Lang("th", "ไทย", "th", "th", "th", "Thai", false),
+        Lang("vi", "Tiếng Việt", "vi", "vi", "vi", "Vietnamese", false),
+        Lang("id", "Bahasa Indonesia", "id", "id", "id", "Indonesian", false),
+        Lang("tr", "Türkçe", "tr", "tr", "tr", "Turkish", false),
+        Lang("hi", "हिन्दी", "hi", "hi", "hi", "Hindi", false)
     )
 
     fun lang(code: String): Lang = langs.firstOrNull { it.code == code } ?: langs[0]
@@ -99,6 +118,8 @@ object TranslateApi {
 
     // 只放“简体里绝不会出现”的繁体字。不要把「著 / 於 / 硬 / 後 / 面」这类
     // 简体也会合法使用的字算进来，否则正常简体文本会被误判成繁体。
+    private val latinMarks = "äöüßéèêëáàâãåíìîïóòôõøúùûçñÄÖÜÉÈÊÁÀÂÃÍÓÔÕÚÇÑıİşŞğĞ"
+
     private val traditionalOnly = "們這來個時為與學說對會還麼樣點發現實應該無數據網頁載體驗軟檔讀寫選擇轉換語言臺灣華龍鳳龜髮鬥鬱鹹並從將產專業區問題幾張開關門間頭長萬爲"
 
     // 只放“繁体里基本不会出现”的简体字，用于识别简繁混排。
@@ -143,8 +164,10 @@ object TranslateApi {
         return when (t.code) {
             "zh-CN" -> s.cjk > 0 && !isTraditionalChinese(text) && !hasOtherScriptForZh(s)
             "zh-TW" -> s.cjk > 0 && !hasSimplifiedChinese(text) && !hasOtherScriptForZh(s)
+            // 带变音符号的拉丁文本多半不是英文（德语 ä ö ü ß、法语 é ç、越南语 ầ ộ、
+            // 土耳其语 ı ş），不能因为“看起来是拉丁字母”就判定原文已是英文而跳过翻译。
             "en" -> s.latin > 0 && s.cjk == 0 && s.kana == 0 && s.hangul == 0 &&
-                s.cyr == 0 && s.arab == 0 && s.thai == 0
+                s.cyr == 0 && s.arab == 0 && s.thai == 0 && text.none { it in latinMarks }
             "ja" -> s.kana > 0 && s.hangul < 4 && s.cyr < 4 &&
                 s.arab < 4 && s.thai < 4 && s.latin <= (s.cjk + s.kana) * 0.25 + 8
             "ko" -> s.hangul > 0 && s.cjk < 4 && s.cyr < 4 && s.arab < 4 && s.thai < 4 &&
@@ -317,6 +340,27 @@ object TranslateApi {
         val key = "$target\u0000$source"
         synchronized(cache) { cache[key] }?.let { return@withContext it }
 
+        // 只用自定义接口：内置线路完全不碰；自定义全部失败就如实报错。
+        if (Cfg.customOnly) {
+            EngineStore.tryAll(source, t.code, guessed)?.let { r ->
+                val result = Result(r.first, guessed, r.second)
+                synchronized(cache) { cache[key] = result }
+                onPartial?.invoke(r.first)
+                return@withContext result
+            }
+            throw IOException(Res.t(R.string.csv_12936d19b6))
+        }
+
+        // 有启用中的自定义接口就先走它：用户自己填的线路优先，内置的只当兜底。
+        if (EngineStore.enabled().isNotEmpty()) {
+            EngineStore.tryAll(source, t.code, guessed)?.let { r ->
+                val result = Result(r.first, guessed, r.second)
+                synchronized(cache) { cache[key] = result }
+                onPartial?.invoke(r.first)
+                return@withContext result
+            }
+        }
+
         // 彩云 10,000 字实测约 1.5 秒，5 个并发 50,000 字约 3 秒；
         // 先整段走彩云，常见议题/PR/README 可以一次请求就出完整译文，不再逐段等待。
         // 超过 50,000 字只把前 50,000 字交给彩云，剩余交给不限量的 B 站分段补齐。
@@ -380,6 +424,7 @@ object TranslateApi {
      * 任何一段失败/原样返回就整段放弃，交给 B 站兜底，避免把半截结果当完整译文。
      */
     private suspend fun tryCaiyunFast(text: String, t: Lang): String? {
+        if (!t.caiyunOk) return null
         val parts = if (text.length <= 10_000) listOf(text) else chunk(text, 10_000)
         if (parts.size > 5) return null
         return try {
@@ -430,7 +475,7 @@ object TranslateApi {
         catch (e: Exception) { errors.add("Bilibili: ${e.message}") }
         // 2. 彩云小译公开接口：国内可直连，自动识别源语言。公开 token 每分钟约 5 次，
         //    所以放在第二；短文本/单段通常直接成功，长文则由 B 站先分担。
-        try {
+        if (t.caiyunOk) try {
             val out = caiyunTranslate(chunk, t)
             if (isSameOrUntranslated(out.first, chunk)) throw IOException(Res.t(R.string.csv_80a43f4064))
             return out
@@ -471,7 +516,7 @@ object TranslateApi {
 
     private suspend fun bilibiliOne(chunk: String, t: Lang): String = withContext(Dispatchers.IO) {
         biliGate.withPermit {
-        val prompt = "请将下面的文本翻译成${t.label}，只输出译文，不要解释、不要加引号、不要输出原文：\n\n$chunk"
+        val prompt = "请将下面的文本翻译成${t.promptName.ifBlank { t.label }}，只输出译文，不要解释、不要加引号、不要输出原文：\n\n$chunk"
         val body = JsonObject().apply {
             addProperty("model", "Index-Translate-35B-A3B")
             add("messages", JsonArray().apply {

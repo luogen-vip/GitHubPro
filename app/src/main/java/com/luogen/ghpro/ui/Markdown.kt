@@ -547,7 +547,8 @@ private fun resolveLinkUrl(raw: String, base: String?): String {
 private fun buildInline(src: String, bold: Boolean, codeBg: Color, codeFg: Color, linkBase: String?): AnnotatedString = buildAnnotatedString {
     val cleaned = cleanHtml(src)
     var last = 0
-    fun plain(s: String) {
+    fun plain(raw: String) {
+        val s = renderEmojiCodes(raw)
         if (s.isEmpty()) return
         val boldStyle = SpanStyle(fontWeight = if (bold) FontWeight.SemiBold else null)
         var p = 0
@@ -589,18 +590,18 @@ private fun buildInline(src: String, bold: Boolean, codeBg: Color, codeFg: Color
                 if (isValidHref(hrefRaw)) {
                     val href = resolveLinkUrl(hrefRaw, linkBase)
                     pushStringAnnotation("URL", href)
-                    withStyle(SpanStyle(color = GH.blue, textDecoration = TextDecoration.Underline)) { append(label) }
+                    withStyle(SpanStyle(color = GH.blue, textDecoration = TextDecoration.Underline)) { append(renderEmojiCodes(label)) }
                     pop()
                 } else {
                     // 锚点 / 非法地址 / 误把文字当链接：不挂可点注解、不着蓝色，按普通文字原样显示。
-                    if (label.isNotBlank()) append(label)
+                    if (label.isNotBlank()) append(renderEmojiCodes(label))
                 }
             }
-            b != null -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(b) }
+            b != null -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(renderEmojiCodes(b)) }
             code != null -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBg, color = codeFg)) { append(" $code ") }
             strike != null -> withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { append(strike) }
-            italic1 != null -> withStyle(SpanStyle(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) { append(italic1) }
-            italic2 != null -> withStyle(SpanStyle(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) { append(italic2) }
+            italic1 != null -> withStyle(SpanStyle(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) { append(renderEmojiCodes(italic1)) }
+            italic2 != null -> withStyle(SpanStyle(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)) { append(renderEmojiCodes(italic2)) }
         }
         last = m.range.last + 1
     }

@@ -1410,4 +1410,25 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="repo_tr_src">Source</string>
     <string name="repo_tr_dst">Translation</string>
     <string name="repo_tr_do">Tr</string>
+    <string name="ct_title">Custom translate API</string>
+    <string name="ct_add">Add endpoint</string>
+    <string name="ct_name">Name</string>
+    <string name="ct_url">Endpoint URL</string>
+    <string name="ct_method">Method</string>
+    <string name="ct_body">Request body</string>
+    <string name="ct_headers">Headers</string>
+    <string name="ct_path">Response field</string>
+    <string name="ct_test">Test</string>
+    <string name="ct_ok">Reachable</string>
+    <string name="ct_fail">Failed</string>
+    <string name="ct_fast">Fast</string>
+    <string name="ct_avg">Normal</string>
+    <string name="ct_slow">Slow</string>
+    <string name="ct_empty">No endpoints yet</string>
+    <string name="ct_enabled">Enabled</string>
+    <string name="ct_ph">Placeholders: {text} {target} {source}</string>
+    <string name="ct_custom_only">Custom APIs only</string>
+    <string name="rel_read">Read aloud</string>
+    <string name="rel_read_stop">Stop</string>
+    <string name="rel_read_empty">Nothing to read in this release</string>
 </resources>
