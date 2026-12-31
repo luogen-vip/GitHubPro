@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">Por favor, selecione uma organização, ou altere- a de volta para visível para todos</string>
     <string name="csv_9309c5a5f3">O GitHub não devolve um objecto de estado</string>
     <string name="csv_de880be231">O GitHub retornou com sucesso, mas o status de leitura foi inconsistente e pode não ter realmente feito efeito</string>
-    <string name="csv_1b84618651">O estado foi actualizado e confirmado para produzir efeitos a partir do GitHub</string>
+    <string name="csv_1b84618651">Status atualizado</string>
     <string name="csv_669a36d0c6">O GitHub ainda devolve o estado, não está realmente limpo</string>
     <string name="csv_6b809c1c39">Status limpo e confirmado do GitHub</string>
     <string name="csv_4c50eef3bd">Avatar</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">Parar</string>
     <string name="rel_read_empty">Nada para ouvir</string>
     <string name="rel_reading">Lendo</string>
+    <string name="rel_notif_title">Lendo as notas da versão</string>
+    <string name="rel_channel">Leitura de versões</string>
 </resources>

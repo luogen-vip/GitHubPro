@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.*
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshotFlow
@@ -235,29 +236,6 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        // 正在朗读时顶部常驻一条：看得见在读哪一版，也能直接停（离开页面后回来同样能看到）
-        if (Reader.speaking) {
-            Row(
-                Modifier.align(Alignment.TopCenter).padding(horizontal = 10.dp, vertical = 6.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Filled.VolumeUp, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "${Res.t(R.string.rel_reading)} ${Reader.nowTitle.orEmpty()}",
-                    fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                TextButton(
-                    onClick = { Reader.stop() },
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                ) { Text(Res.t(R.string.rel_read_stop), fontSize = 11.sp) }
-            }
-        }
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 // GitHub 发行版接口不返回总数；还有下一页时显示 N+，不再一直显示已加载条数。
@@ -302,6 +280,15 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                 runCatching { assetsAnchor[id]?.bringIntoView() }
                 focusAssets = null
             }
+            // 从“正在朗读”通知点进来：自动展开并定位到正在读的那一版
+            val targetRelease by Bus.targetRelease.collectAsState()
+            LaunchedEffect(targetRelease, list.size) {
+                val id = targetRelease
+                if (id <= 0 || list.none { it.id == id }) return@LaunchedEffect
+                expanded = id
+                focusAssets = id
+                Bus.targetRelease.value = -1L
+            }
             LaunchedEffect(listState, list.size, hasNext) {
                 snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
                     .collect { last ->
@@ -316,6 +303,29 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                 error != null && list.isEmpty() -> ErrorBox(error) { scope.launch { load(1, true) } }
                 list.isEmpty() -> EmptyBox(Res.t(R.string.csv_fae576d3df))
                 else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
+                    // 正在朗读时列表最上方一条：看得见在读哪一版，也能直接停；不会盖住上面的标题行
+                    if (Reader.speaking) item(key = "reading-banner") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Filled.VolumeUp, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "${Res.t(R.string.rel_reading)} ${Reader.nowTitle.orEmpty()}",
+                                fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(
+                                onClick = { Reader.stop() },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                            ) { Text(Res.t(R.string.rel_read_stop), fontSize = 11.sp) }
+                        }
+                    }
                     items(list, key = { it.id }) { rel ->
                         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically,
@@ -358,7 +368,7 @@ fun ReleasesTab(owner: String, name: String, repo: Repo) {
                                     // 朗读这一版说明：代码块/网址/图片/表格线/表情短码都不读，可随时停止，
                                     // 退出页面也可以继续听（朗读在系统语音引擎里跑）。
                                     TextButton(
-                                        onClick = { Reader.toggle(ctx, rel.body, "${rel.tag_name} · $cacheKey", rel.id) },
+                                        onClick = { Reader.toggle(ctx, rel.body, "${rel.tag_name} · $cacheKey", rel.id, cacheKey) },
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                                     ) {
                                         Icon(

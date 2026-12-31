@@ -46,12 +46,16 @@ object Reader {
     var nowId by mutableStateOf(-1L)
         private set
 
+    /** 正在朗读的仓库（owner/name），通知点进来直接回到这个仓库。 */
+    var nowRepo by mutableStateOf<String?>(null)
+        private set
+
     /** 引擎初始化失败（设备没有可用语音包）时为 true。 */
     var failed by mutableStateOf(false)
         private set
 
     /** 开始/切换朗读：不管之前读的是什么，直接换成这一段。 */
-    fun play(ctx: Context, md: String?, title: String?, id: Long = -1L) {
+    fun play(ctx: Context, md: String?, title: String?, id: Long = -1L, repo: String? = null) {
         val clean = readable(md.orEmpty())
         if (clean.isBlank()) return
         stop()
@@ -59,18 +63,19 @@ object Reader {
         want = clean
         nowTitle = title
         nowId = id
+        nowRepo = repo
         ensure(ctx)
         if (ready) start(clean)
         postNotification(ctx, title)
     }
 
     /** 同一个按钮再点一次就是停止。 */
-    fun toggle(ctx: Context, md: String?, title: String?, id: Long = -1L) {
+    fun toggle(ctx: Context, md: String?, title: String?, id: Long = -1L, repo: String? = null) {
         if (speaking && (id == -1L || id == nowId)) {
             stop()
             return
         }
-        play(ctx, md, title, id)
+        play(ctx, md, title, id, repo)
     }
 
     fun stop() {
@@ -78,6 +83,7 @@ object Reader {
         speaking = false
         nowTitle = null
         nowId = -1L
+        nowRepo = null
         runCatching { tts?.stop() }
         ctxForNotif?.let { cancelNotification(it) }
     }
@@ -138,7 +144,7 @@ object Reader {
         val mgr = ctx.getSystemService(NotificationManager::class.java)
         if (mgr.getNotificationChannel(CH_READ) == null) {
             mgr.createNotificationChannel(
-                NotificationChannel(CH_READ, "发行版朗读", NotificationManager.IMPORTANCE_LOW).apply {
+                NotificationChannel(CH_READ, com.luogen.ghpro.ui.Res.t(R.string.rel_channel), NotificationManager.IMPORTANCE_LOW).apply {
                     setShowBadge(false)
                 }
             )
@@ -152,19 +158,22 @@ object Reader {
             ctx, 12,
             Intent(ctx, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                val rp = nowRepo
+                if (!rp.isNullOrBlank()) putExtra("open_repo", rp)
+                if (nowId > 0) putExtra("open_release", nowId)
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = NotificationCompat.Builder(ctx, CH_READ)
             .setSmallIcon(R.drawable.ic_small)
-            .setContentTitle("正在朗读发行版说明")
+            .setContentTitle(com.luogen.ghpro.ui.Res.t(R.string.rel_notif_title))
             .setContentText(title ?: "GitHubPro")
             .setStyle(NotificationCompat.BigTextStyle().bigText(title ?: "GitHubPro"))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addAction(0, "停止朗读", stop)
+            .addAction(0, com.luogen.ghpro.ui.Res.t(R.string.rel_read_stop), stop)
             .setContentIntent(open)
             .build()
         runCatching { nm.notify(NOTIF_ID, n) }

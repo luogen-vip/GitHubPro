@@ -255,7 +255,9 @@ fun StatusLine(
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 130.dp))
         }
-        if (line.isNullOrBlank()) {
+        // 只有表情没有文字也是有效状态，不能因为文字为空就当成“未设置”
+        val hasEmoji = !emojiCode.isNullOrBlank()
+        if (!hasEmoji && line.isNullOrBlank()) {
             if (!emptyText.isNullOrBlank()) {
                 if (!prefix.isNullOrBlank()) Text("  ·  ", fontSize = fontSize, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(emptyText, fontSize = fontSize, color = MaterialTheme.colorScheme.onSurfaceVariant,

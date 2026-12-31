@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">組織を選択、または変更して、全て表示してください。</string>
     <string name="csv_9309c5a5f3">GitHub はステータスオブジェクトを返すことはありません。</string>
     <string name="csv_de880be231">GitHub は正常に戻りましたが、読み戻り状態は矛盾しており、実際に効果を取らない可能性があります</string>
-    <string name="csv_1b84618651">ステータスが更新され、GitHubから効果を出すことが確認されました</string>
+    <string name="csv_1b84618651">ステータスを更新しました</string>
     <string name="csv_669a36d0c6">GitHubはまだステータスを返し、本当にクリアされていない</string>
     <string name="csv_6b809c1c39">GitHubからステータスクリアと確認</string>
     <string name="csv_4c50eef3bd">アバター</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">停止</string>
     <string name="rel_read_empty">読み上げる内容がありません</string>
     <string name="rel_reading">読み上げ中</string>
+    <string name="rel_notif_title">リリースノートを読み上げ中</string>
+    <string name="rel_channel">リリースの読み上げ</string>
 </resources>

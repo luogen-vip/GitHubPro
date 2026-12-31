@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">กรุณาเลือกองค์กร หรือเปลี่ยนมันให้มองเห็นได้ทั้งหมด</string>
     <string name="csv_9309c5a5f3">Github ไม่ได้คืนค่าออบเจกต์สถานะ</string>
     <string name="csv_de880be231">Github คืนมาสําเร็จ แต่สถานะการอ่านกลับไม่สอดคล้องกัน และอาจจะไม่ได้มีผลจริง</string>
-    <string name="csv_1b84618651">สถานะถูกปรับปรุงและได้รับการยืนยันให้มีผลจาก Githoub</string>
+    <string name="csv_1b84618651">อัปเดตสถานะแล้ว</string>
     <string name="csv_669a36d0c6">GitHub ยังคงตอบกลับสถานะ, ยังไม่สมบูรณ์</string>
     <string name="csv_6b809c1c39">สถานะที่ชัดเจนและได้รับการยืนยันจาก กิตติฮับ</string>
     <string name="csv_4c50eef3bd">ผู้อวตาร</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">หยุด</string>
     <string name="rel_read_empty">ไม่มีข้อความให้อ่าน</string>
     <string name="rel_reading">กำลังอ่าน</string>
+    <string name="rel_notif_title">กำลังอ่านบันทึกการอัปเดต</string>
+    <string name="rel_channel">อ่านบันทึกเวอร์ชัน</string>
 </resources>

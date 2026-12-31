@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">Bitte wählen Sie eine Organisation aus oder ändern Sie sie wieder für alle sichtbar</string>
     <string name="csv_9309c5a5f3">GitHub gibt kein Statusobjekt zurück</string>
     <string name="csv_de880be231">GitHub kehrte erfolgreich zurück, aber der Rücklesestatus war inkonsistent und hat möglicherweise nicht wirklich Wirkung gezeigt</string>
-    <string name="csv_1b84618651">Der Status wurde aktualisiert und bestätigt, um von GitHub wirksam zu werden</string>
+    <string name="csv_1b84618651">Status aktualisiert</string>
     <string name="csv_669a36d0c6">GitHub gibt immer noch Status zurück, nicht wirklich gelöscht</string>
     <string name="csv_6b809c1c39">Status gelöscht und bestätigt von GitHub</string>
     <string name="csv_4c50eef3bd">Avatar</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">Stoppen</string>
     <string name="rel_read_empty">Kein Text zum Vorlesen</string>
     <string name="rel_reading">Liest vor</string>
+    <string name="rel_notif_title">Versionshinweise werden vorgelesen</string>
+    <string name="rel_channel">Versionshinweise vorlesen</string>
 </resources>

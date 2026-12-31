@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">Por favor, seleccione una organización, o cambie de nuevo a visible para todos</string>
     <string name="csv_9309c5a5f3">GitHub no devuelve un objeto de estado</string>
     <string name="csv_de880be231">GitHub regresó con éxito, pero el estado de read-back era inconsistente y puede que no haya tenido efecto</string>
-    <string name="csv_1b84618651">El estado ha sido actualizado y confirmado para entrar en vigor desde GitHub</string>
+    <string name="csv_1b84618651">Estado actualizado</string>
     <string name="csv_669a36d0c6">GitHub sigue devolviendo el estado, no realmente aclarado</string>
     <string name="csv_6b809c1c39">Estado despejado y confirmado por GitHub</string>
     <string name="csv_4c50eef3bd">Avatar</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">Detener</string>
     <string name="rel_read_empty">No hay nada que leer</string>
     <string name="rel_reading">Leyendo</string>
+    <string name="rel_notif_title">Leyendo las notas de la versión</string>
+    <string name="rel_channel">Lectura de versiones</string>
 </resources>

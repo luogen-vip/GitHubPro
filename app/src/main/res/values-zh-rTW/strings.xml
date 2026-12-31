@@ -378,7 +378,7 @@
     <string name="csv_c558e93eeb">請選擇一個組織，或改回所有人可見</string>
     <string name="csv_9309c5a5f3">GitHub 沒有返回狀態物件</string>
     <string name="csv_de880be231">提交成功，但狀態未生效，請重試。</string>
-    <string name="csv_1b84618651">狀態已更新，並從 GitHub 確認生效</string>
+    <string name="csv_1b84618651">狀態已更新</string>
     <string name="csv_669a36d0c6">狀態仍未清除，請重試。</string>
     <string name="csv_6b809c1c39">已清除狀態，並從 GitHub 確認</string>
     <string name="csv_4c50eef3bd">頭像</string>
@@ -1428,4 +1428,6 @@
     <string name="rel_read_stop">停止朗讀</string>
     <string name="rel_read_empty">這則發行版沒有可朗讀的內容</string>
     <string name="rel_reading">朗讀中</string>
+    <string name="rel_notif_title">正在朗讀發行版說明</string>
+    <string name="rel_channel">發行版朗讀</string>
 </resources>

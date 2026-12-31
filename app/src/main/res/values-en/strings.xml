@@ -378,7 +378,7 @@
     <string name="csv_c558e93eeb">Please select an organization, or change it back to visible to all</string>
     <string name="csv_9309c5a5f3">GitHub does not return a status object</string>
     <string name="csv_de880be231">Saved, but the state did not update. Try again.</string>
-    <string name="csv_1b84618651">The status has been updated and confirmed to take effect from GitHub</string>
+    <string name="csv_1b84618651">Status updated</string>
     <string name="csv_669a36d0c6">The state is still set. Try again.</string>
     <string name="csv_6b809c1c39">Status cleared and confirmed from GitHub</string>
     <string name="csv_4c50eef3bd">Avatar</string>
@@ -1432,4 +1432,6 @@ It will start automatically when you are online. Downloaded parts are kept.</str
     <string name="rel_read_stop">Stop</string>
     <string name="rel_read_empty">Nothing to read in this release</string>
     <string name="rel_reading">Reading</string>
+    <string name="rel_notif_title">Reading release notes</string>
+    <string name="rel_channel">Release reading</string>
 </resources>

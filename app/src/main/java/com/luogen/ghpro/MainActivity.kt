@@ -188,6 +188,8 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra("notif_download_release")
             return
         }
+        val releaseId = intent.getLongExtra("open_release", -1L)
+        if (releaseId > 0) com.luogen.ghpro.data.Bus.targetRelease.value = releaseId
         val explicit = intent.getStringExtra("open_route")
         val route = when {
             !explicit.isNullOrBlank() -> explicit
@@ -207,6 +209,7 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra("open_route")
         intent.removeExtra("open_url")
         intent.removeExtra("open_repo")
+        intent.removeExtra("open_release")
     }
 
     private fun firstHttpUrl(text: String?): String? {

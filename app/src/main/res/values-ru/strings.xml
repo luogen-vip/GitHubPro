@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">Пожалуйста, выберите организацию или измените ее на видимую для всех.</string>
     <string name="csv_9309c5a5f3">GitHub не возвращает статусный объект</string>
     <string name="csv_de880be231">GitHub успешно вернулся, но статус обратного чтения был непоследовательным и, возможно, не вступил в силу.</string>
-    <string name="csv_1b84618651">Статус был обновлен и подтвержден, чтобы вступить в силу с GitHub.</string>
+    <string name="csv_1b84618651">Статус обновлён</string>
     <string name="csv_669a36d0c6">GitHub все еще возвращает статус, не совсем очищенный</string>
     <string name="csv_6b809c1c39">Статус очищен и подтвержден GitHub</string>
     <string name="csv_4c50eef3bd">Аватар</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">Стоп</string>
     <string name="rel_read_empty">Нет текста для озвучивания</string>
     <string name="rel_reading">Чтение</string>
+    <string name="rel_notif_title">Чтение описания релиза</string>
+    <string name="rel_channel">Чтение релизов</string>
 </resources>

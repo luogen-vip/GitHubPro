@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">조직을 선택하거나, 다시 모든 것을 볼 수 있도록 변경하십시오.</string>
     <string name="csv_9309c5a5f3">GitHub는 상태 객체를 반환하지 않습니다.</string>
     <string name="csv_de880be231">GitHub는 성공적으로 반환했지만, read-back 상태는 일관성이 있었고 실제로 영향을받지 않을 수 있습니다.</string>
-    <string name="csv_1b84618651">상태는 GitHub에서 영향을 받기 위해 업데이트되고 확인되었습니다.</string>
+    <string name="csv_1b84618651">상태가 업데이트되었습니다</string>
     <string name="csv_669a36d0c6">GitHub는 여전히 상태를 반환, 정말 명확하지</string>
     <string name="csv_6b809c1c39">GitHub에서 삭제 및 확인</string>
     <string name="csv_4c50eef3bd">아바타(Avatar)</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">중지</string>
     <string name="rel_read_empty">읽을 내용이 없습니다</string>
     <string name="rel_reading">읽는 중</string>
+    <string name="rel_notif_title">릴리스 노트를 읽는 중</string>
+    <string name="rel_channel">릴리스 읽기</string>
 </resources>

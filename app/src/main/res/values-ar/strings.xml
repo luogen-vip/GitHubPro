@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">يرجى اختيار منظمة أو تغييرها إلى مرئية للجميع</string>
     <string name="csv_9309c5a5f3">(جيت هوب) لا يُعيد موضوع الحالة</string>
     <string name="csv_de880be231">عاد (جيت هوب) بنجاح، لكن مركز إعادة القراءة لم يكن متسقاً وربما لم يبدأ نفاذه فعلياً</string>
-    <string name="csv_1b84618651">تم تحديث الوضع وتم تأكيده ليبدأ نفاذه من جيت هوب</string>
+    <string name="csv_1b84618651">تم تحديث الحالة</string>
     <string name="csv_669a36d0c6">(جيت هوب) ما زال يُعيد الوضع، ليس مُبرّراً حقاً.</string>
     <string name="csv_6b809c1c39">الحالة التي تم تطهيرها وإثباتها من جيت هوب</string>
     <string name="csv_4c50eef3bd">الصورة الرمزية</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">إيقاف</string>
     <string name="rel_read_empty">لا يوجد نص للقراءة</string>
     <string name="rel_reading">جارٍ القراءة</string>
+    <string name="rel_notif_title">جارٍ قراءة ملاحظات الإصدار</string>
+    <string name="rel_channel">قراءة الإصدارات</string>
 </resources>

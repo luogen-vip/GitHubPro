@@ -375,7 +375,7 @@
     <string name="csv_c558e93eeb">Veuillez sélectionner une organisation, ou la modifier pour la rendre visible à tous</string>
     <string name="csv_9309c5a5f3">GitHub ne renvoie pas d\'objet statut</string>
     <string name="csv_de880be231">GitHub est retourné avec succès, mais l\'état de lecture était incohérent et n\'a peut-être pas réellement pris effet.</string>
-    <string name="csv_1b84618651">Le statut a été mis à jour et confirmé pour prendre effet à partir de GitHub</string>
+    <string name="csv_1b84618651">Statut mis à jour</string>
     <string name="csv_669a36d0c6">GitHub retourne toujours le statut, pas vraiment effacé</string>
     <string name="csv_6b809c1c39">Statut dégagé et confirmé de GitHub</string>
     <string name="csv_4c50eef3bd">Avatar</string>
@@ -1421,4 +1421,6 @@
     <string name="rel_read_stop">Arrêter</string>
     <string name="rel_read_empty">Rien à lire ici</string>
     <string name="rel_reading">Lecture</string>
+    <string name="rel_notif_title">Lecture des notes de version</string>
+    <string name="rel_channel">Lecture des versions</string>
 </resources>
